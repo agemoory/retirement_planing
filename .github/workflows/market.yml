@@ -54,3 +54,22 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "시장 지표"
           git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" market-data
           echo "저장함"
+
+  youtube-kick:
+    # 외부 스케줄러가 10분마다 깨워주는 이 워크플로를 빌려, 한 시간에 한 번 유튜브 목록 갱신도 실행
+    # (GitHub 예약 실행만으로는 유튜브 갱신이 반나절씩 밀림)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: 정각 무렵이면 유튜브 목록 갱신 실행
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          M=$(date -u +%-M)
+          if [ "$M" -lt 10 ]; then
+            gh workflow run youtube.yml -R "$GITHUB_REPOSITORY" --ref main && echo "유튜브 갱신 요청함"
+          else
+            echo "이번엔 건너뜀"
+          fi
