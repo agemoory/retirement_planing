@@ -132,6 +132,15 @@
 .rt .cat-cell{display:inline-flex;align-items:center;gap:8px}
 .empty-note{padding:18px;text-align:center;color:var(--text2);font-size:15px}
 .privacy-note{margin:14px 0 0;font-size:13px;color:var(--text2)}
+.auto-line{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--accent-light);font-size:13px;line-height:1.6;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.auto-line b{font-weight:700;color:var(--accent)}
+.auto-line span{color:var(--text2)}
+.auto-line .man-n{color:#8a5a00;font-weight:600}
+.gt .std input.man{background:#fff;border:1.5px solid #c99a2e}
+.notes-box{margin-top:8px}
+.notes-box ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.75;color:var(--text2)}
+.notes-box li{margin:2px 0}
+.notes-box li b{color:var(--text)}
 .save-msg{margin:8px 0 12px;font-size:13px;font-weight:600;color:var(--accent)}
 .save-msg.err{color:#C8322A}
 body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radius:12px}
@@ -198,7 +207,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 </div>
 <div class="info-grid">
 <div class="field"><label for="i-client">고객명</label><input type="text" id="i-client" data-info="client" placeholder="홍길동" autocomplete="off"></div>
-<div class="field"><label for="i-income">컨설팅 기준소득</label><input type="text" id="i-income" data-info="income" placeholder="예: 연 4,000만원" autocomplete="off"></div>
+<div class="field"><label for="i-age">나이 (만)</label><input type="text" id="i-age" data-info="age" placeholder="예: 45" inputmode="numeric" autocomplete="off"></div>
+<div class="field"><label for="i-income">연 소득 (만원)</label><input type="text" id="i-income" data-info="income" placeholder="예: 4,000 · 비우면 최저임금" inputmode="numeric" autocomplete="off"></div>
 <div class="field"><label for="i-period">납입가능기간</label><input type="text" id="i-period" data-info="period" placeholder="예: 20년납/비갱신" autocomplete="off"></div>
 <div class="field"><label for="i-life">기대수명 + 10년</label><input type="text" id="i-life" data-info="life" placeholder="예: 100세" autocomplete="off"></div>
 <div class="field"><label for="i-planner">설계사</label><input type="text" id="i-planner" data-info="planner" placeholder="이름 · 소속" autocomplete="off"></div>
@@ -221,6 +231,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 </div>
 </div>
 <div class="sec-bar" id="sec-bar" role="group" aria-label="분석에 넣을 섹션"></div>
+<p class="auto-line" id="auto-line" aria-live="polite"></p>
 <div class="grid-scroll"><table class="gt" id="gt"></table></div>
 <p class="unit-note">실손은 처음엔 꺼져 있어요. 켜면 질병·상해 입원/통원과 3대비급여를 표준과 비교하고, 여러 건이어도 가장 큰 한도만 인정해요. 실제 받는 금액은 <a href="/silson/">실손 계산기</a>에서 볼 수 있어요.<br>표 위 <b>‘분석에 넣을 섹션’</b> 스위치(또는 표 안 섹션 이름 옆 스위치)를 끄면 그 섹션이 접히고 차트·충족 개수·리포트에서 빠져요. 입력한 숫자는 그대로 남아 있어서, 다시 켜면 펼쳐져요.<br>단위: 만원 (일당은 1일당, 보험료는 원) · <b>해지</b>로 바꾼 기존 계약은 ‘제안 후 합계’에서 빠집니다 · 표준 보장을 <b>0(빈칸)</b>으로 두면 그 담보는 차트·충족 개수·리포트에서 빠져요. 비운전형이면 운전자 담보 4개가 자동으로 빠집니다.<br>
 <b>상위 담보 합산</b>: 뇌출혈 칸에는 뇌졸중·뇌혈관·통합뇌 금액이, 고액암 칸에는 일반암 금액이, 암 치료 칸(급여 3종·비급여 6종)에는 그 치료 특약에 통합치료비 중 해당되는 금액이 더해져요(암주요치료 → 전부, 비급여암치료 → 비급여 6종, 비급여암특정치료 → 표적·면역·양성자 300%·다빈치 100%) — 그 치료를 받으면 나오는 돈 기준이고, 통합치료비 줄 자체는 그래프·충족 개수에서 빠져요. 순환계도 같은 방식이에요 — <b>순환계질환진단비</b>는 뇌출혈·뇌졸중·뇌혈관·급성심근경색·허혈심장·부정맥 칸에, <b>순환계 주요치료비</b>는 뇌혈관치료·심혈관치료 칸에 더해지고, 두 줄 자체는 그래프에서 빠져요. · <b>중복 시 최대값</b>: 실손·배상책임·형사합의금 같은 비례보상 담보는 여러 건이어도 가장 큰 한도만 인정해요.</p>
@@ -262,6 +273,19 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="table-scroll"><table class="rt" id="rt"></table></div>
 </section>
 
+<section class="panel notes-box" aria-labelledby="h-notes">
+<h2 id="h-notes">계산 기준 · 안내</h2>
+<ul id="notes-list">
+<li><b>나이·소득 반영 담보</b>: 사망·후유장해, 암 진단비(고액·일반·유사·이차·전이·재발), 뇌·심장 진단비. 표준금액 = 기준금액 × 나이 배율 × 소득 배율. 치료비·수술비·입원·간병·실손·운전자·치아·기타는 나이·소득과 관계없이 고정 표준이에요.</li>
+<li><b>나이 배율</b> = (100 − 만 나이)%. 나이를 비워두면 나이 반영 없이 100%로 계산해요.</li>
+<li><b>소득 배율</b> = 연 소득 ÷ 기준소득 5,000만원. <span id="nt-mw">소득을 비워두거나 최저임금보다 적으면(주부·은퇴자·학생 등) 최저임금 연봉 기준으로 표준금액을 계산해요.</span></li>
+<li><b>하한·상한</b>: 나이 배율 × 소득 배율이 20%보다 작으면 20%로 계산해요(80세 이상은 가입이 어려워 나이 배율 20%가 사실상 바닥). 상한은 보험사 가입한도예요.</li>
+<li><b>반올림</b>: 1,000만원 미만은 50만원 단위, 1,000만원 이상은 500만원 단위.</li>
+<li><b>직접 고친 표준</b>: 나이·소득 반영 담보의 표준 칸을 직접 고치면(노란 테두리) 나이·소득을 바꿔도 그 값이 유지돼요. ‘표준금액 기본값으로’를 누르면 자동 계산으로 돌아가요.</li>
+<li><b>최저임금</b>은 매년 8월 고시 금액으로 바꿔 넣어요. 다음 해 금액이 고시되면 연말 상담부터 다음 해 금액을 기준으로 써요.</li>
+</ul>
+</section>
+
 </div>
 </main>
 
@@ -299,19 +323,21 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
      cat: 그룹, id, name: 표시명, short: 차트 라벨, std: 표준금액(만원)
      inc: 이 담보를 함께 보장하는 '상위 담보' id — 상위 담보 금액이 이 칸에도 더해짐
      max: 실손형(비례보상) — 여러 계약이어도 더하지 않고 가장 큰 한도만 인정
-     drv: 운전자형 고객에게만 해당 */
+     drv: 운전자형 고객에게만 해당
+     base: 나이·소득 반영 담보의 기준금액(100% = 나이 반영 없음·기준소득 5,000만원). std는 자동 계산값으로 채워짐
+     cap: 보험사 가입한도(만원) — 정해진 담보만, 자동 계산값이 이보다 크면 한도로 */
   var ITEMS = [
-    { cat: 0, id: 'dDeath', name: '질병사망', short: '질병사망', std: 5000 },
-    { cat: 0, id: 'aDeath', name: '상해사망', short: '상해사망', std: 5000 },
-    { cat: 0, id: 'dDis', name: '질병후유장해(3%↑)', short: '질병장해', std: 3000 },
-    { cat: 0, id: 'aDis', name: '상해후유장해(3%↑)', short: '상해장해', std: 5000 },
+    { cat: 0, id: 'dDeath', name: '질병사망', short: '질병사망', std: 0, base: 12500 },
+    { cat: 0, id: 'aDeath', name: '상해사망', short: '상해사망', std: 0, base: 12500 },
+    { cat: 0, id: 'dDis', name: '질병후유장해(3%↑)', short: '질병장해', std: 0, base: 7500 },
+    { cat: 0, id: 'aDis', name: '상해후유장해(3%↑)', short: '상해장해', std: 0, base: 12500 },
 
-    { cat: 2, id: 'cHigh', name: '고액암', short: '고액암', std: 2000, inc: ['cGen'] },
-    { cat: 2, id: 'cGen', name: '일반암', short: '일반암', std: 2000 },
-    { cat: 2, id: 'cSim', name: '유사암', short: '유사암', std: 600 },
-    { cat: 2, id: 'cSec', name: '이차암', short: '이차암', std: 1000 },
-    { cat: 2, id: 'cMet', name: '전이암', short: '전이암', std: 1000 },
-    { cat: 2, id: 'cRec', name: '재발암', short: '재발암', std: 1000 },
+    { cat: 2, id: 'cHigh', name: '고액암', short: '고액암', std: 0, base: 5000, inc: ['cGen'] },
+    { cat: 2, id: 'cGen', name: '일반암', short: '일반암', std: 0, base: 5000 },
+    { cat: 2, id: 'cSim', name: '유사암', short: '유사암', std: 0, base: 5000 },
+    { cat: 2, id: 'cSec', name: '이차암', short: '이차암', std: 0, base: 5000 },
+    { cat: 2, id: 'cMet', name: '전이암', short: '전이암', std: 0, base: 5000 },
+    { cat: 2, id: 'cRec', name: '재발암', short: '재발암', std: 0, base: 5000 },
     // 통합치료비류: 표에 가입한 대로 입력만 받고 그래프·충족 개수에서는 뺌 → 아래 치료 칸에 더해짐
     { cat: 2, id: 'tCi', name: '암주요치료(급여포함)', desc: '통합 · 아래 모든 치료 칸에 반영', short: '암주요치료', std: 0, pool: true },
     { cat: 2, id: 'tCn', name: '비급여암치료', desc: '통합 · 비급여 치료 칸에 반영', short: '비급여암치료', std: 0, pool: true },
@@ -330,14 +356,14 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { cat: 2, id: 'tDav', name: '다빈치로봇수술', short: '다빈치', std: 1000, inc: ['tCi', 'tCn', 'tCt'] },
 
     // 순환계(뇌·심장) — 진단 → 통합(입력만) → 치료
-    { cat: 3, id: 'bHem', name: '뇌출혈', short: '뇌출혈', std: 2000, inc: ['bStr', 'bCvd', 'bAll', 'cvDx'] },
-    { cat: 3, id: 'bStr', name: '뇌졸중', short: '뇌졸중', std: 3000, inc: ['bCvd', 'bAll', 'cvDx'] },
-    { cat: 3, id: 'bCvd', name: '뇌혈관질환', short: '뇌혈관', std: 2000, inc: ['bAll', 'cvDx'] },
-    { cat: 3, id: 'bAll', name: '통합뇌관련질환', short: '통합뇌', std: 1000 },
-    { cat: 3, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 2000, inc: ['hIhd', 'hAll', 'cvDx'] },
-    { cat: 3, id: 'hIhd', name: '허혈심장질환', short: '허혈심장', std: 2000, inc: ['hAll', 'cvDx'] },
-    { cat: 3, id: 'hArr', name: '부정맥(I49)', short: '부정맥', std: 500, inc: ['cvDx'] },
-    { cat: 3, id: 'hAll', name: '심장질환', short: '심장질환', std: 1000 },
+    { cat: 3, id: 'bHem', name: '뇌출혈', short: '뇌출혈', std: 0, base: 5000, inc: ['bStr', 'bCvd', 'bAll', 'cvDx'] },
+    { cat: 3, id: 'bStr', name: '뇌졸중', short: '뇌졸중', std: 0, base: 5000, inc: ['bCvd', 'bAll', 'cvDx'] },
+    { cat: 3, id: 'bCvd', name: '뇌혈관질환', short: '뇌혈관', std: 0, base: 5000, inc: ['bAll', 'cvDx'] },
+    { cat: 3, id: 'bAll', name: '통합뇌관련질환', short: '통합뇌', std: 0, base: 5000 },
+    { cat: 3, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 0, base: 5000, inc: ['hIhd', 'hAll', 'cvDx'] },
+    { cat: 3, id: 'hIhd', name: '허혈심장질환', short: '허혈심장', std: 0, base: 5000, inc: ['hAll', 'cvDx'] },
+    { cat: 3, id: 'hArr', name: '부정맥(I49)', short: '부정맥', std: 0, base: 5000, inc: ['cvDx'] },
+    { cat: 3, id: 'hAll', name: '심장질환', short: '심장질환', std: 0, base: 5000 },
     // 순환계 통합 특약: 암 통합치료비처럼 입력만 받고 그래프·충족 개수에서 빠짐, 해당 칸에 금액이 더해짐
     { cat: 3, id: 'cvDx', name: '순환계질환진단비', desc: '통합 · 뇌·심장 진단 칸에 반영', short: '순환계진단', std: 0, pool: true },
     { cat: 3, id: 'cvTx', name: '순환계 주요치료비(연간)', desc: '통합 · 뇌·심장 치료 칸에 반영', short: '순환계치료', std: 0, pool: true },
@@ -394,16 +420,76 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 
   function zeros() { var a = []; for (var i = 0; i < N; i++) a.push(0); return a; }
   function defaultStd() { return ITEMS.map(function (it) { return it.std; }); }
+  /* ---------- 나이·소득 반영 표준금액 ----------
+     표준 = 기준금액 × 나이 배율 × 소득 배율 → 최종 배율 하한 20%, 상한 보험사 한도(cap), 반올림(1,000 미만 50 · 이상 500 단위)
+     나이 배율 = (100 − 만 나이)% · 나이 미입력이면 100%
+     소득 배율 = max(연 소득, 그해 최저임금 연봉) ÷ 5,000만원 · 소득 미입력(주부·은퇴자·학생)이면 최저임금 연봉 */
+  var BASE_INCOME = 5000;
+  // 최저임금 고시(월 209시간 기준 월 환산액) — 매년 8월 고시가 나오면 한 줄 추가
+  var MIN_WAGE = [
+    { from: '2026-01-01', year: 2026, hourly: 10320, monthly: 2156880 },
+    { from: '2027-01-01', year: 2027, hourly: 10700, monthly: 2236300 }   // 2026.8.5 고용노동부 고시
+  ];
+  function minWage() {
+    var t = new Date(), d = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    var cur = MIN_WAGE[0];
+    MIN_WAGE.forEach(function (m) { if (m.from <= d) cur = m; });
+    // 다음 해 금액이 이미 고시됐으면 상담 기준은 다음 해 금액으로 (연말 상담이 다음 해 계약이 되는 경우가 많음)
+    var next = MIN_WAGE.filter(function (m) { return m.year === cur.year + 1; })[0];
+    var w = next || cur;
+    return { year: w.year, hourly: w.hourly, annual: Math.round(w.monthly * 12 / 10000) };
+  }
+  function ageOf() { var a = parse(S.info.age); return a > 0 && a < 120 ? Math.floor(a) : 0; }
+  function incomeOf() { return parse(S.info.income); }
+  function factors() {
+    var age = ageOf(), inc = incomeOf(), mw = minWage();
+    var ageF = age ? Math.max(0, (100 - age) / 100) : 1;
+    var incUsed = Math.max(inc, mw.annual), incMin = inc < mw.annual;
+    var incF = incUsed / BASE_INCOME;
+    var raw = ageF * incF, f = Math.max(0.2, raw);
+    return { age: age, inc: inc, incUsed: incUsed, incMin: incMin, mw: mw, ageF: ageF, incF: incF, f: f, floor: raw < 0.2 };
+  }
+  function roundStd(v) { return v < 1000 ? Math.round(v / 50) * 50 : Math.round(v / 500) * 500; }
+  function autoStd(r, F) {
+    var it = ITEMS[r]; F = F || factors();
+    var v = roundStd(it.base * F.f);
+    return it.cap ? Math.min(it.cap, v) : v;
+  }
+  // 직접 고치지 않은 나이·소득 반영 담보의 표준을 다시 계산
+  function applyAuto() {
+    var F = factors();
+    ITEMS.forEach(function (it, r) { if (it.base && !S.man[r]) S.std[r] = autoStd(r, F); });
+    drawAutoLine(F);
+  }
+  function drawAutoLine(F) {
+    var el = document.getElementById('auto-line'); if (!el) return;
+    F = F || factors();
+    var parts = [];
+    parts.push(F.age ? '만 ' + F.age + '세 → ' + Math.round(F.ageF * 100) + '%' : '나이 미입력 → 나이 반영 안 함');
+    parts.push(F.incMin ? (F.inc ? '연 소득 ' + fmt(F.inc) + '만원(최저임금 미만)' : '소득 미입력') + ' → ' + F.mw.year + ' 최저임금 연봉 ' + fmt(F.mw.annual) + '만원 기준 ' + Math.round(F.incF * 100) + '%'
+      : '연 소득 ' + fmt(F.inc) + '만원 → ' + Math.round(F.incF * 100) + '%');
+    var man = Object.keys(S.man).filter(function (r) { return S.man[r]; }).length;
+    el.innerHTML = '<b>진단비·사망 표준금액 = 기준금액 × ' + Math.round(F.f * 100) + '%</b>' + (F.floor ? ' (하한 20%)' : '') +
+      '<span>' + parts.join(' · ') + '</span>' + (man ? '<span class="man-n">직접 고친 표준 ' + man + '칸 유지 중</span>' : '');
+  }
+  function drawNotes() {
+    var el = document.getElementById('nt-mw'); if (!el) return;
+    var mw = minWage();
+    el.textContent = '소득을 비워두거나 최저임금보다 적으면(주부·은퇴자·학생 등) ' + mw.year + '년 최저임금 연봉 기준으로 표준금액을 계산해요 — 시급 ' + fmt(mw.hourly) + '원 × 월 209시간 × 12개월 ≈ ' + fmt(mw.annual) + '만원(기준소득 대비 ' + Math.round(mw.annual / BASE_INCOME * 100) + '%).';
+  }
+  drawNotes && setTimeout(drawNotes, 0);
   function blankState() {
     return {
-      info: { client: '', income: '', period: '', life: '', planner: '', contact: '', silson: '', driver: true },
+      info: { client: '', age: '', income: '', period: '', life: '', planner: '', contact: '', silson: '', driver: true },
       std: defaultStd(),
       ex: [{ name: '기존 1', keep: true, amt: zeros(), prem: 0 }],
       nw: { name: '신규 제안', amt: zeros(), prem: 0 },
+      man: {},         // 표준 칸을 직접 고친 나이·소득 반영 담보 (줄 번호: true)
       off: { 9: true }   // 분석에서 뺀 섹션 (카테고리 번호: true) — 실손은 처음엔 꺼둠
     };
   }
   var S = blankState();
+  applyAuto();
 
   /* ---------- 계산 ---------- */
   // 표준이 0이면 차트·충족 개수·표·리포트에서 모두 빠짐 → 섹션을 끄면 그 섹션 표준을 0으로 취급
@@ -481,7 +567,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         lastCat = it.cat;
         h += '<tr class="cat' + (S.off[it.cat] ? ' cat-off' : '') + '"><th colspan="' + cols + '"><span><i class="dot" style="background:' + CATS[it.cat].color + '"></i>' + CATS[it.cat].name + swHtml(it.cat) + (S.off[it.cat] ? '<small class="fold-note">담보 ' + ITEMS.filter(function (x) { return x.cat === it.cat; }).length + '개 접힘 · 스위치를 켜면 다시 펼쳐져요</small>' : '') + '</span></th></tr>';
       }
-      var note = [it.desc, it.incIdx.length ? (it.incIdx.every(function (w) { return ITEMS[w].pool; }) ? '통합치료비 합산' : '상위 담보 합산') : (it.max ? '중복 시 최대값' : '')].filter(Boolean).join(' · ');
+      var note = [it.desc, it.base ? '나이·소득 반영' : '', it.incIdx.length ? (it.incIdx.every(function (w) { return ITEMS[w].pool; }) ? (it.incIdx.every(function (w) { return ITEMS[w].name.indexOf('치료') >= 0; }) ? '통합치료비 합산' : '통합진단비 합산') : '상위 담보 합산') : (it.max ? '중복 시 최대값' : '')].filter(Boolean).join(' · ');
       var noteTitle = it.incIdx.length ? '이 담보를 함께 보장하는 담보(' + it.incIdx.map(function (w, k) { return ITEMS[w].name + (it.incMul[k] !== 1 ? ' ' + it.incMul[k] * 100 + '%' : ''); }).join(', ') + ') 금액까지 더해 합계에 반영해요.'
         : '실손형(비례보상) 담보라 여러 계약이 있어도 더하지 않고 가장 큰 한도만 인정해요.';
       var rc = [S.off[it.cat] ? 'row-off' : '', it.pool ? 'row-pool' : ''].filter(Boolean).join(' ');
@@ -512,6 +598,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         var pool = ITEMS[r].pool, off = ITEMS[r].driverOnly && !S.info.driver;
         inp.disabled = off || pool;
         inp.value = pool ? '그래프 제외' : (off ? '해당없음' : fmtIn(S.std[r]));
+        inp.classList.toggle('man', !!S.man[r]);
+        if (ITEMS[r].base) inp.title = S.man[r] ? '직접 고친 값 — ‘표준금액 기본값으로’를 누르면 나이·소득 자동 계산으로 돌아가요' : '나이·소득으로 자동 계산된 값 (기준금액 ' + fmt(ITEMS[r].base) + ')';
       }
       else if (k === 'ex') inp.value = fmtIn(S.ex[c].amt[r]);
       else if (k === 'nw') inp.value = fmtIn(S.nw.amt[r]);
@@ -539,7 +627,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   gt.addEventListener('input', function (e) {
     var inp = e.target, k = inp.dataset.k, r = +inp.dataset.r, c = +inp.dataset.c;
     if (!k) return;
-    if (k === 'std') S.std[r] = parse(inp.value);
+    if (k === 'std') { S.std[r] = parse(inp.value); if (ITEMS[r].base) { S.man[r] = true; inp.classList.add('man'); drawAutoLine(); } }
     else if (k === 'ex') S.ex[c].amt[r] = parse(inp.value);
     else if (k === 'nw') S.nw.amt[r] = parse(inp.value);
     else if (k === 'exname') { S.ex[c].name = inp.value; scheduleDraw(); return; }
@@ -599,12 +687,17 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     var ins = gt.querySelectorAll('input[data-k="exname"]');
     ins[ins.length - 1].focus();
   });
-  document.getElementById('btn-std').addEventListener('click', function () { S.std = defaultStd(); fillGrid(); });
+  document.getElementById('btn-std').addEventListener('click', function () { S.std = defaultStd(); S.man = {}; applyAuto(); fillGrid(); });
 
   /* ---------- 고객 정보 ---------- */
   document.querySelectorAll('[data-info]').forEach(function (inp) {
-    var on = function () { S.info[inp.dataset.info] = inp.value; scheduleDraw(); };
+    var on = function () {
+      S.info[inp.dataset.info] = inp.value;
+      if (inp.dataset.info === 'age' || inp.dataset.info === 'income') { applyAuto(); fillGrid(); return; }
+      scheduleDraw();
+    };
     inp.addEventListener('input', on); inp.addEventListener('change', on);
+    if (inp.dataset.info === 'income') inp.addEventListener('blur', function () { var v = parse(inp.value); if (v) { inp.value = fmt(v); S.info.income = inp.value; } });
   });
   var segBtns = document.querySelectorAll('[data-driver]');
   segBtns.forEach(function (b) {
@@ -617,11 +710,11 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 
   document.getElementById('btn-reset').addEventListener('click', function () {
     if (!window.confirm('입력한 내용을 모두 지울까요?')) return;
-    S = blankState(); syncInfo(); buildGrid();
+    S = blankState(); applyAuto(); syncInfo(); buildGrid();
   });
   document.getElementById('btn-sample').addEventListener('click', function () {
     S = blankState();
-    S.info = { client: '홍길동', income: '연 4,000만원', period: '20년납/비갱신', life: '100세', planner: '', contact: '', silson: '3세대', driver: true };
+    S.info = { client: '홍길동', age: '45', income: '4,000', period: '20년납/비갱신', life: '100세', planner: '', contact: '', silson: '3세대', driver: true };
     S.ex = [
       { name: 'A생명 종신', keep: true, prem: 74360,
         amt: amtOf({ dDeath: 3000, aDeath: 6000, cGen: 2000, cSim: 400, bHem: 1000, hAmi: 1000, nDay: 2, sD: 30, sA: 30, sDmax: 300, sDmin: 10 }) },
@@ -633,19 +726,19 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         hIhd: 1000, hAll: 1000, tCi: 1000, tCn: 1000, tCt: 2000, tB: 1000, tH: 1000, nDay: 1, nIc: 10, nCg: 10, nCgL: 5,
         vLia: 10000, vSet: 20000, vFine: 2000, vLaw: 3000, vInj: 30, sDmax: 500, sDmin: 30, sAmax: 500, sAmin: 30, sNmax: 1000, sNmin: 100,
         oFx: 20, oCast: 10, oBurn: 20 }) };
-    syncInfo(); buildGrid();
+    applyAuto(); syncInfo(); buildGrid();
   });
 
   /* ---------- 파일로 저장 · 불러오기 ----------
      담보는 번호가 아니라 id로 저장 → 나중에 담보가 추가·순서가 바뀌어도 예전 파일을 그대로 열 수 있음 */
   var FILE_APP = 'josung.kr/coverage', FILE_VER = 1;
   function toMap(arr) { var m = {}; ITEMS.forEach(function (it, i) { if (arr[i]) m[it.id] = arr[i]; }); return m; }
-  function stdMap() { var m = {}; ITEMS.forEach(function (it, i) { if (S.std[i] !== it.std) m[it.id] = S.std[i]; }); return m; }
+  function stdMap() { var m = {}; ITEMS.forEach(function (it, i) { if (it.base ? S.man[i] : S.std[i] !== it.std) m[it.id] = S.std[i]; }); return m; }
   function exportState() {
     return {
       app: FILE_APP, version: FILE_VER, saved: new Date().toISOString(),
       info: S.info,
-      std: stdMap(),   // 기본 표준금액과 다르게 고친 담보만
+      std: stdMap(),   // 직접 고친 표준만 (나이·소득 반영 담보는 직접 고친 칸, 나머지는 기본값과 다른 칸)
       ex: S.ex.map(function (e) { return { name: e.name, keep: e.keep, prem: e.prem, amt: toMap(e.amt) }; }),
       nw: { name: S.nw.name, prem: S.nw.prem, amt: toMap(S.nw.amt) },
       off: Object.keys(S.off).filter(function (c) { return S.off[c]; }).map(function (c) { return CATS[c].name; })
@@ -665,7 +758,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     var st = blankState();
     Object.keys(st.info).forEach(function (k) { if (d.info && d.info[k] != null) st.info[k] = d.info[k]; });
     st.info.driver = !(d.info && d.info.driver === false);
-    Object.keys(d.std || {}).forEach(function (k) { if (IDX[k] != null) st.std[IDX[k]] = +d.std[k] || 0; });
+    Object.keys(d.std || {}).forEach(function (k) { var r = IDX[k]; if (r == null) return; st.std[r] = +d.std[k] || 0; if (ITEMS[r].base) st.man[r] = true; });
     if (Array.isArray(d.ex) && d.ex.length) {
       st.ex = d.ex.slice(0, MAX_EX).map(function (e, i) {
         return { name: e.name || ('기존 ' + (i + 1)), keep: e.keep !== false, prem: +e.prem || 0, amt: fromMap(e.amt) };
@@ -709,7 +802,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       try { r = importState(JSON.parse(rd.result)); }
       catch (e) { showMsg('이 페이지에서 저장한 보장분석 파일(.json)이 아니에요.', true); scrollMsg(); return; }
       if (hasInput() && !window.confirm('지금 입력한 내용이 불러온 파일 내용으로 바뀌어요. 계속할까요?')) return;
-      S = r.state; syncInfo(); buildGrid();
+      S = r.state; applyAuto(); syncInfo(); buildGrid();
       showMsg('‘' + file.name + '’을 불러왔어요.' + (r.lost ? ' (지금은 없는 담보 ' + r.lost + '개는 빠졌어요)' : ''));
       document.getElementById('h-info').scrollIntoView({ behavior: 'smooth', block: 'start' });
       scrollMsg(true);
@@ -942,7 +1035,10 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     ctx.fillStyle = INK; ctx.font = "700 32px 'Noto Serif KR', serif";
     ctx.fillText(fitText(ctx, (info.client ? info.client + ' 고객님' : '고객님') + ' 보장금액 분석 및 제안', W - P * 2 - 300), P, y + 56);
     var meta = [];
-    if (info.income) meta.push('기준소득 ' + info.income);
+    var F = factors();
+    if (F.age) meta.push('만 ' + F.age + '세');
+    meta.push(F.incMin ? (F.inc ? '연 소득 ' + fmt(F.inc) + '만원' : '소득 미입력') + '(최저임금 기준)' : '연 소득 ' + fmt(F.inc) + '만원');
+    meta.push('진단비·사망 표준 ' + Math.round(F.f * 100) + '%');
     if (info.period) meta.push('납입가능 ' + info.period);
     if (info.life) meta.push('기대수명 ' + info.life);
     meta.push(info.driver ? '운전자형' : '비운전형');
