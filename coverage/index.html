@@ -137,6 +137,8 @@
 .auto-line b{font-weight:700;color:var(--accent)}
 .auto-line span{color:var(--text2)}
 .auto-line .man-n{color:#8a5a00;font-weight:600}
+.auto-line .dep-n{flex-basis:100%;color:var(--text2)}
+.auto-line .dep-n b{color:var(--accent)}
 .gt .std input.man{background:#fff;border:1.5px solid #c99a2e}
 .notes-box{margin-top:8px}
 .notes-box ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.75;color:var(--text2)}
@@ -280,6 +282,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <ul id="notes-list">
 <li><b>나이·소득 반영 담보</b>: 사망·후유장해, 암 진단비(고액·일반·유사·이차·전이·재발), 뇌·심장 진단비. 표준금액 = 기준금액 × 나이 배율 × 소득 배율. 치료비·수술비·입원·간병·실손·운전자·치아·기타는 나이·소득과 관계없이 고정 표준이에요.</li>
 <li><b>나이 배율</b> = (100 − 만 나이)%. 나이를 비워두면 나이 반영 없이 100%로 계산해요.</li>
+<li><b>사망·후유장해 (부양합산기간을 넣었을 때)</b>: 내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등, 맞벌이 배우자는 제외)마다 남은 부양 기간을 적어요. 해마다 남은 인원의 제곱근을 더하고(통계청·OECD 제곱근 균등화 — 같이 사는 가족은 생활비를 나눠 쓰는 효과), 부양 1년 비용(연 소득 5,000만원일 때 1,000만원, 소득에 비례 · 최저임금 바닥)을 곱해 가족 몫을 구해요. 예: 15·12·5년 → 5년×√3 + 7년×√2 + 3년 ≈ 21.6년. 사망 = 가족 몫, 후유장해 = 가족 몫 + 본인 몫(1억 × 나이·소득 배율)이라 후유장해가 항상 더 커요. 부양합산기간을 비워두면 진단비처럼 나이·소득으로 계산하고, 0을 넣으면 부양가족 없음(하한 2,000만원)이에요.</li>
 <li><b>소득 배율</b> = 연 소득 ÷ 기준소득 5,000만원. <span id="nt-mw">소득을 비워두거나 최저임금보다 적으면(주부·은퇴자·학생 등) 최저임금 연봉 기준으로 표준금액을 계산해요.</span></li>
 <li><b>하한·상한</b>: 나이 배율 × 소득 배율이 20%보다 작으면 20%로 계산해요(80세 이상은 가입이 어려워 나이 배율 20%가 사실상 바닥). 상한은 보험사 가입한도예요.</li>
 <li><b>반올림</b>: 1,000만원 미만은 50만원 단위, 1,000만원 이상은 500만원 단위.</li>
@@ -329,10 +332,10 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
      base: 나이·소득 반영 담보의 기준금액(100% = 나이 반영 없음·기준소득 5,000만원). std는 자동 계산값으로 채워짐
      cap: 보험사 가입한도(만원) — 정해진 담보만, 자동 계산값이 이보다 크면 한도로 */
   var ITEMS = [
-    { cat: 0, id: 'dDeath', name: '질병사망', short: '질병사망', std: 0, base: 10000 },
-    { cat: 0, id: 'aDeath', name: '상해사망', short: '상해사망', std: 0, base: 10000 },
-    { cat: 0, id: 'dDis', name: '질병후유장해(3%↑)', short: '질병장해', std: 0, base: 10000 },
-    { cat: 0, id: 'aDis', name: '상해후유장해(3%↑)', short: '상해장해', std: 0, base: 10000 },
+    { cat: 0, id: 'dDeath', name: '질병사망', short: '질병사망', std: 0, base: 10000, dep: 'death' },
+    { cat: 0, id: 'aDeath', name: '상해사망', short: '상해사망', std: 0, base: 10000, dep: 'death' },
+    { cat: 0, id: 'dDis', name: '질병후유장해(3%↑)', short: '질병장해', std: 0, base: 10000, dep: 'dis' },
+    { cat: 0, id: 'aDis', name: '상해후유장해(3%↑)', short: '상해장해', std: 0, base: 10000, dep: 'dis' },
 
     { cat: 2, id: 'cHigh', name: '고액암', short: '고액암', std: 0, base: 5000, inc: ['cGen'] },
     { cat: 2, id: 'cGen', name: '일반암', short: '일반암', std: 0, base: 5000 },
@@ -452,12 +455,32 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     var incUsed = Math.max(inc, mw.annual), incMin = inc < mw.annual;
     var incF = incUsed / BASE_INCOME;
     var raw = ageF * incF, f = Math.max(0.2, raw);
-    return { age: age, inc: inc, incUsed: incUsed, incMin: incMin, mw: mw, ageF: ageF, incF: incF, f: f, floor: raw < 0.2 };
+    var D = depOf();
+    return { age: age, inc: inc, incUsed: incUsed, incMin: incMin, mw: mw, ageF: ageF, incF: incF, f: f, floor: raw < 0.2,
+      depOn: D.on, depN: D.n, depSum: D.sum, depYear: DEP_YEAR * incF };
+  }
+  /* 부양합산기간: 내 소득에 기대는 사람마다 남은 부양 기간(년)을 띄어 씀 (예: "15 12 5")
+     해마다 남은 인원 n의 제곱근(통계청·OECD 제곱근 균등화)을 더함 → 15 12 5 = 5년×√3 + 7년×√2 + 3년×1 ≈ 21.6
+     비워두면 사용 안 함(사망·후유장해도 나이·소득 공식), 0이면 부양가족 없음 */
+  var DEP_YEAR = 1000;   // 기준소득(5,000만원)일 때 부양 1년(제곱근 가중) 비용 — 소득 배율에 비례
+  function depOf() {
+    var txt = String(S.info.dep || '').trim();
+    if (!txt) return { on: false, n: 0, sum: 0 };
+    var a = (txt.match(/\d+(\.\d+)?/g) || []).map(Number).filter(function (v) { return v > 0; }).sort(function (x, y) { return x - y; });
+    var sum = 0, prev = 0;
+    a.forEach(function (d, i) { sum += (d - prev) * Math.sqrt(a.length - i); prev = d; });
+    return { on: true, n: a.length, sum: sum };
   }
   function roundStd(v) { return v < 1000 ? Math.round(v / 50) * 50 : Math.round(v / 500) * 500; }
   function autoStd(r, F) {
     var it = ITEMS[r]; F = F || factors();
-    var v = roundStd(it.base * F.f);
+    var v = it.base * F.f;
+    if (it.dep && F.depOn) {
+      // 사망 = 가족 몫(부양 1년 비용 × 제곱근 합), 후유장해 = 가족 몫 + 본인 몫(기준금액 × 나이·소득 배율)
+      var fam = F.depYear * F.depSum;
+      v = Math.max(it.base * 0.2, it.dep === 'death' ? fam : fam + it.base * F.f);
+    }
+    v = roundStd(v);
     return it.cap ? Math.min(it.cap, v) : v;
   }
   // 직접 고치지 않은 나이·소득 반영 담보의 표준을 다시 계산
@@ -474,8 +497,10 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     parts.push(F.incMin ? (F.inc ? '연 소득 ' + fmt(F.inc) + '만원(최저임금 미만)' : '소득 미입력') + ' → ' + F.mw.year + ' 최저임금 연봉 ' + fmt(F.mw.annual) + '만원 기준 ' + Math.round(F.incF * 100) + '%'
       : '연 소득 ' + fmt(F.inc) + '만원 → ' + Math.round(F.incF * 100) + '%');
     var man = Object.keys(S.man).filter(function (r) { return S.man[r]; }).length;
-    el.innerHTML = '<b>진단비·사망 표준금액 = 기준금액 × ' + Math.round(F.f * 100) + '%</b>' + (F.floor ? ' (하한 20%)' : '') +
-      '<span>' + parts.join(' · ') + '</span>' + (man ? '<span class="man-n">직접 고친 표준 ' + man + '칸 유지 중</span>' : '');
+    el.innerHTML = '<b>' + (F.depOn ? '진단비' : '진단비·사망') + ' 표준금액 = 기준금액 × ' + Math.round(F.f * 100) + '%</b>' + (F.floor ? ' (하한 20%)' : '') +
+      '<span>' + parts.join(' · ') + '</span>' +
+      (F.depOn ? '<span class="dep-n"><b>사망·후유장해</b>: 부양 ' + F.depN + '명 · 제곱근 합 ' + (Math.round(F.depSum * 10) / 10) + '년 × 1년 ' + fmt(Math.round(F.depYear)) + '만원 = 가족 몫 ' + fmt(Math.round(F.depYear * F.depSum)) + '만원 (후유장해는 + 본인 몫)</span>' : '') +
+      (man ? '<span class="man-n">직접 고친 표준 ' + man + '칸 유지 중</span>' : '');
   }
   function drawNotes() {
     var el = document.getElementById('nt-mw'); if (!el) return;
@@ -698,7 +723,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   document.querySelectorAll('[data-info]').forEach(function (inp) {
     var on = function () {
       S.info[inp.dataset.info] = inp.value;
-      if (inp.dataset.info === 'age' || inp.dataset.info === 'income') { applyAuto(); fillGrid(); return; }
+      if (inp.dataset.info === 'age' || inp.dataset.info === 'income' || inp.dataset.info === 'dep') { applyAuto(); fillGrid(); return; }
       scheduleDraw();
     };
     inp.addEventListener('input', on); inp.addEventListener('change', on);
@@ -719,7 +744,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   });
   document.getElementById('btn-sample').addEventListener('click', function () {
     S = blankState();
-    S.info = { client: '홍길동', age: '45', income: '4,000', period: '20년납/비갱신', life: '100세', planner: '', contact: '', silson: '3세대', driver: true };
+    S.info = { client: '홍길동', age: '45', income: '4,000', dep: '15 12 5', period: '20년납/비갱신', life: '100세', planner: '', contact: '', silson: '3세대', driver: true };
     S.ex = [
       { name: 'A생명 종신', keep: true, prem: 74360,
         amt: amtOf({ dDeath: 3000, aDeath: 6000, cGen: 2000, cSim: 400, bHem: 1000, hAmi: 1000, nDay: 2, sD: 30, sA: 30, sDmax: 300, sDmin: 10 }) },
@@ -1043,7 +1068,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     var F = factors();
     if (F.age) meta.push('만 ' + F.age + '세');
     meta.push(F.incMin ? (F.inc ? '연 소득 ' + fmt(F.inc) + '만원' : '소득 미입력') + '(최저임금 기준)' : '연 소득 ' + fmt(F.inc) + '만원');
-    meta.push('진단비·사망 표준 ' + Math.round(F.f * 100) + '%');
+    meta.push('진단비 표준 ' + Math.round(F.f * 100) + '%');
+    if (F.depOn) meta.push('부양 ' + F.depN + '명·' + (Math.round(F.depSum * 10) / 10) + '년');
     if (info.period) meta.push('납입가능 ' + info.period);
     if (info.life) meta.push('기대수명 ' + info.life);
     meta.push(info.driver ? '운전자형' : '비운전형');
