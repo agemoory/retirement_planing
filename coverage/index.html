@@ -327,10 +327,10 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
      base: 나이·소득 반영 담보의 기준금액(100% = 나이 반영 없음·기준소득 5,000만원). std는 자동 계산값으로 채워짐
      cap: 보험사 가입한도(만원) — 정해진 담보만, 자동 계산값이 이보다 크면 한도로 */
   var ITEMS = [
-    { cat: 0, id: 'dDeath', name: '질병사망', short: '질병사망', std: 0, base: 12500 },
-    { cat: 0, id: 'aDeath', name: '상해사망', short: '상해사망', std: 0, base: 12500 },
-    { cat: 0, id: 'dDis', name: '질병후유장해(3%↑)', short: '질병장해', std: 0, base: 7500 },
-    { cat: 0, id: 'aDis', name: '상해후유장해(3%↑)', short: '상해장해', std: 0, base: 12500 },
+    { cat: 0, id: 'dDeath', name: '질병사망', short: '질병사망', std: 0, base: 10000 },
+    { cat: 0, id: 'aDeath', name: '상해사망', short: '상해사망', std: 0, base: 10000 },
+    { cat: 0, id: 'dDis', name: '질병후유장해(3%↑)', short: '질병장해', std: 0, base: 10000 },
+    { cat: 0, id: 'aDis', name: '상해후유장해(3%↑)', short: '상해장해', std: 0, base: 10000 },
 
     { cat: 2, id: 'cHigh', name: '고액암', short: '고액암', std: 0, base: 5000, inc: ['cGen'] },
     { cat: 2, id: 'cGen', name: '일반암', short: '일반암', std: 0, base: 5000 },
