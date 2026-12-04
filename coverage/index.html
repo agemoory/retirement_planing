@@ -1030,15 +1030,20 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawPolar(ctx, 0, 0, w, ser);
   }
-  // 빠르게 타이핑할 때는 잠깐 모았다가 한 번만 그림 (느린 PC에서 글자마다 그래프를 다시 그리며 버벅이던 문제)
+  // 입력 중에는 그래프를 그리지 않고, 칸 입력이 끝나면(다른 칸으로 이동·Enter) 바로 그림.
+  // 칸에 머문 채 손을 멈추면 0.6초 뒤에 그림 (입력 후 바로 스크롤해서 그래프를 보는 경우 대비)
   var pending = false, drawTimer = null;
+  function drawNow() {
+    clearTimeout(drawTimer);
+    if (pending) return; pending = true;
+    requestAnimationFrame(function () { pending = false; drawAll(); });
+  }
   function scheduleDraw() {
     clearTimeout(drawTimer);
-    drawTimer = setTimeout(function () {
-      if (pending) return; pending = true;
-      requestAnimationFrame(function () { pending = false; drawAll(); });
-    }, 120);
+    var typing = document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.closest('#gt, .info-grid');
+    drawTimer = setTimeout(drawNow, typing ? 600 : 0);
   }
+  document.addEventListener('focusout', function (e) { if (drawTimer && e.target.tagName === 'INPUT') drawNow(); });
   function cntHtml(c) { return '충족 <strong>' + c.ok + '</strong> / ' + c.tot; }
   function drawAll() {
     serNow = series(exSum); serProp = series(propSum);
