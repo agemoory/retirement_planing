@@ -360,10 +360,13 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { cat: 3, id: 'bStr', name: '뇌졸중', short: '뇌졸중', std: 0, base: 5000, inc: ['bCvd', 'bAll', 'cvDx'] },
     { cat: 3, id: 'bCvd', name: '뇌혈관질환', short: '뇌혈관', std: 0, base: 5000, inc: ['bAll', 'cvDx'] },
     { cat: 3, id: 'bAll', name: '통합뇌관련질환', short: '통합뇌', std: 0, base: 5000 },
-    { cat: 3, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 0, base: 5000, inc: ['hIhd', 'hAll', 'cvDx'] },
-    { cat: 3, id: 'hIhd', name: '허혈심장질환', short: '허혈심장', std: 0, base: 5000, inc: ['hAll', 'cvDx'] },
+    { cat: 3, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 0, base: 5000, inc: ['hIhd', 'hAll', 'cvDx', 'hSp2'] },
+    { cat: 3, id: 'hIhd', name: '허혈심장질환', short: '허혈심장', std: 0, base: 5000, inc: ['hAll', 'cvDx', 'hSp1'] },
     { cat: 3, id: 'hArr', name: '부정맥(I49)', short: '부정맥', std: 0, base: 5000, inc: ['cvDx'] },
-    { cat: 3, id: 'hAll', name: '심장질환', short: '심장질환', std: 0, base: 5000 },
+    { cat: 3, id: 'hAll', name: '심장질환', short: '심장질환', std: 0, base: 5000, inc: ['hSp1'] },
+    // 심장질환 특정 특약 (입력만, 그래프 제외): 특정Ⅰ은 급성심근경색 제외 → 허혈·심장질환 칸에만 / 특정Ⅱ는 급성심근경색·후속 심근경색·심정지 → 급성심근경색 칸에
+    { cat: 3, id: 'hSp1', name: '심장질환(특정Ⅰ)', desc: '통합 · 허혈심장·심장질환 칸에 반영 (급성심근경색 제외)', short: '특정Ⅰ', std: 0, pool: true },
+    { cat: 3, id: 'hSp2', name: '심장질환(특정Ⅱ)', desc: '통합 · 급성심근경색 칸에 반영 (후속 심근경색·심정지)', short: '특정Ⅱ', std: 0, pool: true },
     // 순환계 통합 특약: 암 통합치료비처럼 입력만 받고 그래프·충족 개수에서 빠짐, 해당 칸에 금액이 더해짐
     { cat: 3, id: 'cvDx', name: '순환계질환진단비', desc: '통합 · 뇌·심장 진단 칸에 반영', short: '순환계진단', std: 0, pool: true },
     { cat: 3, id: 'cvTx', name: '순환계 주요치료비(연간)', desc: '통합 · 뇌·심장 치료 칸에 반영', short: '순환계치료', std: 0, pool: true },
