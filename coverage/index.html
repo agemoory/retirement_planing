@@ -223,7 +223,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="sec-bar" id="sec-bar" role="group" aria-label="분석에 넣을 섹션"></div>
 <div class="grid-scroll"><table class="gt" id="gt"></table></div>
 <p class="unit-note">실손은 처음엔 꺼져 있어요. 켜면 질병·상해 입원/통원과 3대비급여를 표준과 비교하고, 여러 건이어도 가장 큰 한도만 인정해요. 실제 받는 금액은 <a href="/silson/">실손 계산기</a>에서 볼 수 있어요.<br>표 위 <b>‘분석에 넣을 섹션’</b> 스위치(또는 표 안 섹션 이름 옆 스위치)를 끄면 그 섹션이 접히고 차트·충족 개수·리포트에서 빠져요. 입력한 숫자는 그대로 남아 있어서, 다시 켜면 펼쳐져요.<br>단위: 만원 (일당은 1일당, 보험료는 원) · <b>해지</b>로 바꾼 기존 계약은 ‘제안 후 합계’에서 빠집니다 · 표준 보장을 <b>0(빈칸)</b>으로 두면 그 담보는 차트·충족 개수·리포트에서 빠져요. 비운전형이면 운전자 담보 4개가 자동으로 빠집니다.<br>
-<b>상위 담보 합산</b>: 뇌출혈 칸에는 뇌졸중·뇌혈관·통합뇌 금액이, 고액암 칸에는 일반암 금액이, 암 치료 칸(급여 3종·비급여 6종)에는 그 치료 특약에 통합치료비 중 해당되는 금액이 더해져요(암주요치료 → 전부, 비급여암치료 → 비급여 6종, 비급여암특정치료 → 표적·면역·양성자 300%·다빈치 100%) — 그 치료를 받으면 나오는 돈 기준이고, 통합치료비 줄 자체는 그래프·충족 개수에서 빠져요. · <b>중복 시 최대값</b>: 실손·배상책임·형사합의금 같은 비례보상 담보는 여러 건이어도 가장 큰 한도만 인정해요.</p>
+<b>상위 담보 합산</b>: 뇌출혈 칸에는 뇌졸중·뇌혈관·통합뇌 금액이, 고액암 칸에는 일반암 금액이, 암 치료 칸(급여 3종·비급여 6종)에는 그 치료 특약에 통합치료비 중 해당되는 금액이 더해져요(암주요치료 → 전부, 비급여암치료 → 비급여 6종, 비급여암특정치료 → 표적·면역·양성자 300%·다빈치 100%) — 그 치료를 받으면 나오는 돈 기준이고, 통합치료비 줄 자체는 그래프·충족 개수에서 빠져요. 순환계도 같은 방식이에요 — <b>순환계·혈관질환 진단비</b>는 뇌출혈·뇌졸중·뇌혈관·급성심근경색·허혈심장 칸에, <b>순환계 주요치료비</b>는 뇌혈관치료·심혈관치료 칸에 더해지고, 두 줄 자체는 그래프에서 빠져요. · <b>중복 시 최대값</b>: 실손·배상책임·형사합의금 같은 비례보상 담보는 여러 건이어도 가장 큰 한도만 인정해요.</p>
 </section>
 
 <section class="panel" aria-labelledby="h-result">
@@ -281,18 +281,18 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 (function () {
   /* ---------- 기준 데이터 ---------- */
   /* 섹션 색: 원 둘레에서 '바로 옆 섹션끼리' 색약인 사람도 구분되도록 검증한 배치.
-     섹션을 더 늘릴 때는 예비 색(#0e7f8c 청록, #9a5b2e 갈색, #7c8a12 올리브, #1d3f8f 남색, #4fa3e0 하늘)
+     섹션을 더 늘릴 때는 예비 색(#0e7f8c 청록, #7c8a12 올리브, #1d3f8f 남색, #6250d6 보라, #e34948 빨강)
      중에서 골라, 원 둘레 순서대로 옆 색과 검증해서 넣을 것. 번호는 섹션 고유번호(표 순서와 무관). */
   var CATS = [
     { name: '사망·장해',   color: '#2a78d6' },  // 0
     { name: '치아',        color: '#1baf7a' },  // 1
     { name: '암',          color: '#eb6834' },  // 2
-    { name: '뇌',          color: '#6250d6' },  // 3
+    { name: '순환계(뇌·심장)', color: '#4fa3e0' },  // 3 (2026-12 뇌·심장 합침 — 하늘색: 옆 섹션 암 주황·입원간병 자두색과 색약 기준 구분)
     { name: '입원·간병',   color: '#8e3b8a' },  // 4
     { name: '운전자·배상', color: '#eda100' },  // 5
     { name: '수술',        color: '#008300' },  // 6
     { name: '기타',        color: '#e87ba4' },  // 7
-    { name: '심장',        color: '#e34948' },  // 8
+    { name: '(미사용)',    color: '#e34948' },  // 8 — 옛 '심장' 섹션 번호, 순환계(3)로 합쳐서 비어 있음
     { name: '실손',        color: '#9a5b2e' }   // 9 (입원·간병 다음, 처음엔 꺼진 상태)
   ];
   /* 담보 정의
@@ -329,21 +329,19 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { cat: 2, id: 'tCarN', name: '중입자방사선(비급여)', short: '중입자', std: 2000, inc: ['tCi', 'tCn'] },
     { cat: 2, id: 'tDav', name: '다빈치로봇수술', short: '다빈치', std: 1000, inc: ['tCi', 'tCn', 'tCt'] },
 
+    // 순환계(뇌·심장) — 진단 → 통합(입력만) → 치료
     { cat: 3, id: 'bHem', name: '뇌출혈', short: '뇌출혈', std: 3000, inc: ['bStr', 'bCvd', 'bAll', 'cvDx'] },
     { cat: 3, id: 'bStr', name: '뇌졸중', short: '뇌졸중', std: 3000, inc: ['bCvd', 'bAll', 'cvDx'] },
     { cat: 3, id: 'bCvd', name: '뇌혈관질환', short: '뇌혈관', std: 2000, inc: ['bAll', 'cvDx'] },
     { cat: 3, id: 'bAll', name: '통합뇌관련질환', short: '통합뇌', std: 1000 },
-    // 순환계·혈관질환: 뇌·심장 모두 보장 → 여기서 한 번 입력하면 심장 섹션에 자동 연동
-    { cat: 3, id: 'cvDx', name: '순환계·혈관질환 진단비', desc: '심장 섹션에도 자동 반영', short: '순환계진단', std: 1000 },
+    { cat: 3, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 3000, inc: ['hIhd', 'hAll', 'cvDx'] },
+    { cat: 3, id: 'hIhd', name: '허혈심장질환', short: '허혈심장', std: 2000, inc: ['hAll', 'cvDx'] },
+    { cat: 3, id: 'hAll', name: '통합심장질환', short: '통합심장', std: 1000 },
+    // 순환계 통합 특약: 암 통합치료비처럼 입력만 받고 그래프·충족 개수에서 빠짐, 해당 칸에 금액이 더해짐
+    { cat: 3, id: 'cvDx', name: '순환계·혈관질환 진단비', desc: '통합 · 뇌·심장 진단 칸에 반영', short: '순환계진단', std: 0, pool: true },
+    { cat: 3, id: 'cvTx', name: '순환계 주요치료비(연간)', desc: '통합 · 뇌·심장 치료 칸에 반영', short: '순환계치료', std: 0, pool: true },
     { cat: 3, id: 'tB', name: '뇌혈관치료(연간)', short: '뇌혈관치료', std: 1000, inc: ['cvTx'] },
-    { cat: 3, id: 'cvTx', name: '순환계 주요치료비(연간)', desc: '심장 섹션에도 자동 반영', short: '순환계치료', std: 1000 },
-
-    { cat: 8, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 3000, inc: ['hIhd', 'hAll', 'cvDx'] },
-    { cat: 8, id: 'hIhd', name: '허혈심장질환', short: '허혈심장', std: 2000, inc: ['hAll', 'cvDx'] },
-    { cat: 8, id: 'hAll', name: '통합심장질환', short: '통합심장', std: 1000 },
-    { cat: 8, id: 'cvDxH', name: '순환계·혈관질환 진단비', desc: '뇌 섹션 입력값 연동', short: '순환계진단', std: 1000, src: 'cvDx' },
-    { cat: 8, id: 'tH', name: '심혈관치료(연간)', short: '심혈관치료', std: 1000, inc: ['cvTx'] },
-    { cat: 8, id: 'cvTxH', name: '순환계 주요치료비(연간)', desc: '뇌 섹션 입력값 연동', short: '순환계치료', std: 1000, src: 'cvTx' },
+    { cat: 3, id: 'tH', name: '심혈관치료(연간)', short: '심혈관치료', std: 1000, inc: ['cvTx'] },
 
     { cat: 4, id: 'nDay', name: '일반병실 입원(일당)', short: '입원일당', std: 3 },
     { cat: 4, id: 'nIc', name: '간호통합병실(일당)', short: '간호통합', std: 5 },
@@ -675,7 +673,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     if (d.nw) st.nw = { name: d.nw.name || '신규 제안', prem: +d.nw.prem || 0, amt: fromMap(d.nw.amt) };
     if (Array.isArray(d.off)) {
       st.off = {};
-      d.off.forEach(function (n) { CATS.forEach(function (c, i) { if (c.name === n) st.off[i] = true; }); });
+      var OLD = { '뇌': 3, '심장': 3 };  // 2026-12 이전 파일: 뇌·심장 → 순환계
+      d.off.forEach(function (n) { if (OLD[n] != null) st.off[OLD[n]] = true; CATS.forEach(function (c, i) { if (c.name === n) st.off[i] = true; }); });
     }
     return { state: st, lost: lost };
   }
