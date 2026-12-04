@@ -35,6 +35,7 @@
 .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px 16px}
 .info-grid .field label{font-size:14px;color:var(--text2);font-weight:500}
 .info-grid input[type=text]{min-height:44px}
+.info-grid input::placeholder{font-size:13.5px}
 .sel-sm{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;background:#fff;color:var(--text);font:16px var(--sans)}
 .silson-line{margin:14px 0 0;padding:12px 16px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:15px;color:var(--text-body)}
 .seg{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;background:var(--surface2);border-radius:10px}
@@ -208,7 +209,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="info-grid">
 <div class="field"><label for="i-client">고객명</label><input type="text" id="i-client" data-info="client" placeholder="홍길동" autocomplete="off"></div>
 <div class="field"><label for="i-age">나이 (만)</label><input type="text" id="i-age" data-info="age" placeholder="예: 45" inputmode="numeric" autocomplete="off"></div>
-<div class="field"><label for="i-income">연 소득 (만원)</label><input type="text" id="i-income" data-info="income" placeholder="예: 4,000 · 비우면 최저임금" inputmode="numeric" autocomplete="off"></div>
+<div class="field"><label for="i-income">연 소득 (만원)</label><input type="text" id="i-income" data-info="income" placeholder="예: 4,000 · 비우면 최저임금" title="비워두거나 최저임금보다 적으면 최저임금 연봉 기준으로 계산해요." inputmode="numeric" autocomplete="off"></div>
+<div class="field"><label for="i-dep">부양합산기간</label><input type="text" id="i-dep" data-info="dep" placeholder="예: 15 12 5 · 사람별 년수" title="내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등)마다 남은 부양 기간(년)을 띄어 써요. 맞벌이 배우자는 빼요." autocomplete="off"></div>
 <div class="field"><label for="i-period">납입가능기간</label><input type="text" id="i-period" data-info="period" placeholder="예: 20년납/비갱신" autocomplete="off"></div>
 <div class="field"><label for="i-life">기대수명 + 10년</label><input type="text" id="i-life" data-info="life" placeholder="예: 100세" autocomplete="off"></div>
 <div class="field"><label for="i-planner">설계사</label><input type="text" id="i-planner" data-info="planner" placeholder="이름 · 소속" autocomplete="off"></div>
@@ -483,7 +485,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   drawNotes && setTimeout(drawNotes, 0);
   function blankState() {
     return {
-      info: { client: '', age: '', income: '', period: '', life: '', planner: '', contact: '', silson: '', driver: true },
+      info: { client: '', age: '', income: '', dep: '', period: '', life: '', planner: '', contact: '', silson: '', driver: true },
       std: defaultStd(),
       ex: [{ name: '기존 1', keep: true, amt: zeros(), prem: 0 }],
       nw: { name: '신규 제안', amt: zeros(), prem: 0 },
