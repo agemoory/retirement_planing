@@ -567,7 +567,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         lastCat = it.cat;
         h += '<tr class="cat' + (S.off[it.cat] ? ' cat-off' : '') + '"><th colspan="' + cols + '"><span><i class="dot" style="background:' + CATS[it.cat].color + '"></i>' + CATS[it.cat].name + swHtml(it.cat) + (S.off[it.cat] ? '<small class="fold-note">담보 ' + ITEMS.filter(function (x) { return x.cat === it.cat; }).length + '개 접힘 · 스위치를 켜면 다시 펼쳐져요</small>' : '') + '</span></th></tr>';
       }
-      var note = [it.desc, it.base ? '나이·소득 반영' : '', it.incIdx.length ? (it.incIdx.every(function (w) { return ITEMS[w].pool; }) ? (it.incIdx.every(function (w) { return ITEMS[w].name.indexOf('치료') >= 0; }) ? '통합치료비 합산' : '통합진단비 합산') : '상위 담보 합산') : (it.max ? '중복 시 최대값' : '')].filter(Boolean).join(' · ');
+      var note = [it.desc, it.incIdx.length ? (it.incIdx.every(function (w) { return ITEMS[w].pool; }) ? (it.incIdx.every(function (w) { return ITEMS[w].name.indexOf('치료') >= 0; }) ? '통합치료비 합산' : '통합진단비 합산') : '상위 담보 합산') : (it.max ? '중복 시 최대값' : '')].filter(Boolean).join(' · ');
       var noteTitle = it.incIdx.length ? '이 담보를 함께 보장하는 담보(' + it.incIdx.map(function (w, k) { return ITEMS[w].name + (it.incMul[k] !== 1 ? ' ' + it.incMul[k] * 100 + '%' : ''); }).join(', ') + ') 금액까지 더해 합계에 반영해요.'
         : '실손형(비례보상) 담보라 여러 계약이 있어도 더하지 않고 가장 큰 한도만 인정해요.';
       var rc = [S.off[it.cat] ? 'row-off' : '', it.pool ? 'row-pool' : ''].filter(Boolean).join(' ');
