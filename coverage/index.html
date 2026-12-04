@@ -306,8 +306,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { cat: 0, id: 'dDis', name: '질병후유장해(3%↑)', short: '질병장해', std: 3000 },
     { cat: 0, id: 'aDis', name: '상해후유장해(3%↑)', short: '상해장해', std: 5000 },
 
-    { cat: 2, id: 'cHigh', name: '고액암', short: '고액암', std: 5000, inc: ['cGen'] },
-    { cat: 2, id: 'cGen', name: '일반암', short: '일반암', std: 3000 },
+    { cat: 2, id: 'cHigh', name: '고액암', short: '고액암', std: 2000, inc: ['cGen'] },
+    { cat: 2, id: 'cGen', name: '일반암', short: '일반암', std: 2000 },
     { cat: 2, id: 'cSim', name: '유사암', short: '유사암', std: 600 },
     { cat: 2, id: 'cSec', name: '이차암', short: '이차암', std: 1000 },
     { cat: 2, id: 'cMet', name: '전이암', short: '전이암', std: 1000 },
@@ -330,11 +330,11 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { cat: 2, id: 'tDav', name: '다빈치로봇수술', short: '다빈치', std: 1000, inc: ['tCi', 'tCn', 'tCt'] },
 
     // 순환계(뇌·심장) — 진단 → 통합(입력만) → 치료
-    { cat: 3, id: 'bHem', name: '뇌출혈', short: '뇌출혈', std: 3000, inc: ['bStr', 'bCvd', 'bAll', 'cvDx'] },
+    { cat: 3, id: 'bHem', name: '뇌출혈', short: '뇌출혈', std: 2000, inc: ['bStr', 'bCvd', 'bAll', 'cvDx'] },
     { cat: 3, id: 'bStr', name: '뇌졸중', short: '뇌졸중', std: 3000, inc: ['bCvd', 'bAll', 'cvDx'] },
     { cat: 3, id: 'bCvd', name: '뇌혈관질환', short: '뇌혈관', std: 2000, inc: ['bAll', 'cvDx'] },
     { cat: 3, id: 'bAll', name: '통합뇌관련질환', short: '통합뇌', std: 1000 },
-    { cat: 3, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 3000, inc: ['hIhd', 'hAll', 'cvDx'] },
+    { cat: 3, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 2000, inc: ['hIhd', 'hAll', 'cvDx'] },
     { cat: 3, id: 'hIhd', name: '허혈심장질환', short: '허혈심장', std: 2000, inc: ['hAll', 'cvDx'] },
     { cat: 3, id: 'hArr', name: '부정맥(I49)', short: '부정맥', std: 500, inc: ['cvDx'] },
     { cat: 3, id: 'hAll', name: '심장질환', short: '심장질환', std: 1000 },
