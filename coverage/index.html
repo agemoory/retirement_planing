@@ -34,6 +34,15 @@
 /* basic info */
 .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px 16px}
 .info-grid .field label{font-size:14px;color:var(--text2);font-weight:500}
+.dep-field{position:relative}
+.dep-field #i-dep{cursor:pointer;background:#fff}
+.dep-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(300px,calc(100vw - 32px));background:#fff;border:1px solid var(--border2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:14px}
+.dep-hint{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:var(--text2)}
+.dep-rows{display:grid;gap:6px}
+.dep-rows label{display:grid;grid-template-columns:76px 1fr 18px;align-items:center;gap:8px;font-size:13.5px;color:var(--text);font-weight:500}
+.dep-rows input{min-height:38px;padding:6px 10px;text-align:right}
+.dep-rows span{font-size:13px;color:var(--text2)}
+.dep-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .info-grid input[type=text]{min-height:44px}
 .info-grid input::placeholder{font-size:13.5px}
 .sel-sm{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;background:#fff;color:var(--text);font:16px var(--sans)}
@@ -212,7 +221,18 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="field"><label for="i-client">고객명</label><input type="text" id="i-client" data-info="client" placeholder="홍길동" autocomplete="off"></div>
 <div class="field"><label for="i-age">나이 (만)</label><input type="text" id="i-age" data-info="age" placeholder="예: 45" inputmode="numeric" autocomplete="off"></div>
 <div class="field"><label for="i-income">연 소득 (만원)</label><input type="text" id="i-income" data-info="income" placeholder="예: 4,000 · 비우면 최저임금" title="비워두거나 최저임금보다 적으면 최저임금 연봉 기준으로 계산해요." inputmode="numeric" autocomplete="off"></div>
-<div class="field"><label for="i-dep">부양합산기간</label><input type="text" id="i-dep" data-info="dep" placeholder="예: 15 12 5 · 사람별 년수" title="내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등)마다 남은 부양 기간(년)을 띄어 써요. 맞벌이 배우자는 빼요." autocomplete="off"></div>
+<div class="field dep-field"><label for="i-dep">부양합산기간</label><input type="text" id="i-dep" readonly placeholder="눌러서 부양가족 입력" aria-haspopup="dialog" aria-expanded="false" aria-controls="dep-pop" autocomplete="off">
+<div class="dep-pop" id="dep-pop" role="dialog" aria-label="부양가족별 남은 부양 기간" hidden>
+<p class="dep-hint">내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등)마다 <b>남은 부양 기간(년)</b>을 넣어요. 맞벌이 배우자는 빼요. 없으면 비워두세요.</p>
+<div class="dep-rows">
+<label>부양가족 1<input type="text" inputmode="numeric" data-dep="0" placeholder="예: 15"><span>년</span></label>
+<label>부양가족 2<input type="text" inputmode="numeric" data-dep="1" placeholder="예: 12"><span>년</span></label>
+<label>부양가족 3<input type="text" inputmode="numeric" data-dep="2" placeholder="예: 5"><span>년</span></label>
+<label>부양가족 4<input type="text" inputmode="numeric" data-dep="3"><span>년</span></label>
+<label>부양가족 5<input type="text" inputmode="numeric" data-dep="4"><span>년</span></label>
+</div>
+<div class="dep-btns"><button type="button" class="btn btn-ghost btn-sm" id="dep-clear">모두 지우기</button><button type="button" class="btn btn-sm" id="dep-done">완료</button></div>
+</div></div>
 <div class="field"><label for="i-period">납입가능기간</label><input type="text" id="i-period" data-info="period" placeholder="예: 20년납/비갱신" autocomplete="off"></div>
 <div class="field"><label for="i-life">기대수명 + 10년</label><input type="text" id="i-life" data-info="life" placeholder="예: 100세" autocomplete="off"></div>
 <div class="field"><label for="i-planner">설계사</label><input type="text" id="i-planner" data-info="planner" placeholder="이름 · 소속" autocomplete="off"></div>
@@ -282,7 +302,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <ul id="notes-list">
 <li><b>나이·소득 반영 담보</b>: 사망·후유장해, 암 진단비(고액·일반·유사·이차·전이·재발), 뇌·심장 진단비. 표준금액 = 기준금액 × 나이 배율 × 소득 배율. 치료비·수술비·입원·간병·실손·운전자·치아·기타는 나이·소득과 관계없이 고정 표준이에요.</li>
 <li><b>나이 배율</b> = (100 − 만 나이)%. 나이를 비워두면 나이 반영 없이 100%로 계산해요.</li>
-<li><b>사망</b> (부양합산기간을 넣었을 때): 내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등, 맞벌이 배우자는 제외)마다 남은 부양 기간을 적어요. 해마다 남은 인원의 제곱근을 더하고(통계청 균등화 방식 ‘가구원 수의 제곱근’ 준용 — 가족이 둘이면 생활비는 두 배가 아니라 약 1.4배. 외동이면 한 명에게 더 쓰고 형제가 많으면 덜 드는 현실과도 맞아요), 부양 1년 비용(연 소득 5,000만원일 때 1,000만원, 소득에 비례 · 최저임금 바닥)을 곱해요. 예: 15·12·5년 → 5년×√3 + 7년×√2 + 3년 ≈ 21.6년. 비워두면 나이·소득 공식, 0을 넣으면 부양가족 없음(하한 2,000만원)이에요.</li>
+<li><b>사망</b> (부양합산기간을 넣었을 때): 내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등, 맞벌이 배우자는 제외)마다 남은 부양 기간을 넣어요(부양합산기간 칸을 누르면 부양가족 1~5 칸이 나와요). 해마다 남은 인원의 제곱근을 더하고(통계청 균등화 방식 ‘가구원 수의 제곱근’ 준용 — 가족이 둘이면 생활비는 두 배가 아니라 약 1.4배. 외동이면 한 명에게 더 쓰고 형제가 많으면 덜 드는 현실과도 맞아요), 부양 1년 비용(연 소득 5,000만원일 때 1,000만원, 소득에 비례 · 최저임금 바닥)을 곱해요. 예: 15·12·5년 → 5년×√3 + 7년×√2 + 3년 ≈ 21.6년. 부양가족이 없으면(비워두면) 사망 표준은 2,000만원이에요.</li>
 <li><b>후유장해</b> (나이를 넣었을 때): 장해로 소득이 끊겨도 은퇴 나이(65세)까지는 본인 생활비가 들고, 그 뒤는 연금으로 생활한다고 봐요. 해마다 (남은 부양가족 + 은퇴 전 본인)의 제곱근을 더해 부양 1년 비용을 곱해요. 그래서 후유장해는 항상 사망보다 커요. 후유장해 표준의 하한은 5,000만원이에요. 후유장해는 장해율만큼 지급되므로 표준은 100% 장해 기준이에요.</li>
 <li><b>할인 없음</b>: 사망·후유장해 금액은 미래 생활비를 오늘 물가로 더한 값이에요. 보험금을 굴리는 수익률이 물가상승률과 같다고 보수적으로 가정해 할인하지 않아요. 국민연금 유족연금·장애연금은 빼지 않았어요(받을 수 있으면 그만큼 여유).</li>
 <li><b>소득 배율</b> = 연 소득 ÷ 기준소득 5,000만원. <span id="nt-mw">소득을 비워두거나 최저임금보다 적으면(주부·은퇴자·학생 등) 최저임금 연봉 기준으로 표준금액을 계산해요.</span></li>
@@ -491,7 +511,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   function autoStd(r, F) {
     var it = ITEMS[r]; F = F || factors();
     var v = it.base * F.f;
-    if (it.dep === 'death' && F.depOn) {
+    if (it.dep === 'death') {
       // 사망 = 부양 1년 비용 × 해마다 남은 부양가족 수의 제곱근 합 (할인 없음)
       v = Math.max(it.base * 0.2, F.depYear * F.depSum);
     } else if (it.dep === 'dis' && F.disSum != null) {
@@ -519,12 +539,12 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     parts.push(F.incMin ? (F.inc ? '연 소득 ' + fmt(F.inc) + '만원(최저임금 미만)' : '소득 미입력') + ' → ' + F.mw.year + ' 최저임금 연봉 ' + fmt(F.mw.annual) + '만원 기준 ' + Math.round(F.incF * 100) + '%'
       : '연 소득 ' + fmt(F.inc) + '만원 → ' + Math.round(F.incF * 100) + '%');
     var man = Object.keys(S.man).filter(function (r) { return S.man[r]; }).length;
-    el.innerHTML = '<b>' + (F.depOn ? '진단비' : '진단비·사망') + (F.disSum != null || F.depOn ? '' : '·후유장해') + ' 표준금액 = 기준금액 × ' + Math.round(F.f * 100) + '%</b>' + (F.floor ? ' (하한 20%)' : '') +
+    el.innerHTML = '<b>진단비 표준금액 = 기준금액 × ' + Math.round(F.f * 100) + '%</b>' + (F.floor ? ' (하한 20%)' : '') +
       '<span>' + parts.join(' · ') + '</span>' +
-      (F.depOn || F.disSum != null ? '<span class="dep-n">' +
-        (F.depOn && !F.depN ? '<b>사망</b>: 부양가족 없음 → 하한 2,000만원' : F.depOn ? '<b>사망</b>: 부양 ' + F.depN + '명 · ' + r1(F.depSum) + '년 × 1년 ' + fmt(Math.round(F.depYear)) + '만원 = ' + fmt(Math.round(F.depYear * F.depSum)) + '만원' : '<b>사망</b>: 부양합산기간 미입력 → 나이·소득 공식') +
+      ('<span class="dep-n">' +
+        (!F.depN ? '<b>사망</b>: 부양가족 없음 → 2,000만원' : '<b>사망</b>: 부양 ' + F.depN + '명 · ' + r1(F.depSum) + '년 × 1년 ' + fmt(Math.round(F.depYear)) + '만원 = ' + fmt(Math.round(F.depYear * F.depSum)) + '만원') +
         ' · ' + (F.disSum != null ? '<b>후유장해</b>: 은퇴(' + RETIRE_AGE + '세)까지 본인' + (F.depN ? '·부양가족' : '') + ' ' + r1(F.disSum) + '년 × 1년 ' + fmt(Math.round(F.depYear)) + '만원 = ' + fmt(Math.round(F.depYear * F.disSum)) + '만원' : '<b>후유장해</b>: 나이를 넣으면 은퇴까지 기간으로 계산') +
-        '</span>' : '') +
+        '</span>') +
       (man ? '<span class="man-n">직접 고친 표준 ' + man + '칸 유지 중</span>' : '');
   }
   function drawNotes() {
@@ -760,8 +780,38 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   });
   function syncInfo() {
     document.querySelectorAll('[data-info]').forEach(function (inp) { inp.value = S.info[inp.dataset.info] || ''; });
+    syncDep();
     segBtns.forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.driver === '1') === S.info.driver)); });
   }
+
+  /* ---------- 부양합산기간: 눌러서 부양가족 1~5 기간 입력 (저장은 "15 12 5" 문자열 그대로) ---------- */
+  var depIn = document.getElementById('i-dep'), depPop = document.getElementById('dep-pop');
+  var depCells = Array.prototype.slice.call(depPop.querySelectorAll('[data-dep]'));
+  function depVals() { return String(S.info.dep || '').match(/\d+(\.\d+)?/g) || []; }
+  function syncDep() {
+    var v = depVals().filter(function (x) { return +x > 0; });
+    depIn.value = v.length ? v.length + '명 · ' + v.join('·') + '년' : '';
+    depCells.forEach(function (c, i) { c.value = v[i] || ''; });
+  }
+  function readDep() {
+    var v = depCells.map(function (c) { return parse(c.value); }).filter(function (x) { return x > 0; });
+    var extra = depVals().filter(function (x) { return +x > 0; }).slice(5);   // 예전 파일에 6명 이상이면 뒤쪽 유지
+    S.info.dep = v.concat(extra).join(' ');
+    var shown = S.info.dep.split(' ').filter(Boolean);
+    depIn.value = shown.length ? shown.length + '명 · ' + shown.join('·') + '년' : '';
+    applyAuto(); fillGrid();
+  }
+  function openDep(on) {
+    depPop.hidden = !on; depIn.setAttribute('aria-expanded', String(on));
+    if (on) { var first = depCells.filter(function (c) { return !c.value; })[0] || depCells[0]; first.focus(); }
+  }
+  depIn.addEventListener('click', function () { openDep(depPop.hidden); });
+  depIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); openDep(true); } });
+  depCells.forEach(function (c) { c.addEventListener('input', readDep); });
+  document.getElementById('dep-done').addEventListener('click', function () { openDep(false); depIn.focus(); });
+  document.getElementById('dep-clear').addEventListener('click', function () { depCells.forEach(function (c) { c.value = ''; }); S.info.dep = ''; readDep(); depCells[0].focus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !depPop.hidden) { openDep(false); depIn.focus(); } });
+  document.addEventListener('click', function (e) { if (!depPop.hidden && !e.target.closest('.dep-field')) openDep(false); });
 
   document.getElementById('btn-reset').addEventListener('click', function () {
     if (!window.confirm('입력한 내용을 모두 지울까요?')) return;
