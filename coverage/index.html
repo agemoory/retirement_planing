@@ -390,7 +390,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     it.driverOnly = !!it.drv;
   });
   function amtOf(map) { var a = zeros(); Object.keys(map).forEach(function (k) { a[IDX[k]] = map[k]; }); return a; }
-  var MAX_EX = 5;
+  var MAX_EX = 10;
 
   function zeros() { var a = []; for (var i = 0; i < N; i++) a.push(0); return a; }
   function defaultStd() { return ITEMS.map(function (it) { return it.std; }); }
@@ -471,7 +471,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         '<div class="colctl"><button type="button" class="keep" data-c="' + c + '" aria-pressed="' + e.keep + '" title="제안 후에도 유지할지">' + (e.keep ? '유지' : '해지') + '</button>' +
         '<button type="button" class="del" data-c="' + c + '" aria-label="기존 계약 ' + (c + 1) + ' 삭제" title="이 계약 삭제">×</button></div></div></th>';
     });
-    h += '<th scope="col"><div class="colname"><span>기존 합계</span></div></th>';
+    h += '<th scope="col"><div class="colname"><span>기존 합계(' + S.ex.length + '건)</span></div></th>';
     h += '<th scope="col"><div class="colname"><input type="text" value="' + esc(S.nw.name) + '" data-k="nwname" aria-label="신규 제안 이름" placeholder="신규 제안 상품명"><div class="colctl"><span style="font-size:13px;color:var(--text2)">신규 제안</span></div></div></th>';
     h += '<th scope="col"><div class="colname"><span>제안 후 합계</span></div></th></tr></thead><tbody>';
     var cols = 5 + S.ex.length;
