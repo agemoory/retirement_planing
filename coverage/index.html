@@ -306,6 +306,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <li><b>나이 배율</b> = (100 − 만 나이)%. 나이를 비워두면 나이 반영 없이 100%로 계산해요.</li>
 <li><b>사망</b> (부양합산기간을 넣었을 때): 내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등, 맞벌이 배우자는 제외)마다 남은 부양 기간을 넣어요(부양합산기간 칸을 누르면 부양가족 1~5 칸이 나와요). 해마다 남은 인원의 제곱근을 더하고(통계청 균등화 방식 ‘가구원 수의 제곱근’ 준용 — 가족이 둘이면 생활비는 두 배가 아니라 약 1.4배. 외동이면 한 명에게 더 쓰고 형제가 많으면 덜 드는 현실과도 맞아요), 부양 1년 비용(연 소득 5,000만원일 때 1,000만원, 소득에 비례 · 최저임금 바닥)을 곱해요. 예: 15·12·5년 → 5년×√3 + 7년×√2 + 3년 ≈ 21.6년. 부양가족이 없으면(비워두면) 사망 표준은 2,000만원이에요.</li>
 <li><b>후유장해</b> (나이를 넣었을 때): 장해로 소득이 끊겨도 은퇴 나이(65세)까지는 본인 생활비가 들고, 그 뒤는 연금으로 생활한다고 봐요. 해마다 (남은 부양가족 + 은퇴 전 본인)의 제곱근을 더해 부양 1년 비용을 곱해요. 그래서 후유장해는 항상 사망보다 커요. 후유장해 표준의 하한은 5,000만원이에요. 후유장해는 장해율만큼 지급되므로 표준은 100% 장해 기준이에요.</li>
+<li><b>실손 통원</b> = 외래 + 처방조제. 같은 계약 안에서는 외래와 처방조제를 더하고, 계약이 여러 개면 그 합 중 가장 큰 값만 인정해요(실손은 비례보상이라 중복으로 받지 못해요). 입원·3대비급여도 계약끼리는 가장 큰 값이에요.</li>
 <li><b>할인 없음</b>: 사망·후유장해 금액은 미래 생활비를 오늘 물가로 더한 값이에요. 보험금을 굴리는 수익률이 물가상승률과 같다고 보수적으로 가정해 할인하지 않아요. 국민연금 유족연금·장애연금은 빼지 않았어요(받을 수 있으면 그만큼 여유).</li>
 <li><b>소득 배율</b> = 연 소득 ÷ 기준소득 5,000만원. <span id="nt-mw">소득을 비워두거나 최저임금보다 적으면(주부·은퇴자·학생 등) 최저임금 연봉 기준으로 표준금액을 계산해요.</span></li>
 <li><b>하한·상한</b>: 나이 배율 × 소득 배율이 20%보다 작으면 20%로 계산해요(80세 이상은 가입이 어려워 나이 배율 20%가 사실상 바닥). 상한은 보험사 가입한도예요.</li>
@@ -408,9 +409,14 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { cat: 4, id: 'nCgL', name: '요양병원 간병인(일당)', short: '요양간병', std: 5 },
 
     { cat: 9, id: 'mDi', name: '질병입원', short: '질병입원', std: 5000, max: true },
-    { cat: 9, id: 'mDo', name: '질병통원(회당)', short: '질병통원', std: 30, max: true },
+    /* 실손 통원 규칙(2026-12-07 대표님 확정): 통원 = 외래 + 처방조제.
+       같은 계약 안에서는 외래와 처방조제를 '합산'하고, 계약끼리는 그 합산값 중 '가장 큰 것'(비례보상).
+       → withIn: 같은 계약의 이 줄 값을 먼저 더한 뒤 max 를 구함 (baseOf 참고). 처방조제 줄은 입력만(그래프 제외) */
+    { cat: 9, id: 'mDo', name: '질병통원 외래(회당)', short: '질병통원', std: 30, max: true, withIn: ['mDoRx'] },
+    { cat: 9, id: 'mDoRx', name: '질병통원 처방조제(건당)', desc: '같은 계약의 질병통원 외래에 합산', short: '질병처방', std: 0, pool: true },
     { cat: 9, id: 'mAi', name: '상해입원', short: '상해입원', std: 5000, max: true },
-    { cat: 9, id: 'mAo', name: '상해통원(회당)', short: '상해통원', std: 30, max: true },
+    { cat: 9, id: 'mAo', name: '상해통원 외래(회당)', short: '상해통원', std: 30, max: true, withIn: ['mAoRx'] },
+    { cat: 9, id: 'mAoRx', name: '상해통원 처방조제(건당)', desc: '같은 계약의 상해통원 외래에 합산', short: '상해처방', std: 0, pool: true },
     { cat: 9, id: 'm3', name: '3대비급여(연간)', short: '3대비급여', std: 350, max: true },
 
     { cat: 5, id: 'vLia', name: '일상생활배상책임', short: '일배책', std: 10000, max: true },
@@ -445,6 +451,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     it.incIdx = (it.inc || []).map(function (x) { return IDX[x.split('*')[0]]; });
     it.incMul = (it.inc || []).map(function (x) { return +(x.split('*')[1] || 1); });
     it.srcIdx = it.src ? IDX[it.src] : null;   // 다른 담보의 가입금액을 그대로 쓰는 연동 칸
+    it.withInIdx = (it.withIn || []).map(function (x) { return IDX[x]; });   // 같은 계약 안에서 먼저 더할 줄 (실손 통원 + 처방조제)
     it.driverOnly = !!it.drv;
   });
   function amtOf(map) { var a = zeros(); Object.keys(map).forEach(function (k) { a[IDX[k]] = map[k]; }); return a; }
@@ -562,7 +569,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       ex: [{ name: '기존 1', keep: true, amt: zeros(), prem: 0 }],
       nw: { name: '신규 제안', amt: zeros(), prem: 0 },
       man: {},         // 표준 칸을 직접 고친 나이·소득 반영 담보 (줄 번호: true)
-      off: { 9: true }   // 분석에서 뺀 섹션 (카테고리 번호: true) — 실손은 처음엔 꺼둠
+      off: {}            // 분석에서 뺀 섹션 (카테고리 번호: true) — 2026-12-07부터 실손도 처음부터 켬
     };
   }
   var S = blankState();
@@ -575,7 +582,9 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   var CAT_ORDER = ITEMS.reduce(function (a, it) { if (a.indexOf(it.cat) < 0) a.push(it.cat); return a; }, []);
   // 계약 묶음에서 한 담보의 '자기 금액' — 실손형은 최대값, 나머지는 합계
   function baseOf(set, r) {
-    var vals = set.map(function (c) { return c.amt[r] || 0; });
+    var it = ITEMS[r];
+    // withIn: 같은 계약 안에서 먼저 더할 줄 (실손 통원 = 외래 + 처방조제) → 그다음 계약끼리 합 또는 max
+    var vals = set.map(function (c) { return (c.amt[r] || 0) + (it.withInIdx || []).reduce(function (s, w) { return s + (c.amt[w] || 0); }, 0); });
     if (!vals.length) return 0;
     return ITEMS[r].max ? Math.max.apply(null, vals) : vals.reduce(function (s, v) { return s + v; }, 0);
   }
@@ -645,7 +654,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         lastCat = it.cat;
         h += '<tr class="cat' + (S.off[it.cat] ? ' cat-off' : '') + '"><th colspan="' + cols + '"><span><i class="dot" style="background:' + CATS[it.cat].color + '"></i>' + CATS[it.cat].name + swHtml(it.cat) + (S.off[it.cat] ? '<small class="fold-note">담보 ' + ITEMS.filter(function (x) { return x.cat === it.cat; }).length + '개 접힘 · 스위치를 켜면 다시 펼쳐져요</small>' : '') + '</span></th></tr>';
       }
-      var note = [it.desc, it.incIdx.length ? (it.incIdx.every(function (w) { return ITEMS[w].pool; }) ? (it.incIdx.every(function (w) { return ITEMS[w].name.indexOf('치료') >= 0; }) ? '통합치료비 합산' : '통합진단비 합산') : '상위 담보 합산') : (it.max ? '중복 시 최대값' : '')].filter(Boolean).join(' · ');
+      var note = [it.desc, it.withIn ? '처방조제 합산' : '', it.incIdx.length ? (it.incIdx.every(function (w) { return ITEMS[w].pool; }) ? (it.incIdx.every(function (w) { return ITEMS[w].name.indexOf('치료') >= 0; }) ? '통합치료비 합산' : '통합진단비 합산') : '상위 담보 합산') : (it.max ? '중복 시 최대값' : '')].filter(Boolean).join(' · ');
       var noteTitle = it.incIdx.length ? '이 담보를 함께 보장하는 담보(' + it.incIdx.map(function (w, k) { return ITEMS[w].name + (it.incMul[k] !== 1 ? ' ' + it.incMul[k] * 100 + '%' : ''); }).join(', ') + ') 금액까지 더해 합계에 반영해요.'
         : '실손형(비례보상) 담보라 여러 계약이 있어도 더하지 않고 가장 큰 한도만 인정해요.';
       var rc = [S.off[it.cat] ? 'row-off' : '', it.pool ? 'row-pool' : ''].filter(Boolean).join(' ');
