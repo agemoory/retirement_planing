@@ -130,6 +130,8 @@
 .tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.4}
 .tile small{font-size:14px;color:var(--text2);font-weight:400}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.actions .btn-report{margin-left:auto;line-height:normal;background:#FEE500;color:#191919;border:1px solid #FEE500;text-decoration:none}
+.actions .btn-report:hover{background:#F5DC00}
 .rt-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:28px 0 10px}
 .rt-head h3{margin:0;font-size:17px}
 .check{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text-body);cursor:pointer}
@@ -288,6 +290,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <button type="button" class="btn btn-primary" id="btn-png">차트 이미지로 저장</button>
 <button type="button" class="btn btn-ghost" id="btn-print">인쇄 · PDF로 저장</button>
 <button type="button" class="btn btn-ghost" id="btn-save">입력 내용 파일로 저장</button>
+<a class="btn btn-report" href="https://pf.kakao.com/_ewmWX/chat" target="_blank" rel="noopener" data-goatcounter-click="coverage-bug-report">오류 수정 요청</a>
 </div>
 <p class="privacy-note">입력한 내용은 이 브라우저 안에서만 계산되고 어디에도 전송되지 않습니다. 페이지를 새로 고치면 사라지니, <b>입력 내용 파일로 저장</b>을 눌러 내 기기에 파일(.json)로 받아두세요. 나중에 위 <b>저장 파일 불러오기</b>로 열면(또는 파일을 이 페이지에 끌어다 놓으면) 이어서 볼 수 있어요.</p>
 <p class="save-msg" id="save-msg" role="status" hidden></p>
