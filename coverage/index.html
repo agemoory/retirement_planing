@@ -302,7 +302,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <section class="panel notes-box" aria-labelledby="h-notes">
 <h2 id="h-notes">계산 기준 · 안내</h2>
 <ul id="notes-list">
-<li><b>나이·소득 반영 담보</b>: 사망·후유장해, 암 진단비(고액·일반·유사·이차·전이·재발), 뇌·심장 진단비. 표준금액 = 기준금액 × 나이 배율 × 소득 배율. 치료비·수술비·입원·간병·실손·운전자·치아·기타는 나이·소득과 관계없이 고정 표준이에요.</li>
+<li><b>나이·소득 반영 담보</b>: 사망·후유장해, 암 진단비(고액·일반·유사·이차·전이·재발), 뇌·심장 진단비. 표준금액 = 기준금액 × 나이 배율 × 소득 배율. 유사암은 일반암 표준의 10%예요(일반암 표준을 직접 고쳐도 따라가요). 치료비·수술비·입원·간병·실손·운전자·치아·기타는 나이·소득과 관계없이 고정 표준이에요.</li>
 <li><b>나이 배율</b> = (100 − 만 나이)%. 나이를 비워두면 나이 반영 없이 100%로 계산해요.</li>
 <li><b>사망</b> (부양합산기간을 넣었을 때): 내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등, 맞벌이 배우자는 제외)마다 남은 부양 기간을 넣어요(부양합산기간 칸을 누르면 부양가족 1~5 칸이 나와요). 해마다 남은 인원의 제곱근을 더하고(통계청 균등화 방식 ‘가구원 수의 제곱근’ 준용 — 가족이 둘이면 생활비는 두 배가 아니라 약 1.4배. 외동이면 한 명에게 더 쓰고 형제가 많으면 덜 드는 현실과도 맞아요), 부양 1년 비용(연 소득 5,000만원일 때 1,000만원, 소득에 비례 · 최저임금 바닥)을 곱해요. 예: 15·12·5년 → 5년×√3 + 7년×√2 + 3년 ≈ 21.6년. 부양가족이 없으면(비워두면) 사망 표준은 2,000만원이에요.</li>
 <li><b>후유장해</b> (나이를 넣었을 때): 장해로 소득이 끊겨도 은퇴 나이(65세)까지는 본인 생활비가 들고, 그 뒤는 연금으로 생활한다고 봐요. 해마다 (남은 부양가족 + 은퇴 전 본인)의 제곱근을 더해 부양 1년 비용을 곱해요. 그래서 후유장해는 항상 사망보다 커요. 후유장해 표준의 하한은 5,000만원이에요. 후유장해는 장해율만큼 지급되므로 표준은 100% 장해 기준이에요.</li>
@@ -364,7 +364,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 
     { cat: 2, id: 'cHigh', name: '고액암', short: '고액암', std: 0, base: 5000, inc: ['cGen'] },
     { cat: 2, id: 'cGen', name: '일반암', short: '일반암', std: 0, base: 5000 },
-    { cat: 2, id: 'cSim', name: '유사암', short: '유사암', std: 0, base: 5000 },
+    { cat: 2, id: 'cSim', name: '유사암', short: '유사암', std: 0, base: 500, ratioOf: 'cGen', ratio: 0.1 },   // 유사암 = 일반암 표준의 10% (2026-12-09 대표님 지정)
     { cat: 2, id: 'cSec', name: '이차암', short: '이차암', std: 0, base: 5000 },
     { cat: 2, id: 'cMet', name: '전이암', short: '전이암', std: 0, base: 5000 },
     { cat: 2, id: 'cRec', name: '재발암', short: '재발암', std: 0, base: 5000 },
@@ -520,6 +520,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   function autoStd(r, F) {
     var it = ITEMS[r]; F = F || factors();
     var v = it.base * F.f;
+    // ratioOf: 다른 담보 표준의 일정 비율 (유사암 = 일반암 표준 × 10%) — 일반암 표준을 직접 고쳐도 따라감
+    if (it.ratioOf) v = S.std[IDX[it.ratioOf]] * it.ratio;
     if (it.dep === 'death') {
       // 사망 = 부양 1년 비용 × 해마다 남은 부양가족 수의 제곱근 합 (할인 없음)
       v = Math.max(it.base * 0.2, F.depYear * F.depSum);
@@ -718,7 +720,17 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   gt.addEventListener('input', function (e) {
     var inp = e.target, k = inp.dataset.k, r = +inp.dataset.r, c = +inp.dataset.c;
     if (!k) return;
-    if (k === 'std') { S.std[r] = parse(inp.value); if (ITEMS[r].base) { S.man[r] = true; inp.classList.add('man'); drawAutoLine(); } }
+    if (k === 'std') {
+      S.std[r] = parse(inp.value);
+      if (ITEMS[r].base) { S.man[r] = true; inp.classList.add('man'); drawAutoLine(); }
+      // 이 칸을 기준으로 삼는 담보(유사암 ← 일반암)는 자동값이면 바로 따라 바꿈
+      ITEMS.forEach(function (it, j) {
+        if (it.ratioOf === ITEMS[r].id && !S.man[j]) {
+          S.std[j] = autoStd(j);
+          var di = gt.querySelector('input[data-k="std"][data-r="' + j + '"]'); if (di) setVal(di, fmtIn(S.std[j]));
+        }
+      });
+    }
     else if (k === 'ex') S.ex[c].amt[r] = parse(inp.value);
     else if (k === 'nw') S.nw.amt[r] = parse(inp.value);
     else if (k === 'exname') { S.ex[c].name = inp.value; scheduleDraw(); return; }
