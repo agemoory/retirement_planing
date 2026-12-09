@@ -21,6 +21,16 @@
 .cv-hero{padding:56px 0 32px}
 .cv-hero h1{margin:12px 0 14px;font-family:var(--serif);font-size:40px;line-height:1.3}
 .cv-hero .lead{margin:0;font-size:17px;color:var(--text2);max-width:40em}
+.cv-tips{margin:18px 0 0;padding:12px 16px;list-style:none;background:var(--accent-light);border-radius:10px;font-size:14px;line-height:1.65;color:var(--text-body);display:grid;gap:4px}
+.cv-tips b{color:var(--accent)}
+.cv-tips a{color:var(--accent);font-weight:600}
+.ai-guide{font-size:14px;line-height:1.7;color:var(--text-body)}
+.ai-guide summary{cursor:pointer;font-weight:700;font-size:17px;color:var(--text)}
+.ai-guide ol{padding-left:20px}
+.ai-guide pre{background:#F6F4EE;border-radius:8px;padding:12px;overflow:auto;font-size:12.5px;line-height:1.5}
+.ai-guide textarea{width:100%;min-height:120px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--border2);border-radius:8px;box-sizing:border-box}
+.ai-guide .id-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ai-guide .id-table td,.ai-guide .id-table th{border-bottom:1px solid var(--border);padding:4px 6px;text-align:left}
 .cv-steps{display:flex;flex-wrap:wrap;gap:8px 20px;margin:20px 0 0;padding:0;list-style:none;font-size:15px;color:var(--text-body)}
 .cv-steps li{display:flex;gap:8px;align-items:center}
 .cv-steps b{flex:0 0 24px;height:24px;border-radius:50%;background:var(--accent-light);color:var(--accent-dark);font-size:13px;display:flex;align-items:center;justify-content:center}
@@ -206,6 +216,10 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <li><b>2</b>담보별 금액 입력</li>
 <li><b>3</b>차트 이미지 저장</li>
 </ol>
+<ul class="cv-tips">
+<li><b>PC에 맞춰 만들었어요.</b> 표가 넓어서 휴대폰에서는 옆으로 밀어서 봐야 해요.</li>
+<li><b>AI에게 맡겨도 돼요.</b> 직접 입력하지 않아도, 개인 AI(Claude·ChatGPT 등)에게 증권이나 내보험찾아줌 화면을 주고 “josung.kr/coverage 페이지로 보장분석 해줘”라고 시키면 돼요. <a href="#h-ai">AI용 설명</a></li>
+</ul>
 </div>
 </section>
 
@@ -300,6 +314,26 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <label class="check"><input type="checkbox" id="only-short" checked>표준에 못 미치는 담보만 보기</label>
 </div>
 <div class="table-scroll"><table class="rt" id="rt"></table></div>
+</section>
+
+<section class="panel ai-guide" aria-labelledby="h-ai">
+<details id="ai-details">
+<summary id="h-ai">AI에게 맡길 때 — AI가 읽는 사용 설명</summary>
+<p>이 페이지는 사람이 직접 입력해도 되고, 개인 AI 에이전트가 대신 입력해도 돼요. 아래는 AI를 위한 설명이에요.</p>
+<ol>
+<li><b>단위는 만원</b>이에요(일당·회당 담보도 만원). 예: 3천만원 → 3000, 10만원 → 10.</li>
+<li><b>방법 A — 화면에 직접 입력:</b> 1. 고객 정보 칸(나이·연 소득 등)을 채우고, 2. 담보 표에서 계약마다 열을 하나씩 쓰세요(‘+ 기존 계약 추가’, 최대 10개). 입력칸마다 “담보명 + 계약명” 이름표(aria-label)가 붙어 있어요. 표준 칸은 자동 계산되니 그대로 두세요.</li>
+<li><b>방법 B — JSON 붙여넣기(권장):</b> 아래 형식으로 JSON을 만들어 상자에 붙여넣고 ‘붙여넣은 내용 불러오기’를 누르세요. 담보는 아래 표의 <b>id</b>로 적어요.</li>
+<li>특약명이 표의 담보와 다르면 가장 가까운 담보에 넣고, 통합 특약(그래프 제외 줄)은 해당 통합 칸에 넣으세요. 계산 규칙은 맨 아래 ‘계산 기준 · 안내’에 있어요.</li>
+<li>다 넣었으면 ‘차트 이미지로 저장’과 ‘입력 내용 파일로 저장’으로 결과를 사용자에게 넘겨 주세요.</li>
+</ol>
+<pre id="ai-example"></pre>
+<label for="ai-json"><b>JSON 붙여넣기</b></label>
+<textarea id="ai-json" spellcheck="false" placeholder='{"app":"josung.kr/coverage","version":1, ...}'></textarea>
+<p><button type="button" class="btn btn-sm" id="ai-load">붙여넣은 내용 불러오기</button></p>
+<p><b>담보 id 목록</b> (섹션 · id · 담보명 · 메모)</p>
+<div class="table-scroll"><table class="id-table" id="ai-ids"></table></div>
+</details>
 </section>
 
 <section class="panel notes-box" aria-labelledby="h-notes">
@@ -664,13 +698,13 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         : '실손형(비례보상) 담보라 여러 계약이 있어도 더하지 않고 가장 큰 한도만 인정해요.';
       var rc = [S.off[it.cat] ? 'row-off' : '', it.pool ? 'row-pool' : ''].filter(Boolean).join(' ');
       h += '<tr' + (rc ? ' class="' + rc + '"' : '') + (S.off[it.cat] ? ' hidden' : '') + '><th class="lab" scope="row">' + it.name + (note ? '<small class="note" title="' + noteTitle + '">' + note + '</small>' : '') + '</th>';
-      h += '<td class="std"><input type="text" inputmode="decimal" data-k="std" data-r="' + r + '" placeholder="0 = 제외" aria-label="' + it.name + ' 표준"></td>';
+      h += '<td class="std"><input type="text" inputmode="decimal" data-k="std" data-r="' + r + '" placeholder="0 = 제외" aria-label="' + it.name + ' 표준 (만원)"></td>';
       var linked = '<span class="linked" title="' + ITEMS[it.srcIdx != null ? it.srcIdx : r].name + ' 칸에 넣은 가입금액을 그대로 씁니다">↑ 연동</span>';
       S.ex.forEach(function (e, c) {
-        h += '<td class="' + (e.keep ? '' : 'off') + '" data-col="' + c + '">' + (it.src ? linked : '<input type="text" inputmode="decimal" data-k="ex" data-c="' + c + '" data-r="' + r + '" aria-label="' + it.name + ' ' + esc(e.name) + '">') + '</td>';
+        h += '<td class="' + (e.keep ? '' : 'off') + '" data-col="' + c + '">' + (it.src ? linked : '<input type="text" inputmode="decimal" data-k="ex" data-c="' + c + '" data-r="' + r + '" aria-label="' + it.name + ' · ' + esc(e.name) + ' (만원)">') + '</td>';
       });
       h += '<td class="sum num" id="xs-' + r + '"></td>';
-      h += '<td class="new">' + (it.src ? linked : '<input type="text" inputmode="decimal" data-k="nw" data-r="' + r + '" aria-label="' + it.name + ' 신규 제안">') + '</td>';
+      h += '<td class="new">' + (it.src ? linked : '<input type="text" inputmode="decimal" data-k="nw" data-r="' + r + '" aria-label="' + it.name + ' · 신규 제안 (만원)">') + '</td>';
       h += '<td class="sum num" id="ps-' + r + '"></td></tr>';
     });
     h += '</tbody><tbody class="foot">';
@@ -933,18 +967,41 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   function openFile(file) {
     if (!file) return;
     var rd = new FileReader();
-    rd.onload = function () {
-      var r;
-      try { r = importState(JSON.parse(rd.result)); }
-      catch (e) { showMsg('이 페이지에서 저장한 보장분석 파일(.json)이 아니에요.', true); scrollMsg(); return; }
-      if (hasInput() && !window.confirm('지금 입력한 내용이 불러온 파일 내용으로 바뀌어요. 계속할까요?')) return;
-      S = r.state; applyAuto(); syncInfo(); buildGrid();
-      showMsg('‘' + file.name + '’을 불러왔어요.' + (r.lost ? ' (지금은 없는 담보 ' + r.lost + '개는 빠졌어요)' : ''));
-      document.getElementById('h-info').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      scrollMsg(true);
-    };
+    rd.onload = function () { loadText(rd.result, '‘' + file.name + '’'); };
     rd.readAsText(file);
   }
+  function loadText(txt, label) {
+    var r;
+    try { r = importState(JSON.parse(txt)); }
+    catch (e) { showMsg('이 페이지에서 저장한 보장분석 파일(.json) 형식이 아니에요. (app: "josung.kr/coverage" 필요)', true); scrollMsg(); return false; }
+    if (hasInput() && !window.confirm('지금 입력한 내용이 불러온 내용으로 바뀌어요. 계속할까요?')) return false;
+    S = r.state; applyAuto(); syncInfo(); buildGrid();
+    showMsg(label + '을 불러왔어요.' + (r.lost ? ' (지금은 없는 담보 id ' + r.lost + '개는 빠졌어요)' : ''));
+    document.getElementById('h-info').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollMsg(true);
+    return true;
+  }
+  /* ---------- AI용 설명: 예시 JSON · 담보 id 표 · 붙여넣기 불러오기 ---------- */
+  (function () {
+    var ex = { app: FILE_APP, version: FILE_VER,
+      info: { client: '홍길동', age: '45', income: '4000', dep: '15 12 5', silson: '3세대', driver: true },
+      ex: [{ name: 'A생명 종신', keep: true, prem: 74360, amt: { dDeath: 10000, cGen: 2000 } },
+           { name: 'B화재 건강', keep: true, prem: 62000, amt: { cGen: 3000, cSim: 600, bStr: 2000, hIhd: 2000, mDi: 5000, mDo: 25, mDoRx: 5 } }],
+      nw: { name: '신규 제안', prem: 89000, amt: { cGen: 2000, tCi: 1000, cvDx: 1000 } } };
+    document.getElementById('ai-example').textContent = '// 예시 (amt 단위 만원, prem 단위 원, keep:false = 해지 예정, std는 비우면 자동 계산)\n' + JSON.stringify(ex, null, 1);
+    var h = '<tr><th>섹션</th><th>id</th><th>담보명</th><th>메모</th></tr>';
+    ITEMS.forEach(function (it) {
+      var m = [it.pool ? '통합·그래프 제외' : '', it.max ? '계약끼리 최대값' : '', it.withIn ? '같은 계약의 ' + it.withIn.join('·') + ' 합산' : '', it.src ? '연동(입력 안 함)' : '', it.drv ? '운전자형만' : ''].filter(Boolean).join(', ');
+      h += '<tr><td>' + CATS[it.cat].name + '</td><td><code>' + it.id + '</code></td><td>' + it.name + '</td><td>' + m + '</td></tr>';
+    });
+    document.getElementById('ai-ids').innerHTML = h;
+    document.getElementById('ai-load').addEventListener('click', function () {
+      var t = document.getElementById('ai-json').value.trim(); if (!t) return;
+      loadText(t, '붙여넣은 내용');
+    });
+    if (location.hash === '#h-ai' || location.hash === '#ai') document.getElementById('ai-details').open = true;
+    document.querySelector('.cv-tips a[href="#h-ai"]').addEventListener('click', function () { document.getElementById('ai-details').open = true; });
+  })();
   // 불러오기 안내는 위쪽(고객 정보) 버튼 근처에서 보이도록 잠깐 옮겨 표시
   function scrollMsg(top) {
     var anchor = top ? document.getElementById('btn-open').closest('.panel-head') : null;
