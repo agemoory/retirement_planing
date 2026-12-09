@@ -467,6 +467,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
      drv: 운전자형 고객에게만 해당
      base: 나이·소득 반영 담보의 기준금액(100% = 나이 반영 없음·기준소득 5,000만원). std는 자동 계산값으로 채워짐
      cap: 보험사 가입한도(만원) — 정해진 담보만, 자동 계산값이 이보다 크면 한도로 */
+  /* ⚠ 담보(ITEMS)를 추가·삭제·이름 변경하면 반드시  node _tools/gen-ai-guide.js  를 돌려
+     AI용 사용설명서(페이지 안 숨은 블록 + /coverage/ai-guide.md)를 같이 갱신할 것 */
   var ITEMS = [
     { cat: 0, id: 'dDeath', name: '질병사망', short: '질병사망', std: 0, base: 10000, dep: 'death' },
     { cat: 0, id: 'aDeath', name: '상해사망', short: '상해사망', std: 0, base: 10000, dep: 'death' },
