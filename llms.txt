@@ -1,0 +1,15 @@
+# josung.kr
+
+> 재무설계사(CFP) 조성의 개인 브랜드 사이트. 보험·재무설계 계산기와 설계사용 도구를 무료로 제공합니다. 모든 계산은 브라우저 안에서 하며 입력값을 서버로 보내지 않습니다.
+
+## 도구
+- [보장분석 레이더](https://josung.kr/coverage/): 설계사용. 기존 계약·신규 제안을 담보별로 넣어 표준 대비 보장을 방사형 차트로 비교. AI 에이전트용 사용설명서: [/coverage/ai-guide.md](https://josung.kr/coverage/ai-guide.md) (JSON 형식·담보 id 목록)
+- [실손 계산기](https://josung.kr/silson/): 진료비 영수증으로 실손 세대별 예상 보험금(대략값)
+- [대체납입 실손 갱신 계산기](https://josung.kr/renewal/)
+- [국민연금 수령 시점 계산기](https://josung.kr/pension/)
+- [배당주 원금회수 계산기](https://josung.kr/dividend/)
+- [은퇴설계 계산기](https://josung.kr/retire/)
+
+## 그 밖
+- [상담·강의 신청](https://josung.kr/apply/)
+- [프로필](https://josung.kr/host/)
