@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>버킷리스트 방 · josung.kr</title>
+<meta name="description" content="호스트 조성이 죽기 전에 해 보고 싶은 것들. 하나씩 지워 가는 중입니다.">
+<meta property="og:title" content="버킷리스트 방 · josung.kr">
+<meta property="og:description" content="죽기 전에 해 보고 싶은 것들, 하나씩 지워 가는 중">
+<meta property="og:url" content="https://josung.kr/bucket/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://josung.kr/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1A6B4A">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css?v=20261210b">
+<style>
+.bk-hero{padding:64px 0 40px}
+.bk-hero h1{margin:12px 0 14px;font-family:var(--serif);font-weight:700;font-size:42px;line-height:1.3}
+.bk-hero .lead{margin:0;font-size:18px;color:var(--text2);max-width:34em}
+.bk-score{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:32px;padding:22px 26px;border-radius:16px;background:var(--surface);border:1px solid var(--border)}
+.bk-score .num{font-family:var(--serif);font-size:34px;font-weight:700;line-height:1;white-space:nowrap}
+.bk-score .num small{font-size:18px;color:var(--text2);font-weight:600}
+.bk-bar{flex:1 1 240px;height:14px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.bk-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.bk-score .txt{font-size:15px;color:var(--text2);flex-basis:100%;margin:0}
+
+.bk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.bk-tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--border2);background:#fff;font:inherit;font-weight:500;cursor:pointer;color:var(--text)}
+.bk-tabs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-light);color:var(--accent-dark);font-weight:700}
+
+.bk-group{margin-bottom:40px}
+.bk-group h2{display:flex;align-items:baseline;gap:10px;margin:0 0 14px !important;font-size:22px !important}
+.bk-group h2 small{font-family:var(--sans);font-size:14px;font-weight:500;color:var(--text2)}
+.bk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.bk-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border);min-height:64px}
+.bk-box{flex:0 0 26px;height:26px;border-radius:7px;border:2px solid var(--border2);display:grid;place-items:center;background:#fff}
+.bk-item.is-done{background:var(--accent-light);border-color:#C9E0D3}
+.bk-item.is-done .bk-box{background:var(--accent);border-color:var(--accent)}
+.bk-box svg{display:none}
+.bk-item.is-done .bk-box svg{display:block}
+.bk-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.bk-body b{font-weight:500;line-height:1.45}
+.bk-item.is-done .bk-body b{font-weight:700}
+.bk-body span{font-size:13.5px;color:var(--text2)}
+.bk-emoji{font-size:22px;line-height:1}
+.bk-video{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#C8322A;color:#fff;font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.bk-video:hover{background:#A3261F;color:#fff}
+.bk-soon{flex:0 0 auto;font-size:12.5px;color:var(--text2);padding:4px 10px;border-radius:999px;border:1px dashed var(--border2);white-space:nowrap}
+.bk-note{padding:22px 24px;border-radius:14px;background:var(--surface);border:1px solid var(--border);color:var(--text2);font-size:15px}
+.bk-note b{color:var(--text)}
+@media (max-width:640px){
+  .bk-hero{padding:40px 0 28px}
+  .bk-hero h1{font-size:32px}
+  .bk-list{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/"><b>조성</b><span>josung.kr</span></a>
+<nav class="nav" aria-label="주 메뉴">
+<a href="/host/">Host</a>
+<a href="/#tools">계산기</a>
+<a href="/silson/">실손</a>
+<a href="/coverage/">보장분석</a>
+<a href="/#suremate">슈어메이트</a>
+<a href="/#contents">콘텐츠</a>
+<a href="/bucket/" aria-current="page">버킷리스트</a>
+<a href="/font/">폰트</a>
+<a href="/prompter/">프롬프터</a>
+<a href="/apply/">신청</a>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="bk-hero">
+<div class="wrap">
+<p class="eyebrow">Host의 방 · 버킷리스트</p>
+<h1>죽기 전에 해 볼 것들</h1>
+<p class="lead">돈 얘기만 하는 사람은 아닙니다. 해 보고 싶은 걸 적어 두고, 하나씩 해치우는 중이에요. 해낸 건 영상으로 남겨 둘게요.</p>
+<div class="bk-score" aria-live="polite">
+<span class="num" id="bk-num">0<small> / 0</small></span>
+<span class="bk-bar" aria-hidden="true"><i id="bk-fill" style="width:0"></i></span>
+<p class="txt" id="bk-txt"></p>
+</div>
+</div>
+</section>
+
+<section class="section" style="padding-top:8px">
+<div class="wrap">
+<div class="bk-tabs" role="group" aria-label="보기">
+<button type="button" data-f="all" aria-pressed="true">전부</button>
+<button type="button" data-f="done" aria-pressed="false">해낸 것</button>
+<button type="button" data-f="todo" aria-pressed="false">남은 것</button>
+</div>
+<div id="bk-groups"></div>
+<p class="bk-note"><b>같이 하실 분?</b> 리스트 중에 "나도 해 보고 싶다", "그거 내가 도와줄 수 있다" 싶은 게 있으면 오른쪽 아래 카톡으로 말 걸어 주세요.</p>
+</div>
+</section>
+</main>
+
+<a class="kakao-fab" href="https://pf.kakao.com/_ewmWX/chat" target="_blank" rel="noopener" aria-label="카카오톡으로 바로 채팅하기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9l-.9 3.4c-.1.3.3.6.6.4l4-2.6h1.1c5 0 9-3.1 9-7s-4-7.1-9-7.1z"/></svg><span>카톡 상담</span></a>
+
+<footer class="site-footer" style="padding-top:0">
+<div class="wrap">
+<div class="legal">
+<span>별재무설계 · 대표 조성 · 사업자등록번호 142-09-64413</span>
+<span><a href="/privacy/">개인정보처리방침</a></span>
+</div>
+</div>
+</footer>
+
+<script>
+/* ───────── 버킷리스트 목록 ─────────
+   항목을 고칠 땐 여기만 바꾸면 됩니다.
+   done: true  → 해낸 것(체크 표시)
+   when: '2025' → 해낸 시기(선택)
+   video: 'https://youtu.be/...' → 넣으면 '영상 보기' 버튼이 생김
+*/
+const GROUPS = [
+ {name:'바다', icon:'🌊', items:[
+  {t:'고래상어와 수영', e:'🦈', done:true},
+  {t:'배 위에서 돌고래 보기', e:'🐬'},
+  {t:'참치 트롤링', e:'🎣'},
+  {t:'만타가오리 먹이 주기', e:'🐟'},
+  {t:'상어 케이지 다이빙', e:'🦈'},
+  {t:'사해에서 둥둥 떠 보기', e:'🧂'},
+  {t:'크리스마스섬 홍게 대이동 보기', e:'🦀'},
+ ]},
+ {name:'하늘', icon:'☁️', items:[
+  {t:'경비행기 조종', e:'🛩️', done:true},
+  {t:'스카이다이빙', e:'🪂', done:true},
+  {t:'열기구 타기', e:'🎈'},
+  {t:'헬기 타기', e:'🚁'},
+  {t:'오로라 투어', e:'🌌'},
+ ]},
+ {name:'여행·살아 보기', icon:'🧳', items:[
+  {t:'제주 한 달 살기', e:'🍊', done:true},
+  {t:'발리 한 달 살기 + 서핑', e:'🏄'},
+  {t:'해외에서 2년 살아 보기', e:'🌏'},
+  {t:'지구 한 바퀴', e:'🌍'},
+  {t:'부르즈 칼리파에서 식사', e:'🏙️'},
+  {t:'울트라 올인클루시브 휴양', e:'🏝️'},
+ ]},
+ {name:'가족과', icon:'👨‍👩‍👧', items:[
+  {t:'딸 어학연수 보내기 (1번째)', e:'✈️', done:true},
+  {t:'딸 어학연수 (2번째)', e:'✈️'},
+  {t:'딸 어학연수 (3번째)', e:'✈️'},
+  {t:'딸이랑 미국 여행 · M&M 월드', e:'🍫'},
+  {t:'아내랑 다낭 여행', e:'🌴'},
+  {t:'아내 통장에 1억 넣어 주기', e:'💰'},
+  {t:'엄마 크루즈 여행 보내 드리기', e:'🛳️'},
+  {t:'아빠가 보스턴 마라톤 뛰기', e:'🏃'},
+  {t:'은행나무 가족공원 만들기', e:'🌳', s:'메모리얼스톤 보관함 · 캠핑 데크 · 화장실 컨테이너'},
+ ]},
+ {name:'재주 익히기', icon:'🎹', items:[
+  {t:'피아노 한 곡 완곡', e:'🎹'},
+  {t:'비트박스 한 곡 완곡', e:'🎤'},
+  {t:'베이핑 묘기', e:'💨'},
+  {t:'아랍어 배우기', e:'📖'},
+  {t:'토익 800점', e:'📝'},
+  {t:'자격증 3개: 손해사정사 · 보험중개사 · 조주기능사', e:'📜'},
+ ]},
+ {name:'만들고 벌기', icon:'🛠️', items:[
+  {t:'아날로그 펍 오픈', e:'🍺'},
+  {t:'다운로드 1만 넘는 앱 만들기', e:'📱'},
+  {t:'책 인세 100만 원', e:'📚'},
+  {t:'음원 수익 100달러', e:'🎵'},
+  {t:'유튜브 실버버튼', e:'▶️'},
+  {t:'일 적게 하고 버는 소득 연 1억', e:'🌙'},
+  {t:'대리점 식구 50명', e:'🤝'},
+  {t:'보험 고객 1,000명', e:'🧾', done:true},
+ ]},
+ {name:'갖기·해 보기', icon:'🔑', items:[
+  {t:'자율주행 차 차주 되기', e:'🚗', done:true},
+  {t:'내 집 · 내 땅 · 내 산', e:'⛰️'},
+  {t:'브라질리언', e:'✨'},
+ ]},
+];
+
+const box = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function render(f){
+  const out = [];
+  for (const g of GROUPS){
+    const list = g.items.filter(it => f==='all' || (f==='done') === !!it.done);
+    if (!list.length) continue;
+    const d = g.items.filter(it => it.done).length;
+    out.push('<div class="bk-group"><h2 class="serif">'+g.icon+' '+esc(g.name)+' <small>'+d+' / '+g.items.length+'</small></h2><ul class="bk-list">');
+    for (const it of list){
+      let tail = '';
+      if (it.video && /^https:\/\//.test(it.video)) tail = '<a class="bk-video" href="'+esc(it.video)+'" target="_blank" rel="noopener">▶ 영상</a>';
+      else if (it.done) tail = '<span class="bk-soon">영상 준비 중</span>';
+      const sub = [it.when, it.s].filter(Boolean).map(esc).join(' · ');
+      out.push('<li class="bk-item'+(it.done?' is-done':'')+'"><span class="bk-box" role="img" aria-label="'+(it.done?'해냄':'아직')+'">'+box+'</span>'
+        +'<span class="bk-emoji" aria-hidden="true">'+it.e+'</span>'
+        +'<span class="bk-body"><b>'+esc(it.t)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span>'+tail+'</li>');
+    }
+    out.push('</ul></div>');
+  }
+  document.getElementById('bk-groups').innerHTML = out.join('');
+}
+
+const all = GROUPS.flatMap(g => g.items), done = all.filter(i => i.done).length;
+document.getElementById('bk-num').innerHTML = done + '<small> / ' + all.length + '</small>';
+document.getElementById('bk-fill').style.width = (done/all.length*100).toFixed(1) + '%';
+document.getElementById('bk-txt').textContent = all.length + '개 중 ' + done + '개를 해냈어요. 남은 건 ' + (all.length-done) + '개.';
+
+document.querySelectorAll('.bk-tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.bk-tabs button').forEach(x => x.setAttribute('aria-pressed', x===b));
+  render(b.dataset.f);
+}));
+render('all');
+</script>
+<script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/assets/install.js?v=1" defer></script>
+</body>
+</html>
