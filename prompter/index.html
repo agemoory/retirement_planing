@@ -10,6 +10,9 @@
 <meta property="og:url" content="https://josung.kr/prompter/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://josung.kr/assets/og.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/prompter/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/prompter/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -40,8 +43,8 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 
 #stage{position:fixed;inset:0;background:#000;color:#fff;display:none;z-index:9}
 #stage.on{display:block}
-#scroller{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#scroller::-webkit-scrollbar{display:none}
+#scroller{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#mover{will-change:transform}
 #text{padding:0 6vw;font-weight:700;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 #text.mir{transform:scaleX(-1)}
 #text p{margin:0 0 .6em}
@@ -84,13 +87,13 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
     <li>폰 셀카로 찍을 땐 읽는 줄을 위쪽(20~30%)에 두면 시선이 카메라 가까이 갑니다.</li>
     <li>재생 중 화면을 한 번 톡 치면 멈춤/계속. 멈춘 상태에서 손가락으로 올리고 내릴 수 있어요.</li>
     <li>블루투스 리모컨·키보드: 스페이스 = 멈춤/계속, ↑↓ = 속도, ←→ = 조금 뒤로/앞으로.</li>
-    <li>카메라 위에 띄우기(갤럭시): 이 페이지를 크롬으로 열고 → 최근 앱 화면에서 크롬 아이콘 길게 → <b>팝업 화면으로 열기</b> → 작은 창을 카메라 렌즈 바로 아래로 옮기세요. 작은 창에서는 버튼이 자동으로 간단해집니다.</li>
+    <li>카메라 위에 띄우기(갤럭시): 크롬 메뉴(⋮) → <b>홈 화면에 추가</b>(또는 앱 설치)로 프롬프터를 앱처럼 깔면 주소창 없이 열려요. 그 앱을 최근 앱 화면에서 아이콘 길게 → <b>팝업 화면으로 열기</b> → 작은 창을 렌즈 바로 아래로 옮기세요.</li>
     <li>대본과 설정은 이 기기에 자동 저장됩니다.</li>
   </ul>
 </main>
 
 <section id="stage" aria-label="프롬프터 화면">
-  <div id="scroller"><div class="pad" id="padTop"></div><div id="text"></div><div class="pad"></div></div>
+  <div id="scroller"><div id="mover"><div class="pad" id="padTop"></div><div id="text"></div><div class="pad"></div></div></div>
   <div id="fade"></div>
   <div id="guide"></div>
   <div id="tap">화면을 톡 치면 멈춤 / 계속</div>
@@ -115,7 +118,11 @@ let st={script:'',speed:5,size:44,pos:25,cdOn:true,mirror:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 
-const sc=$('scroller'),tx=$('text'),stage=$('stage');
+const sc=$('scroller'),mv=$('mover'),tx=$('text'),stage=$('stage');
+let y=0;
+const maxY=()=>Math.max(0,mv.offsetHeight-sc.clientHeight);
+const atEnd=()=>y>=maxY()-1;
+function setY(v){y=Math.max(0,Math.min(maxY(),v));mv.style.transform=`translate3d(0,${-y}px,0)`}
 let playing=false,last=0,acc=0,lock=null,hideT=0,cdT=0;
 
 function load(){
@@ -161,31 +168,31 @@ function tick(t){
   if(!playing)return;
   const dt=last?Math.min(0.1,(t-last)/1000):0;last=t;
   acc+=st.speed*9*dt*(st.size/44);
-  if(acc>=1){const d=Math.floor(acc);acc-=d;sc.scrollTop+=d}
-  if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2){stop();return}
+  setY(y+acc);acc=0;
+  if(atEnd()){stop();return}
   requestAnimationFrame(tick);
 }
 function start(){
   if(playing)return;
-  clearInterval(cdT);$('cd').style.display='none';
+  clearInterval(cdT);cdT=0;$('cd').style.display='none';
   playing=true;last=0;acc=0;$('play').textContent='❚❚ 멈춤';$('tap').style.opacity=0;
   wake(true);showBar();requestAnimationFrame(tick);
 }
 function stop(){
-  playing=false;clearInterval(cdT);$('cd').style.display='none';
+  playing=false;clearInterval(cdT);cdT=0;$('cd').style.display='none';
   $('play').textContent='▶ 재생';showBar();
 }
 function countdown(){
   if(!st.cdOn){start();return}
   let n=3;const cd=$('cd');cd.style.display='grid';cd.textContent=n;
-  cdT=setInterval(()=>{n--;if(n<=0){clearInterval(cdT);cd.style.display='none';start()}else cd.textContent=n},1000);
+  cdT=setInterval(()=>{n--;if(n<=0){clearInterval(cdT);cdT=0;cd.style.display='none';start()}else cd.textContent=n},1000);
 }
-function toggle(){playing?stop():(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2?(sc.scrollTop=0,countdown()):countdown())}
+function toggle(){if(playing||cdT){stop();return}if(atEnd())setY(0);countdown()}
 
 $('go').addEventListener('click',()=>{
   read();
   if(!st.script.trim()){$('script').focus();return}
-  render();stage.classList.add('on');document.body.style.overflow='hidden';layout();sc.scrollTop=0;
+  render();stage.classList.add('on');document.body.style.overflow='hidden';layout();setY(0);
   $('tap').style.opacity=1;
   try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}
   wake(true);showBar();countdown();
@@ -195,22 +202,27 @@ function exit(){
   try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}
 }
 $('back').addEventListener('click',exit);
-$('top').addEventListener('click',()=>{stop();sc.scrollTop=0});
+$('top').addEventListener('click',()=>{stop();setY(0)});
 $('play').addEventListener('click',toggle);
 const sp=d=>{st.speed=Math.max(1,Math.min(20,st.speed+d));$('speed').value=st.speed;labels();save();showBar()};
-const sz=d=>{const r=sc.scrollTop/Math.max(1,sc.scrollHeight);st.size=Math.max(24,Math.min(90,st.size+d));$('size').value=st.size;labels();save();layout();sc.scrollTop=r*sc.scrollHeight;showBar()};
+const sz=d=>{const r=y/Math.max(1,mv.offsetHeight);st.size=Math.max(24,Math.min(90,st.size+d));$('size').value=st.size;labels();save();layout();setY(r*mv.offsetHeight);showBar()};
 $('slow').addEventListener('click',()=>sp(-1));$('fast').addEventListener('click',()=>sp(1));
 $('small').addEventListener('click',()=>sz(-4));$('large').addEventListener('click',()=>sz(4));
 
 let down=null;
-sc.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:Date.now()}});
-sc.addEventListener('pointerup',e=>{
-  if(!down)return;const moved=Math.abs(e.clientY-down.y)+Math.abs(e.clientX-down.x);
-  if(moved<10&&Date.now()-down.t<400){if(!stage.classList.contains('hide')||!playing)toggle();else showBar()}
-  down=null;
+sc.addEventListener('pointerdown',e=>{down={y0:e.clientY,start:y,t:Date.now(),drag:false};try{sc.setPointerCapture(e.pointerId)}catch(_){}});
+sc.addEventListener('pointermove',e=>{
+  if(!down)return;const dy=e.clientY-down.y0;
+  if(!down.drag&&Math.abs(dy)>10){down.drag=true;if(playing||cdT)stop()}
+  if(down.drag)setY(down.start-dy);
 });
-sc.addEventListener('touchmove',()=>{if(playing)stop()},{passive:true});
-sc.addEventListener('wheel',()=>{if(playing)stop()},{passive:true});
+sc.addEventListener('pointerup',()=>{
+  if(!down)return;const d=down;down=null;
+  if(d.drag||Date.now()-d.t>500)return;
+  toggle();
+});
+sc.addEventListener('pointercancel',()=>{down=null});
+sc.addEventListener('wheel',e=>{if(playing)stop();setY(y+e.deltaY)},{passive:true});
 
 addEventListener('keydown',e=>{
   if(!stage.classList.contains('on'))return;
@@ -218,8 +230,8 @@ addEventListener('keydown',e=>{
   if(k===' '||k==='Enter'||k==='MediaPlayPause'){e.preventDefault();toggle()}
   else if(k==='ArrowUp'){e.preventDefault();sp(1)}
   else if(k==='ArrowDown'){e.preventDefault();sp(-1)}
-  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();sc.scrollTop-=st.size*3;showBar()}
-  else if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();sc.scrollTop+=st.size*3;showBar()}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();setY(y-st.size*3);showBar()}
+  else if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();setY(y+st.size*3);showBar()}
   else if(k==='Escape')exit();
   else if(k==='+'||k==='=')sz(4);else if(k==='-')sz(-4);
 });
@@ -227,6 +239,7 @@ addEventListener('resize',()=>{if(stage.classList.contains('on'))layout()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stage.classList.contains('on'))wake(true)});
 
 load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/prompter/sw.js',{scope:'/prompter/'}).catch(()=>{});
 }
 </script>
 </body>
