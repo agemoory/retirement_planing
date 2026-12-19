@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>촬영용 프롬프터 · 대본 보면서 찍기 · josung.kr</title>
+<meta name="description" content="폰 화면에 대본을 크게 띄워 천천히 올려 주는 무료 프롬프터. 속도·글자 크기·좌우 반전·카운트다운, 갤럭시 팝업 화면으로 카메라 위에 띄워 쓰기.">
+<meta property="og:title" content="촬영용 프롬프터 · 대본 보면서 찍기">
+<meta property="og:description" content="대본을 붙여넣고 시작만 누르면, 큰 글씨로 천천히 올라갑니다. 설치 없이 무료.">
+<meta property="og:url" content="https://josung.kr/prompter/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://josung.kr/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#121212);--ink:light-dark(#141414,#f1f1f1);--card:light-dark(#fff,#1d1d1d);--line:light-dark(#d8d3c8,#333);--acc:#e8442e;--soft:light-dark(#6b665c,#a5a5a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:700}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#edit{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:34px;line-height:1.05;margin:8px 0 6px;font-weight:800}
+.sub{color:var(--soft);margin:0 0 16px}
+textarea{width:100%;min-height:42vh;font-size:17px;line-height:1.7;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+.set label{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.set b{display:flex;justify-content:space-between;font-size:15px}
+.set b span{color:var(--acc)}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
+.tog{display:flex!important;align-items:center;gap:10px;min-height:44px}
+.tog input{width:24px;height:24px;accent-color:var(--acc)}
+#go{width:100%;min-height:64px;margin-top:18px;background:var(--acc);border-color:var(--acc);color:#fff;font-size:22px;border-radius:16px}
+.hint{color:var(--soft);font-size:14px;margin-top:14px}
+.hint li{margin:4px 0}
+#count{font-size:14px;color:var(--soft)}
+@media(max-width:520px){.set{grid-template-columns:minmax(0,1fr)}}
+
+#stage{position:fixed;inset:0;background:#000;color:#fff;display:none;z-index:9}
+#stage.on{display:block}
+#scroller{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#scroller::-webkit-scrollbar{display:none}
+#text{padding:0 6vw;font-weight:700;line-height:1.5;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+#text.mir{transform:scaleX(-1)}
+#text p{margin:0 0 .6em}
+.pad{height:100vh}
+#guide{position:absolute;left:0;right:0;height:0;border-top:2px solid rgba(232,68,46,.9);pointer-events:none}
+#guide::before{content:"";position:absolute;left:0;top:-12px;border:12px solid transparent;border-left:16px solid var(--acc)}
+#fade{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(#000 0,rgba(0,0,0,.55) 70%,rgba(0,0,0,0))}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 10px calc(12px + env(safe-area-inset-bottom));background:rgba(20,20,20,.92);transition:opacity .3s}
+#bar button{background:#2a2a2a;border-color:#444;color:#fff;min-width:52px}
+#bar .big{background:var(--acc);border-color:var(--acc);min-width:90px}
+#bar span{align-self:center;color:#bbb;font-size:14px;min-width:70px;text-align:center}
+#stage.hide #bar{opacity:0;pointer-events:none}
+#cd{position:absolute;inset:0;display:none;place-items:center;font-size:30vmin;font-weight:800;color:var(--acc);background:rgba(0,0,0,.6);pointer-events:none}
+#tap{position:absolute;top:12px;left:0;right:0;text-align:center;color:#888;font-size:14px;pointer-events:none;transition:opacity .4s}
+@media(max-height:560px),(max-width:420px){
+#bar{gap:6px;padding:6px}
+#bar #top,#bar #small,#bar #large,#bar span{display:none}
+#bar button{padding:0 10px;min-width:44px}
+#tap{font-size:12px;top:4px}
+}
+@media(prefers-reduced-motion:reduce){#bar,#tap{transition:none}}
+</style>
+</head>
+<body>
+<main id="edit">
+  <a href="/" style="color:var(--soft);font-size:14px;text-decoration:none">← josung.kr</a>
+  <h1>촬영용 프롬프터</h1>
+  <p class="sub">대본을 붙여넣고 시작을 누르면, 검은 화면에 큰 글씨로 천천히 올라갑니다.</p>
+  <textarea id="script" placeholder="여기에 대본을 붙여넣으세요.&#10;&#10;빈 줄로 문단을 나누면 문단 사이가 살짝 띄워집니다."></textarea>
+  <div class="row"><button id="clear" type="button">지우기</button><span id="count"></span></div>
+  <div class="set">
+    <label for="speed"><b>스크롤 속도 <span id="speedV"></span></b><input id="speed" type="range" min="1" max="20" value="5"></label>
+    <label for="size"><b>글자 크기 <span id="sizeV"></span></b><input id="size" type="range" min="24" max="90" value="44"></label>
+    <label for="pos"><b>읽는 줄 위치 (위에서) <span id="posV"></span></b><input id="pos" type="range" min="10" max="60" value="25"></label>
+    <label class="tog" for="cdOn"><input id="cdOn" type="checkbox" checked> 시작 전 3초 카운트다운</label>
+    <label class="tog" for="mirror"><input id="mirror" type="checkbox"> 좌우 반전 (반사판 프롬프터용)</label>
+  </div>
+  <button id="go" type="button">▶ 프롬프터 시작</button>
+  <ul class="hint">
+    <li>폰 셀카로 찍을 땐 읽는 줄을 위쪽(20~30%)에 두면 시선이 카메라 가까이 갑니다.</li>
+    <li>재생 중 화면을 한 번 톡 치면 멈춤/계속. 멈춘 상태에서 손가락으로 올리고 내릴 수 있어요.</li>
+    <li>블루투스 리모컨·키보드: 스페이스 = 멈춤/계속, ↑↓ = 속도, ←→ = 조금 뒤로/앞으로.</li>
+    <li>카메라 위에 띄우기(갤럭시): 이 페이지를 크롬으로 열고 → 최근 앱 화면에서 크롬 아이콘 길게 → <b>팝업 화면으로 열기</b> → 작은 창을 카메라 렌즈 바로 아래로 옮기세요. 작은 창에서는 버튼이 자동으로 간단해집니다.</li>
+    <li>대본과 설정은 이 기기에 자동 저장됩니다.</li>
+  </ul>
+</main>
+
+<section id="stage" aria-label="프롬프터 화면">
+  <div id="scroller"><div class="pad" id="padTop"></div><div id="text"></div><div class="pad"></div></div>
+  <div id="fade"></div>
+  <div id="guide"></div>
+  <div id="tap">화면을 톡 치면 멈춤 / 계속</div>
+  <div id="cd"></div>
+  <div id="bar">
+    <button id="back" type="button">✕ 편집</button>
+    <button id="top" type="button">⟲ 처음</button>
+    <button id="slow" type="button">느리게</button>
+    <span id="spd"></span>
+    <button id="fast" type="button">빠르게</button>
+    <button id="small" type="button">가−</button>
+    <button id="large" type="button">가+</button>
+    <button id="play" class="big" type="button">▶ 재생</button>
+  </div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const K='prompter-v1';
+let st={script:'',speed:5,size:44,pos:25,cdOn:true,mirror:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+
+const sc=$('scroller'),tx=$('text'),stage=$('stage');
+let playing=false,last=0,acc=0,lock=null,hideT=0,cdT=0;
+
+function load(){
+  $('script').value=st.script;$('speed').value=st.speed;$('size').value=st.size;$('pos').value=st.pos;
+  $('cdOn').checked=st.cdOn;$('mirror').checked=st.mirror;labels();
+}
+function labels(){
+  $('speedV').textContent=st.speed;$('sizeV').textContent=st.size+'px';$('posV').textContent=st.pos+'%';
+  $('spd').textContent='속도 '+st.speed;
+  const n=st.script.replace(/\s/g,'').length;
+  $('count').textContent=n?`${n.toLocaleString()}자 · 보통 말 빠르기로 약 ${Math.max(1,Math.round(n/6))}초`:'';
+}
+function read(){
+  st.script=$('script').value;st.speed=+$('speed').value;st.size=+$('size').value;st.pos=+$('pos').value;
+  st.cdOn=$('cdOn').checked;st.mirror=$('mirror').checked;labels();save();
+}
+['script','speed','size','pos','cdOn','mirror'].forEach(i=>$(i).addEventListener('input',read));
+$('clear').addEventListener('click',()=>{$('script').value='';read();$('script').focus()});
+
+function layout(){
+  tx.style.fontSize=st.size+'px';
+  tx.classList.toggle('mir',st.mirror);
+  const y=innerHeight*st.pos/100;
+  $('guide').style.top=y+'px';$('fade').style.height=Math.max(0,y-st.size*0.8)+'px';
+  $('padTop').style.height=(y-st.size*0.75)+'px';
+  $('spd').textContent='속도 '+st.speed;
+}
+function render(){
+  const paras=st.script.trim().split(/\n\s*\n/);
+  tx.innerHTML='';
+  paras.forEach(p=>{const el=document.createElement('p');el.textContent=p.trim();tx.appendChild(el)});
+}
+
+async function wake(on){
+  try{
+    if(on&&'wakeLock' in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}
+    if(!on&&lock){await lock.release();lock=null}
+  }catch(e){}
+}
+function showBar(){stage.classList.remove('hide');clearTimeout(hideT);if(playing)hideT=setTimeout(()=>stage.classList.add('hide'),2500)}
+
+function tick(t){
+  if(!playing)return;
+  const dt=last?Math.min(0.1,(t-last)/1000):0;last=t;
+  acc+=st.speed*9*dt*(st.size/44);
+  if(acc>=1){const d=Math.floor(acc);acc-=d;sc.scrollTop+=d}
+  if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2){stop();return}
+  requestAnimationFrame(tick);
+}
+function start(){
+  if(playing)return;
+  clearInterval(cdT);$('cd').style.display='none';
+  playing=true;last=0;acc=0;$('play').textContent='❚❚ 멈춤';$('tap').style.opacity=0;
+  wake(true);showBar();requestAnimationFrame(tick);
+}
+function stop(){
+  playing=false;clearInterval(cdT);$('cd').style.display='none';
+  $('play').textContent='▶ 재생';showBar();
+}
+function countdown(){
+  if(!st.cdOn){start();return}
+  let n=3;const cd=$('cd');cd.style.display='grid';cd.textContent=n;
+  cdT=setInterval(()=>{n--;if(n<=0){clearInterval(cdT);cd.style.display='none';start()}else cd.textContent=n},1000);
+}
+function toggle(){playing?stop():(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2?(sc.scrollTop=0,countdown()):countdown())}
+
+$('go').addEventListener('click',()=>{
+  read();
+  if(!st.script.trim()){$('script').focus();return}
+  render();stage.classList.add('on');document.body.style.overflow='hidden';layout();sc.scrollTop=0;
+  $('tap').style.opacity=1;
+  try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}
+  wake(true);showBar();countdown();
+});
+function exit(){
+  stop();stage.classList.remove('on');document.body.style.overflow='';wake(false);
+  try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}
+}
+$('back').addEventListener('click',exit);
+$('top').addEventListener('click',()=>{stop();sc.scrollTop=0});
+$('play').addEventListener('click',toggle);
+const sp=d=>{st.speed=Math.max(1,Math.min(20,st.speed+d));$('speed').value=st.speed;labels();save();showBar()};
+const sz=d=>{const r=sc.scrollTop/Math.max(1,sc.scrollHeight);st.size=Math.max(24,Math.min(90,st.size+d));$('size').value=st.size;labels();save();layout();sc.scrollTop=r*sc.scrollHeight;showBar()};
+$('slow').addEventListener('click',()=>sp(-1));$('fast').addEventListener('click',()=>sp(1));
+$('small').addEventListener('click',()=>sz(-4));$('large').addEventListener('click',()=>sz(4));
+
+let down=null;
+sc.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:Date.now()}});
+sc.addEventListener('pointerup',e=>{
+  if(!down)return;const moved=Math.abs(e.clientY-down.y)+Math.abs(e.clientX-down.x);
+  if(moved<10&&Date.now()-down.t<400){if(!stage.classList.contains('hide')||!playing)toggle();else showBar()}
+  down=null;
+});
+sc.addEventListener('touchmove',()=>{if(playing)stop()},{passive:true});
+sc.addEventListener('wheel',()=>{if(playing)stop()},{passive:true});
+
+addEventListener('keydown',e=>{
+  if(!stage.classList.contains('on'))return;
+  const k=e.key;
+  if(k===' '||k==='Enter'||k==='MediaPlayPause'){e.preventDefault();toggle()}
+  else if(k==='ArrowUp'){e.preventDefault();sp(1)}
+  else if(k==='ArrowDown'){e.preventDefault();sp(-1)}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();sc.scrollTop-=st.size*3;showBar()}
+  else if(k==='ArrowRight'||k==='PageDown'){e.preventDefault();sc.scrollTop+=st.size*3;showBar()}
+  else if(k==='Escape')exit();
+  else if(k==='+'||k==='=')sz(4);else if(k==='-')sz(-4);
+});
+addEventListener('resize',()=>{if(stage.classList.contains('on'))layout()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&stage.classList.contains('on'))wake(true)});
+
+load();
+}
+</script>
+</body>
+</html>
