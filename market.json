@@ -1,0 +1,58 @@
+{
+ "updated": "2026-12-20T03:00+09:00",
+ "source": "Yahoo Finance, CNN",
+ "items": [
+  {
+   "id": "kospi",
+   "name": "코스피",
+   "unit": "pt",
+   "price": 5150.48,
+   "prev": 5153.6602,
+   "change": -3.1802,
+   "pct": -0.06,
+   "time": "2026-12-18T20:05:40+09:00"
+  },
+  {
+   "id": "nasdaq",
+   "name": "나스닥",
+   "unit": "pt",
+   "price": 24888.18,
+   "prev": 24420.1797,
+   "change": 468.0003,
+   "pct": 1.92,
+   "time": "2026-12-19T07:15:59+09:00"
+  },
+  {
+   "id": "usdkrw",
+   "name": "원/달러",
+   "unit": "krw",
+   "price": 1347.0,
+   "prev": 1338.8,
+   "change": 8.2,
+   "pct": 0.61,
+   "time": "2026-12-19T12:30:51+09:00"
+  },
+  {
+   "id": "us10y",
+   "name": "미 10년물",
+   "unit": "pct",
+   "price": 4.979,
+   "prev": 4.971,
+   "change": 0.008,
+   "pct": 0.16,
+   "time": "2026-12-19T04:59:54+09:00"
+  },
+  {
+   "id": "fg",
+   "name": "공포·탐욕",
+   "unit": "fg",
+   "price": 40.4,
+   "prev": 32.0,
+   "change": 8.4,
+   "pct": 0,
+   "rating": "fear",
+   "time": "2026-12-19T08:59:51+09:00",
+   "link": "https://edition.cnn.com/markets/fear-and-greed"
+  }
+ ]
+}
