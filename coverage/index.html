@@ -65,7 +65,11 @@
 /* input grid */
 .tools-row{display:flex;flex-wrap:wrap;gap:8px}
 .btn-sm{min-height:40px;padding:0 14px;font-size:15px;border-radius:9px}
-.grid-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;-webkit-overflow-scrolling:touch}
+/* 입력 표: 화면 높이에 맞춘 상자 안에서 스크롤 → 가로 스크롤바가 늘 화면 안에 보이고, 머리줄(계약 이름)·담보 열은 엑셀 '틀 고정'처럼 붙어 있음 */
+.grid-scroll{overflow:auto;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);border:1px solid var(--border);border-radius:12px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.grid-scroll::-webkit-scrollbar{width:12px;height:12px}
+.grid-scroll::-webkit-scrollbar-thumb{background:#c9c2b8;border-radius:6px;border:3px solid var(--surface)}
+.grid-scroll::-webkit-scrollbar-track{background:var(--surface)}
 .gt{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;min-width:640px}
 .gt th,.gt td{padding:4px 6px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;background:var(--surface)}
 .gt td,.gt th{contain:paint}   /* 칸 하나 바뀔 때 그 칸만 다시 칠하게 — 느린 PC에서 입력 반응 약 40% 빨라짐 */
@@ -118,6 +122,8 @@
 .gt col.ex-off{background:transparent}
 .gt td.off input{opacity:.45}
 .gt tbody.foot th.lab,.gt tbody.foot td{background:var(--surface2)}
+.gt tbody.foot th,.gt tbody.foot td{position:sticky;bottom:0;z-index:1;box-shadow:0 -1px 0 var(--border2)}
+.gt tbody.foot th.lab{z-index:2}
 .gt tbody.foot tr:first-child th,.gt tbody.foot tr:first-child td{border-top:2px solid var(--border2)}
 .unit-note{margin:10px 0 0;font-size:13px;color:var(--text2)}
 
