@@ -212,7 +212,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 .cx-parts tfoot td{font-weight:700;border-bottom:0}
 .cx-parts .mul{color:var(--text2);font-size:12px;margin-left:4px}
 .cx-empty{padding:18px;text-align:center;color:var(--text2);font-size:15px}
-.cx-rep{margin-top:16px}
+.rep-pick{margin:24px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
+.rep-pick + .actions{margin-top:12px}
 @media (max-width:640px){
   .cx-row summary{grid-template-columns:1fr auto 14px;row-gap:6px}
   .cx-bars{grid-column:1 / -1;grid-row:2}
@@ -458,15 +459,15 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="cx-dx" id="cx-dx"></div>
 <div class="cx-key"><span><i class="k-now"></i>현재</span><span><i class="k-prop"></i>제안 후</span><span><i class="k-std"></i>표준</span><span class="cx-unit">단위: 만원</span></div>
 <div id="cx-list"></div>
-<label class="check cx-rep"><input type="checkbox" id="rep-cancer" checked>차트 이미지·인쇄 리포트에 암 치료별 수령액도 넣기</label>
 </div>
 <div class="tiles">
 <div class="tile"><span>현재 월 보험료</span><b id="t-now">0<small>원</small></b></div>
 <div class="tile"><span>제안 후 월 보험료</span><b id="t-prop">0<small>원</small></b></div>
 <div class="tile"><span>보험료 차이</span><b id="t-diff">0<small>원</small></b></div>
 </div>
+<div class="sec-bar rep-pick" id="rep-pick" role="group" aria-label="리포트에 넣을 항목"></div>
 <div class="actions">
-<button type="button" class="btn btn-primary" id="btn-png">차트 이미지로 저장</button>
+<button type="button" class="btn btn-primary" id="btn-png">리포트 이미지로 저장</button>
 <button type="button" class="btn btn-ghost" id="btn-print">인쇄 · PDF로 저장</button>
 <button type="button" class="btn btn-ghost" id="btn-save">입력 내용 파일로 저장</button>
 <a class="btn btn-report" href="https://pf.kakao.com/_ewmWX/chat" target="_blank" rel="noopener" data-goatcounter-click="coverage-bug-report">오류 수정 요청</a>
@@ -495,6 +496,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <li><b>반올림</b>: 1,000만원 미만은 50만원 단위, 1,000만원 이상은 500만원 단위.</li>
 <li><b>직접 고친 표준</b>: 나이·소득 반영 담보의 표준 칸을 직접 고치면(노란 테두리) 나이·소득을 바꿔도 그 값이 유지돼요. ‘표준금액 기본값으로’를 누르면 자동 계산으로 돌아가요.</li>
 <li><b>암 치료별 수령액</b> (결과 탭): 암 치료 9칸마다 ‘그 치료 특약 + 해당 통합치료비’를 더한 금액이에요 — 암주요치료(급여포함)는 9칸 모두 100%, 비급여암치료는 비급여 6칸 100%, 비급여암특정치료는 표적(비급여)·면역·양성자 300%·다빈치 100%. 치료비는 최초 1회 받는 금액 기준이고, 진단비(일반암·고액암·유사암)는 치료와 별개로 한 번 받아요. 암 섹션을 끄면 이 탭도 비어요.</li>
+<li><b>리포트 항목 선택</b>: 저장 버튼 위 ‘리포트에 넣을 항목’에서 이미지·인쇄에 넣을 것을 고를 수 있어요(보장 레이더 차트·월 보험료·담보별 비교표·암 치료별 수령액·입력 내용). 고객 정보 머리말은 항상 들어가고, 고른 항목은 저장 파일에도 남아요. ‘입력 내용’은 계약별로 넣은 가입금액과 월 보험료를 그대로(합산 전) 보여줘요.</li>
 <li><b>최저임금</b>은 매년 8월 고시 금액으로 바꿔 넣어요. 다음 해 금액이 고시되면 연말 상담부터 다음 해 금액을 기준으로 써요.</li>
 </ul>
 </section>
@@ -749,6 +751,15 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     el.textContent = '소득을 비워두거나 최저임금보다 적으면(주부·은퇴자·학생 등) ' + mw.year + '년 최저임금 연봉 기준으로 표준금액을 계산해요 — 시급 ' + fmt(mw.hourly) + '원 × 월 209시간 × 12개월 ≈ ' + fmt(mw.annual) + '만원(기준소득 대비 ' + Math.round(mw.annual / BASE_INCOME * 100) + '%).';
   }
   drawNotes && setTimeout(drawNotes, 0);
+  /* 리포트에 넣을 항목 (이미지 저장·인쇄 공통). 고객 정보 머리말은 항상 들어감 */
+  var REP_ITEMS = [
+    { k: 'radar', name: '보장 레이더 차트' },
+    { k: 'prem', name: '월 보험료' },
+    { k: 'cmp', name: '담보별 비교표' },
+    { k: 'cancer', name: '암 치료별 수령액' },
+    { k: 'input', name: '입력 내용(계약별 가입금액)' }
+  ];
+  function repDefault() { var o = {}; REP_ITEMS.forEach(function (x) { o[x.k] = true; }); return o; }
   function blankState() {
     return {
       info: { client: '', age: '', income: '', dep: '', period: '', life: '', planner: '', contact: '', silson: '', driver: true },
@@ -756,7 +767,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       ex: [{ name: '기존 1', keep: true, amt: zeros(), prem: 0 }],
       nw: { name: '신규 제안', amt: zeros(), prem: 0 },
       man: {},         // 표준 칸을 직접 고친 나이·소득 반영 담보 (줄 번호: true)
-      repCancer: true,   // 리포트(이미지·인쇄)에 암 치료별 수령액 넣기
+      rep: repDefault(),   // 리포트(이미지·인쇄)에 넣을 항목
       off: {}            // 분석에서 뺀 섹션 (카테고리 번호: true) — 2026-12-07부터 실손도 처음부터 켬
     };
   }
@@ -1061,7 +1072,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       ex: S.ex.map(function (e) { return { name: e.name, keep: e.keep, prem: e.prem, amt: toMap(e.amt) }; }),
       nw: { name: S.nw.name, prem: S.nw.prem, amt: toMap(S.nw.amt) },
       off: Object.keys(S.off).filter(function (c) { return S.off[c]; }).map(function (c) { return CATS[c].name; }),
-      repCancer: S.repCancer
+      rep: S.rep
     };
   }
   function importState(d) {
@@ -1085,7 +1096,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       });
     }
     if (d.nw) st.nw = { name: d.nw.name || '신규 제안', prem: +d.nw.prem || 0, amt: fromMap(d.nw.amt) };
-    if (d.repCancer === false) st.repCancer = false;
+    if (d.repCancer === false) st.rep.cancer = false;
+    if (d.rep && typeof d.rep === 'object') REP_ITEMS.forEach(function (x) { if (d.rep[x.k] === false) st.rep[x.k] = false; });
     if (Array.isArray(d.off)) {
       st.off = {};
       var OLD = { '뇌': 3, '심장': 3 };  // 2026-12 이전 파일: 뇌·심장 → 순환계
@@ -1286,6 +1298,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     document.getElementById('t-diff').innerHTML = (df > 0 ? '+' : '') + fmt(df) + '<small>원</small>';
     drawTable();
     drawCancer();
+    drawRepPick();
   }
   window.addEventListener('resize', scheduleDraw);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawAll._key = null; scheduleDraw(); });   // 글꼴이 늦게 오면 그래프 글자 다시 그림
@@ -1372,7 +1385,6 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   var cxOpen = {};
   function drawCancer() {
     var box = document.getElementById('cx-list'); if (!box) return;
-    document.getElementById('rep-cancer').checked = S.repCancer !== false;
     if (S.off[2]) {
       setHtml(document.getElementById('cx-dx'), '');
       setHtml(box, '<p class="cx-empty">암 섹션이 ‘분석 제외’로 꺼져 있어요. 입력 표 위 스위치에서 암을 켜면 보여요.</p>');
@@ -1407,7 +1419,16 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   document.getElementById('cx-list').addEventListener('toggle', function (e) {
     var d = e.target; if (d.dataset && d.dataset.r != null) cxOpen[d.dataset.r] = d.open;
   }, true);
-  document.getElementById('rep-cancer').addEventListener('change', function () { S.repCancer = this.checked; });
+  function drawRepPick() {
+    setHtml(document.getElementById('rep-pick'), '<span class="sec-lab">리포트에 넣을 항목</span>' + REP_ITEMS.map(function (x) {
+      var on = S.rep[x.k] !== false;
+      return '<button type="button" class="sec' + (on ? '' : ' is-off') + '" role="switch" aria-checked="' + on + '" data-rep="' + x.k + '">' + x.name + '<span class="mini-sw" aria-hidden="true"></span></button>';
+    }).join(''));
+  }
+  document.getElementById('rep-pick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rep]'); if (!b) return;
+    S.rep[b.dataset.rep] = S.rep[b.dataset.rep] === false; drawRepPick();
+  });
   // 탭 전환 (화살표 키로도 이동)
   var TABS = [['tab-radar', 'pane-radar'], ['tab-cancer', 'pane-cancer']];
   function selectTab(k, focus) {
@@ -1435,14 +1456,33 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
     return s + '…';
   }
+  // 리포트 '입력 내용' 표: 금액을 넣은 담보만, 계약 순서대로 + 마지막 줄 월 보험료
+  function inputRows() {
+    var cols = S.ex.map(function (e, i) { return { name: e.name || ('기존 ' + (i + 1)), keep: e.keep, c: e }; })
+      .concat([{ name: S.nw.name || '신규 제안', keep: true, isNew: true, c: S.nw }]);
+    var rows = [];
+    ITEMS.forEach(function (it, r) {
+      var vals = cols.map(function (c) { return c.c.amt[r] || 0; });
+      if (vals.some(function (v) { return v; })) rows.push({ name: it.name, cat: it.cat, vals: vals });
+    });
+    rows.push({ name: '월 보험료(원)', prem: true, vals: cols.map(function (c) { return c.c.prem || 0; }) });
+    return { cols: cols, rows: rows };
+  }
   function buildReport() {
     var W = 1200, P = 56, SC = 2;
     var chartS = 520, gap = W - P * 2 - chartS * 2;
     var rowsIdx = []; serNow.forEach(function (d, i) { if (d.std > 0) rowsIdx.push(i); });
     var rowH = 28, half = Math.max(1, Math.ceil(rowsIdx.length / 2));
-    var cxOn = S.repCancer !== false && !S.off[2] && cxHas();
+    var RP = S.rep || repDefault(), on = function (k) { return RP[k] !== false; };
+    var cxOn = on('cancer') && !S.off[2] && cxHas();
     var cxRows = cxOn ? CX_TX.length : 0;
-    var H = 56 + 112 + 24 + 44 + chartS + 56 + 96 + 40 + 40 + rowH * half + 80 + (cxOn ? 4 + 16 + rowH * (cxRows + 1) + 24 : 0);
+    var inp = on('input') ? inputRows() : null;
+    var H = 56 + 112 + 24 + 60 +
+      (on('radar') ? 44 + chartS + 20 + 36 : 0) +
+      (on('prem') ? 76 + 40 : 0) +
+      (on('cmp') ? 16 + rowH * (half + 1) + 36 : 0) +
+      (cxOn ? 4 + 16 + rowH * (cxRows + 1) + 24 : 0) +
+      (inp ? 4 + 16 + 44 + rowH * (inp.rows.length + 1) + 24 : 0);
     var cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC;
     var ctx = cv.getContext('2d'); ctx.scale(SC, SC);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
@@ -1473,6 +1513,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     ctx.fillStyle = GRID; ctx.fillRect(P, y, W - P * 2, 1);
     y += 24;
 
+    if (on('radar')) {
     // 차트 제목
     var cN = count(serNow), cP = count(serProp);
     [[P, '현재 보장', cN], [P + chartS + gap, '제안 후 보장', cP]].forEach(function (a) {
@@ -1503,8 +1544,10 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       lx += 20 + ctx.measureText(it.t).width + 22;
     });
     y += 36;
+    }
 
     // 보험료 타일
+    if (on('prem')) {
     var pn = premNow(), pp = premProp(), df = pp - pn;
     var tw = (W - P * 2 - 24) / 3;
     [['현재 월 보험료', fmt(pn) + '원'], ['제안 후 월 보험료', fmt(pp) + '원'], ['보험료 차이', (df > 0 ? '+' : '') + fmt(df) + '원']].forEach(function (t, k) {
@@ -1515,8 +1558,10 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       ctx.fillStyle = INK; ctx.font = '700 22px ' + FONT; ctx.fillText(t[1], tx + 18, y + 60);
     });
     y += 76 + 40;
+    }
 
     // 비교표 (2단)
+    if (on('cmp')) {
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.fillStyle = INK; ctx.font = '700 17px ' + FONT; ctx.fillText('담보별 비교', P, y);
     ctx.fillStyle = INK2; ctx.font = '400 13px ' + FONT; ctx.textAlign = 'right';
@@ -1551,6 +1596,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       }
     }
     y += rowH * (half + 1) + 36;
+    }
 
     // 암 치료별 수령액 (선택)
     if (cxOn) {
@@ -1586,6 +1632,49 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         ctx.fillText(fitText(ctx, parts.length ? parts.join(' + ') : '–', TW * (1 - cxX[4]) - 24), P + TW * cxX[4] + 16, ry3 + rowH / 2);
       });
       y += rowH * (cxRows + 1) + 24;
+    }
+
+    // 입력 내용 — 계약별로 넣은 가입금액 그대로 (합산·상위 담보 반영 전)
+    if (inp) {
+      y += 4;
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.fillStyle = INK; ctx.font = '700 17px ' + FONT; ctx.fillText('입력 내용', P, y);
+      ctx.fillStyle = INK2; ctx.font = '400 13px ' + FONT;
+      ctx.fillText('계약별로 입력한 가입금액 그대로 (합산·상위 담보 반영 전) · 해지로 표시한 계약은 제안 후에서 빠짐', P + 88, y);
+      ctx.textAlign = 'right'; ctx.fillText('단위: 만원 · 보험료 원', W - P, y);
+      y += 16;
+      var IW = W - P * 2, nameW = 200, nc = inp.cols.length, cw = (IW - nameW) / nc;
+      var fs = cw < 80 ? 12 : 13;
+      ctx.fillStyle = BASE; ctx.fillRect(P, y, IW, 44);
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = INK2; ctx.font = '500 13px ' + FONT;
+      ctx.fillText('담보', P + 12, y + 22);
+      inp.cols.forEach(function (c, k) {
+        var cx2 = P + nameW + cw * k + cw / 2;
+        ctx.textAlign = 'center';
+        if (c.isNew) { ctx.fillStyle = '#FFF6E0'; ctx.fillRect(P + nameW + cw * k, y, cw, 44); }
+        ctx.fillStyle = INK; ctx.font = '500 ' + fs + 'px ' + FONT; ctx.fillText(fitText(ctx, c.name, cw - 10), cx2, y + 14);
+        ctx.fillStyle = c.isNew ? '#8a5a00' : (c.keep ? '#1A6B4A' : '#C8322A'); ctx.font = '400 12px ' + FONT;
+        ctx.fillText(c.isNew ? '신규 제안' : (c.keep ? '유지' : '해지'), cx2, y + 32);
+      });
+      y += 44;
+      inp.rows.forEach(function (row, j) {
+        var ry4 = y + rowH * j;
+        inp.cols.forEach(function (c, k) {
+          if (c.isNew) { ctx.fillStyle = '#FFFBF0'; ctx.fillRect(P + nameW + cw * k, ry4, cw, rowH); }
+          else if (!c.keep) { ctx.fillStyle = '#FAF8F5'; ctx.fillRect(P + nameW + cw * k, ry4, cw, rowH); }
+        });
+        ctx.fillStyle = GRID; ctx.fillRect(P, ry4 + rowH - 1, IW, 1);
+        ctx.textAlign = 'left';
+        if (row.cat != null) { rrect(ctx, P + 12, ry4 + rowH / 2 - 5, 10, 10, 2.5); ctx.fillStyle = CATS[row.cat].color; ctx.fill(); }
+        ctx.fillStyle = INK; ctx.font = (row.prem ? '700 ' : '400 ') + '14px ' + FONT;
+        ctx.fillText(fitText(ctx, row.name, nameW - 40), P + 30, ry4 + rowH / 2);
+        ctx.textAlign = 'right'; ctx.font = (row.prem ? '700 ' : '400 ') + fs + 'px ' + FONT;
+        row.vals.forEach(function (v, k) {
+          ctx.fillStyle = v ? (inp.cols[k].keep || inp.cols[k].isNew ? INK : INK2) : GRID2;
+          ctx.fillText(v ? fmt(v) : '·', P + nameW + cw * (k + 1) - 10, ry4 + rowH / 2);
+        });
+      });
+      y += rowH * inp.rows.length + 24;
     }
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = INK2; ctx.font = '400 12px ' + FONT;
     ctx.fillText('표준보장금액은 상담 설계사가 정한 기준이며, 실제 보장 여부와 지급 조건은 각 보험 약관을 따릅니다.', P, y);
