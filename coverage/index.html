@@ -74,7 +74,10 @@ body.big-open{overflow:hidden}
 #sec-input.big .auto-line{margin-bottom:8px}
 #sec-input.big .grid-scroll{flex:1 1 auto;min-height:0;max-height:none}
 @media (max-width:640px){#sec-input.big{padding:10px}#sec-input.big .sec-bar,#sec-input.big .auto-line{display:none}#sec-input.big .tools-row .btn{min-height:34px}}
-#btn-big[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
+
+.gt thead th.lab .big-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:34px;margin:0 0 10px;padding:0 8px;border:1px solid var(--border2);border-radius:8px;background:#fff;font:500 13px var(--sans);color:var(--text);cursor:pointer;white-space:nowrap}
+.gt thead th.lab .big-btn:hover{border-color:var(--accent);color:var(--accent)}
+.gt thead th.lab .big-btn[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
 .btn-sm{min-height:40px;padding:0 14px;font-size:15px;border-radius:9px}
 /* 입력 표: 화면 높이에 맞춘 상자 안에서 스크롤 → 가로 스크롤바가 늘 화면 안에 보이고, 머리줄(계약 이름)·담보 열은 엑셀 '틀 고정'처럼 붙어 있음 */
 .grid-scroll{overflow:auto;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);border:1px solid var(--border);border-radius:12px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -440,7 +443,6 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="tools-row">
 <button type="button" class="btn btn-line btn-sm" id="btn-add">+ 기존 계약 추가</button>
 <button type="button" class="btn btn-ghost btn-sm" id="btn-std">표준금액 기본값으로</button>
-<button type="button" class="btn btn-ghost btn-sm" id="btn-big" aria-pressed="false">⤢ 큰 창으로 보기</button>
 </div>
 </div>
 <div class="sec-bar" id="sec-bar" role="group" aria-label="분석에 넣을 섹션"></div>
@@ -855,7 +857,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   function toggleCat(c) { if (S.off[c]) delete S.off[c]; else S.off[c] = true; buildGrid(); }
   function buildGrid() {
     buildSecBar();
-    var h = '<thead><tr><th class="lab" scope="col">담보</th><th scope="col"><div class="colname"><span>표준 보장</span></div></th>';
+    var isBig = document.getElementById('sec-input').classList.contains('big');
+    var h = '<thead><tr><th class="lab" scope="col"><button type="button" class="big-btn" id="btn-big" aria-pressed="' + isBig + '">' + (isBig ? '✕ 원래 크기로 (Esc)' : '⤢ 큰 창으로 보기') + '</button>담보</th><th scope="col"><div class="colname"><span>표준 보장</span></div></th>';
     S.ex.forEach(function (e, c) {
       h += '<th scope="col"><div class="colname"><input type="text" value="' + esc(e.name) + '" data-k="exname" data-c="' + c + '" aria-label="기존 계약 ' + (c + 1) + ' 이름" placeholder="보험사/상품명">' +
         '<div class="colctl"><button type="button" class="keep" data-c="' + c + '" aria-pressed="' + e.keep + '" title="제안 후에도 유지할지">' + (e.keep ? '유지' : '해지') + '</button>' +
@@ -1468,13 +1471,14 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 
   /* ---------- 입력 표 큰 창으로 보기 ---------- */
   (function () {
-    var sec = document.getElementById('sec-input'), btn = document.getElementById('btn-big');
+    var sec = document.getElementById('sec-input');
     function setBig(on) {
       sec.classList.toggle('big', on); document.body.classList.toggle('big-open', on);
-      btn.setAttribute('aria-pressed', on); btn.textContent = on ? '✕ 원래 크기로 (Esc)' : '⤢ 큰 창으로 보기';
+      var btn = document.getElementById('btn-big');   // 표를 다시 그리면 버튼도 새로 생김
+      if (btn) { btn.setAttribute('aria-pressed', on); btn.textContent = on ? '✕ 원래 크기로 (Esc)' : '⤢ 큰 창으로 보기'; }
       if (!on) sec.scrollIntoView({ block: 'start' });
     }
-    btn.addEventListener('click', function () { setBig(!sec.classList.contains('big')); });
+    sec.addEventListener('click', function (e) { if (e.target.closest('#btn-big')) setBig(!sec.classList.contains('big')); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && sec.classList.contains('big') && !document.querySelector('.dep-pop:not([hidden])')) setBig(false);
     });
