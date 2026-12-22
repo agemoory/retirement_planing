@@ -296,7 +296,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <li>증권의 특약명이 아래 담보와 다르면 보장 내용이 가장 가까운 담보 id에 넣으세요. 여러 치료·진단 칸에 함께 반영되는 통합 특약(암주요치료비, 순환계질환진단비 등)은 표에서 "통합 특약"으로 표시된 id에 넣으면 해당 칸들에 자동 합산됩니다. 같은 담보에 여러 특약이 있으면 금액을 더해 넣으세요(계약끼리 최대값 담보는 계약별로 그대로).</li>
 <li>info.dep(부양합산기간): 고객 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등, 맞벌이 배우자 제외)마다 남은 부양 기간(년)을 띄어 씁니다. 예: "15 12 5". 없으면 빈칸.</li>
 <li>info.driver: 운전하면 true. keep: 유지할 계약 true, 해지 예정 false. 실손 통원은 외래(mDo/mAo)와 처방조제(mDoRx/mAoRx)를 따로 넣으면 같은 계약 안에서 합산됩니다.</li>
-<li>다 넣으면 "차트 이미지로 저장"(PNG)과 "입력 내용 파일로 저장"(.json)으로 결과를 사용자에게 넘기세요. 계산 규칙 전체는 페이지 맨 아래 "계산 기준 · 안내"에 있습니다. AI가 특약을 담보에 연결한 결과는 사용자(설계사)가 표에서 한 번 확인하도록 안내하세요.</li>
+<li>info.silson(실손 세대)은 꼭 채우세요: "1세대"·"2세대"(2.5세대도 "2세대")·"3세대"·"4세대"·"5세대"·"미가입"·"세대 모름". 가입 시기로 정합니다 — 1세대 2009년 9월 이전, 2세대 2009년 10월~2017년 3월, 3세대 2017년 4월~2021년 6월, 4세대 2021년 7월~2026년 5월 5일, 5세대 2026년 5월 6일부터. 3대 비급여(m3, 도수·주사·MRI)는 1·2세대면 기본 실손에 포함되어 있으니 m3를 비워 두면 됩니다(페이지가 표준 충족으로 계산). 1·2세대인데 "3대 비급여 공백"이라고 분석하지 마세요. 3세대는 별도 특약, 4세대는 비급여 특약 안에 있으니 가입했으면 한도(예: 350)를 넣고, 5세대는 비중증 도수·비급여 주사 보장이 없습니다. 세대를 모르면 공백이라 단정하지 말고 사용자에게 가입 시기를 확인하도록 안내하세요.</li>
+<li>다 넣으면 "리포트 이미지로 저장"(PNG)과 "입력 내용 파일로 저장"(.json)으로 결과를 사용자에게 넘기세요. 계산 규칙 전체는 페이지 맨 아래 "계산 기준 · 안내"에 있습니다. AI가 특약을 담보에 연결한 결과는 사용자(설계사)가 표에서 한 번 확인하도록 안내하세요.</li>
 </ol>
 <p>JSON 예시:</p>
 <pre>{"app":"josung.kr/coverage","version":1,"info":{"client":"홍길동","age":"45","income":"4000","dep":"15 12 5","silson":"3세대","driver":true},"ex":[{"name":"A생명 종신","keep":true,"prem":74360,"amt":{"dDeath":10000,"cGen":2000}},{"name":"B화재 건강","keep":true,"prem":62000,"amt":{"cGen":3000,"cSim":600,"bStr":2000,"hIhd":2000,"mDi":5000,"mDo":25,"mDoRx":5}}],"nw":{"name":"신규 제안","prem":89000,"amt":{"cGen":2000,"tCi":1000,"cvDx":1000}}}</pre>
@@ -509,6 +510,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <li><b>나이 배율</b> = (100 − 만 나이)%. 나이를 비워두면 나이 반영 없이 100%로 계산해요.</li>
 <li><b>사망</b> (부양합산기간을 넣었을 때): 내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등, 맞벌이 배우자는 제외)마다 남은 부양 기간을 넣어요(부양합산기간 칸을 누르면 부양가족 1~5 칸이 나와요). 해마다 남은 인원의 제곱근을 더하고(통계청 균등화 방식 ‘가구원 수의 제곱근’ 준용 — 가족이 둘이면 생활비는 두 배가 아니라 약 1.4배. 외동이면 한 명에게 더 쓰고 형제가 많으면 덜 드는 현실과도 맞아요), 부양 1년 비용(연 소득 5,000만원일 때 1,000만원, 소득에 비례 · 최저임금 바닥)을 곱해요. 예: 15·12·5년 → 5년×√3 + 7년×√2 + 3년 ≈ 21.6년. 부양가족이 없으면(비워두면) 사망 표준은 2,000만원이에요.</li>
 <li><b>후유장해</b> (나이를 넣었을 때): 장해로 소득이 끊겨도 은퇴 나이(65세)까지는 본인 생활비가 들고, 그 뒤는 연금으로 생활한다고 봐요. 해마다 (남은 부양가족 + 은퇴 전 본인)의 제곱근을 더해 부양 1년 비용을 곱해요. 그래서 후유장해는 항상 사망보다 커요. 후유장해 표준의 하한은 5,000만원이에요. 후유장해는 장해율만큼 지급되므로 표준은 100% 장해 기준이에요.</li>
+<li><b>3대 비급여</b>(도수·주사·MRI): 1·2세대(2.5세대 포함, 2017년 3월 이전 가입) 실손은 기본 보장에 들어 있어서, 고객 정보에서 실손 1·2세대를 고르고 3대비급여 칸을 비워 두면 표준을 채운 것으로 계산해요. 3세대는 별도 특약, 4세대는 비급여 특약 안에 있어 가입한 한도를 넣어요. 5세대는 중증이 아니면 도수·비급여 주사를 보장하지 않아요.</li>
 <li><b>실손 통원</b> = 외래 + 처방조제. 같은 계약 안에서는 외래와 처방조제를 더하고, 계약이 여러 개면 그 합 중 가장 큰 값만 인정해요(실손은 비례보상이라 중복으로 받지 못해요). 입원·3대비급여도 계약끼리는 가장 큰 값이에요.</li>
 <li><b>할인 없음</b>: 사망·후유장해 금액은 미래 생활비를 오늘 물가로 더한 값이에요. 보험금을 굴리는 수익률이 물가상승률과 같다고 보수적으로 가정해 할인하지 않아요. 국민연금 유족연금·장애연금은 빼지 않았어요(받을 수 있으면 그만큼 여유).</li>
 <li><b>소득 배율</b> = 연 소득 ÷ 기준소득 5,000만원. <span id="nt-mw">소득을 비워두거나 최저임금보다 적으면(주부·은퇴자·학생 등) 최저임금 연봉 기준으로 표준금액을 계산해요.</span></li>
@@ -624,7 +626,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { cat: 9, id: 'mAi', name: '상해입원', short: '상해입원', std: 5000, max: true },
     { cat: 9, id: 'mAo', name: '상해통원 외래(회당)', short: '상해통원', std: 30, max: true, withIn: ['mAoRx'] },
     { cat: 9, id: 'mAoRx', name: '상해통원 처방조제(건당)', desc: '같은 계약의 상해통원 외래에 합산', short: '상해처방', std: 0, pool: true },
-    { cat: 9, id: 'm3', name: '3대비급여(연간)', short: '3대비급여', std: 350, max: true },
+    { cat: 9, id: 'm3', name: '3대비급여(연간)', desc: '도수·주사·MRI · 1·2세대 실손은 기본 보장에 포함', short: '3대비급여', std: 350, max: true },
 
     { cat: 5, id: 'vLia', name: '일상생활배상책임', short: '일배책', std: 10000, max: true },
     { cat: 5, id: 'vSet', name: '자동차사고 형사합의금', short: '형사합의', std: 20000, max: true, drv: true },
@@ -819,8 +821,13 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   }
   function setNow() { return S.ex; }
   function setProp() { return S.ex.filter(function (e) { return e.keep; }).concat([S.nw]); }
-  function exSum(r) { return effOf(setNow(), r); }
-  function propSum(r) { return effOf(setProp(), r); }
+  /* 3대 비급여(도수·주사·MRI): 1·2세대(2.5세대 포함) 실손은 별도 특약 없이 기본 보장에 들어 있음
+     → 세대가 1·2세대이고 3대비급여 칸을 비워 두면 '기본 포함'으로 보고 표준을 채운 것으로 계산 (2026-12-22 대표님 지적: AI가 공백으로 가져감)
+     3세대 = 별도 특약, 4세대 = 비급여 특약 안, 5세대 = 비중증 도수·비급여주사 보장 안 됨 → 칸에 넣은 금액 그대로 */
+  function m3Basic() { var g = S.info.silson; return g === '1세대' || g === '2세대'; }
+  function silsonFix(r, v) { return (v === 0 && ITEMS[r].id === 'm3' && m3Basic()) ? stdEff(r) : v; }
+  function exSum(r) { return silsonFix(r, effOf(setNow(), r)); }
+  function propSum(r) { return silsonFix(r, effOf(setProp(), r)); }
   function premNow() { return S.ex.reduce(function (s, e) { return s + (e.prem || 0); }, 0); }
   function premProp() { return S.ex.reduce(function (s, e) { return s + (e.keep ? (e.prem || 0) : 0); }, S.nw.prem || 0); }
   function series(fn) {
@@ -1309,7 +1316,13 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     if (key !== drawAll._key) { drawAll._key = key; renderCanvas(cvNow, serNow); renderCanvas(cvProp, serProp); }
     var sl = document.getElementById('silson-line'), sv = S.info.silson;
     sl.hidden = !sv;
-    if (sv) sl.innerHTML = '<b>실손보험:</b> ' + (sv === '미가입' ? '미가입 — 실손은 가장 기본이 되는 보장이라 먼저 확인이 필요해요.' : sv + ' 가입') +
+    var M3 = { '1세대': '3대 비급여(도수·주사·MRI)는 기본 실손에 포함돼 있어, 칸을 비워 두면 표준을 채운 것으로 계산해요.',
+      '2세대': '3대 비급여(도수·주사·MRI)는 기본 실손에 포함돼 있어(2.5세대 포함), 칸을 비워 두면 표준을 채운 것으로 계산해요.',
+      '3세대': '3대 비급여는 별도 특약이에요. 특약에 가입했으면 한도를 넣어 주세요(비워 두면 미가입으로 봐요).',
+      '4세대': '3대 비급여는 비급여 특약 안에 있어요. 비급여 특약에 가입했으면 한도를 넣어 주세요(비워 두면 미가입으로 봐요).',
+      '5세대': '중증이 아니면 도수치료·체외충격파·비급여 주사는 보장되지 않아요.',
+      '세대 모름': '세대를 알면 3대 비급여 판단이 정확해져요 — 1·2세대(2017년 3월 이전 가입)는 기본 보장에 포함이에요.' };
+    if (sv) sl.innerHTML = '<b>실손보험:</b> ' + (sv === '미가입' ? '미가입 — 실손은 가장 기본이 되는 보장이라 먼저 확인이 필요해요.' : sv + ' 가입' + (M3[sv] ? ' · ' + M3[sv] : '')) +
       ' · <a href="/silson/" target="_blank" rel="noopener">실손 계산기로 실제 받는 금액 보기 →</a>';
     document.getElementById('cnt-now').innerHTML = cntHtml(count(serNow));
     document.getElementById('cnt-prop').innerHTML = cntHtml(count(serProp));
