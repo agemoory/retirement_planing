@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>100세까지 · josung.kr</title>
+<link rel="canonical" href="https://josung.kr/100/">
+<link rel="icon" href="/assets/icon-192.png">
+<meta property="og:url" content="https://josung.kr/100/"><meta property="og:image" content="https://josung.kr/assets/og.jpg">
+<meta name="description" content="30세, 월급 500만원. 당신은 100세까지 파산하지 않고 살 수 있을까요?">
+<meta property="og:title" content="100세까지"><meta property="og:type" content="website">
+<meta property="og:description" content="30세, 월급 500만원. 당신은 100세까지 파산하지 않고 살 수 있을까요?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1722);--ink:light-dark(#2a1f2d,#f8eef2);--soft:light-dark(#ffeede,#33283a);--mut:light-dark(#6d5d6b,#c1b0bf);--acc:#e8452c;--line:light-dark(#ecd9cb,#4a3c51);--good:light-dark(#0b7a55,#62d6a8);--bad:light-dark(#c42d17,#ff9a86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3,.big{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:8px 12px;cursor:pointer}
+button:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+.go{background:var(--acc);color:#fff;font-weight:700}
+.wrap{max-width:760px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main class="wrap">
+<style>
+#top{position:relative;overflow:hidden}#scene svg{display:block;width:100%;height:auto}
+#hud{position:absolute;inset:12px 16px auto;display:flex;justify-content:space-between;color:#fff;text-shadow:0 1px 5px #0009}
+#hud .big{font-size:46px}#hud div:last-child{text-align:right}#hud .big.m{font-size:28px}
+#life{height:10px;background:var(--soft)}#life i{display:block;height:100%;background:var(--acc)}
+#stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:12px 16px;text-align:center;font-size:13px;color:var(--mut)}
+#asset{display:block;width:calc(100% - 32px);margin:12px 16px 0;padding:12px 14px;text-align:left}#asset span{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}#asset .big{font-size:25px}.mixbar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:8px 0}.mixbar i{display:block}.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
+#stat b{display:block;font-size:16px;color:var(--ink)}
+</style>
+<section id="top"><div id="scene"></div><div id="hud"></div></section>
+<div id="life"><i></i></div><button id="asset" data-a="asset" data-v=""></button><div id="stat"></div>
+<style>
+#tabs{display:flex;gap:6px;padding:0 16px}#tabs button{flex:1 1 auto;padding:8px 0;font-size:15px}#tabs [aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:700}
+#panel{padding:16px 16px 170px;display:grid;gap:18px}
+#panel h3{font-size:19px;margin-bottom:2px}#panel p{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seg button{padding:8px 4px;line-height:1.25}.seg small{display:block;font-size:13px;opacity:.85}
+.seg [aria-pressed=true]{background:var(--acc);color:#fff;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.row span small{display:block;color:var(--mut);font-size:13px}.row button{flex:none}
+#rank{list-style:none;margin:0;padding:0}#rank li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid var(--line)}
+#rank .no{font-family:Jua,sans-serif;font-size:22px;text-align:center}#rank li:nth-child(-n+3) .no{color:var(--acc)}#rank .me{background:var(--soft);border-radius:12px}
+#rank small{display:block;font-size:13px;color:var(--mut)}#rank .rt{text-align:right}#rank .rt b{font-family:Jua,sans-serif;font-weight:400;font-size:21px}#rank .nk{font-weight:700;overflow-wrap:anywhere}
+#nick{font:inherit;font-size:16px;width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#dock{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px max(12px,env(safe-area-inset-bottom))}
+#dock .go{width:100%;min-height:54px;font-size:19px}#est{display:flex;justify-content:space-between;font-size:14px;padding-bottom:8px}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+</style>
+<nav id="tabs" role="tablist"></nav><section id="panel"></section>
+<div id="dock"><div class="wrap"><div id="est"></div><button class="go" id="next"></button></div></div>
+</main>
+<style>
+#dlg{border:0;border-radius:22px;padding:22px 20px;width:min(440px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:var(--bg);color:var(--ink)}#dlg::backdrop{background:#170f1ccc}
+#dlg h2{font-size:29px;margin-bottom:10px}#dlg p{margin:0 0 12px}.acts{display:grid;gap:8px;margin-top:14px}
+.led{list-style:none;margin:0;padding:0;font-size:15px}.led li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line)}.led b{white-space:nowrap}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px}.fine{font-size:13px;color:var(--mut)}
+</style>
+<dialog id="dlg"></dialog>
+<script id="engine">
+// 돈의 단위는 모두 만원, 오늘 물가 기준
+const HOME={rent:{n:'월세',p:0},villa:{n:'빌라',p:25000,g:0,c:3},apt:{n:'아파트',p:60000,g:.01,c:8},han:{n:'한강뷰',p:200000,g:.015,c:20}};
+const CAR=[{n:'없음',p:0,u:0,c:0},{n:'중고차',p:1500,u:250,c:4},{n:'새 차',p:4000,u:350,c:10},{n:'수입차',p:9000,u:750,c:22}];
+const INS={sil:{n:'실손보험',d:'5세대. 큰 병(중증)은 70%, 그 밖의 병원비는 50%(한 번에 1,000만까지) 돌려받아요',max:70},big:{n:'3대 질병 진단비',d:'암, 뇌, 심장 진단 때마다 3,000만, 100세까지 보장',max:65,fee:120},care:{n:'간병보험',d:'간병 중 해마다 2,000만',max:70,fee:100}};
+const CURE=[3000,2000]; // 큰 병 치료비 범위
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp=(t,x)=>{for(let i=1;i<t.length;i++)if(x<=t[i][0]){const[a,b]=t[i-1],[c,d]=t[i];return b+(d-b)*clamp((x-a)/(c-a),0,1)}return t.at(-1)[1]};
+const taxRate=g=>lerp([[0,.05],[3000,.11],[6000,.17],[10000,.235],[20000,.33],[40000,.4]],g);
+const hpRate=a=>lerp([[55,.018],[60,.024],[65,.029],[70,.036],[75,.044],[80,.058]],a);
+const fee=(s,k)=>k==='sil'?Math.round(18*1.0387**(s.age-30)):s.ins[k].paid<20?s.ins[k].fee||INS[k].fee:0;
+// 진단비·간병 보험료는 가입 나이로 정해지고(한 살마다 3% 비쌈) 가입 뒤에는 그대로
+const joinFee=(s,k)=>k==='sil'?0:Math.round(INS[k].fee*1.03**(s.age-30));
+const pay=(b,r,n)=>n>0?b*r/(1-(1+r)**-n):b;
+const fresh=(fast,day)=>({v:3,rank:0,upAge:0,leave:0,kw:[],fast,day,age:30,cash:3000,inv:0,pens:0,ret:1500,rt:'dc',rtfree:true,once:0,draw:false,per:0,end:0,wage:6000,job:'main',worked:3,charm:40,hp:85,spouse:false,kids:[],home:'rent',val:0,loan:0,left:0,rate:.04,ltv:.7,rev:0,debt:0,car:0,carv:0,ins:{sil:null,big:null,care:null},care:0,ill:false,sub:false,date:false,baby:false,p:{life:1,dev:1,fit:0,pen:0,irp:0,dc:1,inv:0},ev:null,over:null,hist:[4500]});
+const spouseWage=s=>s.spouse&&s.age<62?(s.job==='main'?s.wage:s.mw||s.wage)*.7*(s.leave>0?.5:1):0;
+const babyP=s=>clamp((50-s.age)*.04,0,1);
+const income=s=>(s.job==='none'?0:s.wage)+spouseWage(s);
+const parts=s=>[['현금',s.cash],['투자',s.inv],['연금저축·IRP',s.pens],['퇴직연금',s.ret],['집',s.val],['차',s.carv]].map(x=>[x[0],Math.max(0,x[1])]);
+const net=s=>s.cash+s.inv+s.pens+s.ret+s.val+s.carv-s.loan-s.debt;
+const ord=i=>['첫','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'][i]||(i+1)+'번';
+// 큰 병 확률: 83세까지 약 60%, 100세까지 약 75%가 되도록 맞춤
+const illP=s=>(.0035+clamp(s.age-40,0,35)*.0005)*(1+Math.max(0,60-s.hp)*.012);
+const careP=s=>s.age<72?0:(s.age-70)*.0016*(1+Math.max(0,60-s.hp)*.012);
+// 해마다 드는 병원비·약값: 나이가 들고 건강이 나쁠수록 늘어남
+const med=s=>lerp([[30,20],[50,50],[60,90],[70,180],[80,300],[100,420]],s.age)*clamp(1+(70-s.hp)*.012,.7,1.8);
+// 큰 병이 아닌 수술·사고: 이름, 최소 비용, 추가 비용, 건강, 쉬는 비율(월급)
+const YOUNG=[['교통사고',800,1700,5,.2],['허리디스크 수술',500,900,4,.1],['무릎 인대 파열 수술',500,700,3,.1],['맹장 수술',200,200,1,.03],['위궤양 입원',150,250,2,.03],['운동하다 골절',300,500,2,.08]];
+const SENIOR=[['고관절 골절 수술',900,1300,7,.2],['무릎 인공관절 수술',700,800,2,.15],['백내장 수술',200,300,0,.02],['폐렴 입원',300,500,5,.08],['낙상 입원',300,600,4,.08],['척추 협착증 수술',700,900,3,.15]];
+const carCost=s=>CAR[s.car].u*1.05**(s.carAge||0); // 한 해 탈 때마다 5%씩 비싸짐
+// 한 달 교통비: 맞벌이 30, 외벌이·육아휴직·은퇴 부부 20, 혼자 10
+const transit=s=>!s.spouse?10:s.job!=='none'&&s.age<62&&!(s.leave>0)?30:20;
+// 배우자 사망: 나이가 들수록 높아짐
+const lossP=s=>s.spouse?Math.min(.15,.0008*1.095**(s.age-40)):0;
+// 자녀 없이 혼자 남으면 해마다 건강이 더 빨리 나빠짐
+const lonely=s=>s.widow&&!s.spouse&&!s.kids.length?Math.min(2,.25*(s.age-s.widow+1)):0;
+// 웰다잉 점수 100점: 건강 40, 매력 30, 배우자 10, 자녀 20(두 명까지)
+const well=s=>Math.round(clamp(s.hp,0,100)*.4+clamp(s.charm,0,100)*.3+(s.spouse?10:0)+Math.min(2,s.kids.length)*10);
+const PEN=[0,300,600],IRP=[0,300,900];
+const paid=s=>s.job==='none'||s.draw?0:PEN[s.p.pen]+IRP[s.p.irp];
+const credited=s=>s.job==='none'?0:Math.min(900,(s.draw?0:Math.min(600,PEN[s.p.pen])+IRP[s.p.irp])+s.once);
+const credRate=s=>s.wage<=5500?.165:.132;
+const penTax=(a,x)=>x>1500?.165:a<70?.055:a<80?.044:.033; // 연 1,500만 초과 시 16.5% 분리과세
+function drawing(s){if(!s.draw)return{a:0,b:0};const n=Math.max(1,s.end-s.age),f=b=>Math.min(b,pay(b,.02,n));return{a:f(s.pens),b:s.job==='main'?0:f(s.ret)}}
+function start(s,per){if(s.age<55||s.draw)return;s.draw=true;s.per=per;s.end=per?s.age+per:100}
+// [평균, 흔들림, 한 해 최대 폭]. 장기 연복리가 0/2/4%가 되도록 평균을 조금 높임
+const DC=[[0,0,0],[.022,.065,.15],[.047,.125,.3]],YLD=[0,.02,.04];
+const roll=(k,g)=>clamp(DC[k][0]+DC[k][1]*g(),-DC[k][2],DC[k][2]);
+function forecast(s,rt=s.rt){let{pens,ret,wage}=s,a=s.age,w=s.worked;const g=[-.005,.008,.02][s.p.dev],c=paid(s);if(s.job==='main')for(;a<60;a++){pens=pens*1.02+c;ret=ret*(1+YLD[s.p.dc])+wage/12;if(a<55)wage*=1+g;w=Math.min(38,w+1)}
+ if(s.job==='main'&&rt==='db')ret=wage/12*(a-27);
+ const at=s.draw?s.age:Math.max(60,a),n=Math.max(1,(s.draw?s.end:s.per?at+s.per:100)-at),x=pay(pens,.02,n),y=pay(ret,.02,n);
+ return{at,pens,ret,n,nps:1800*w/32/12,priv:x*(1-penTax(at,x))/12,corp:y*.965/12,over:x>1500,lump:ret*.95}}
+const RANK=['사원','대리','과장','차장','부장','임원'];
+const upP=s=>s.job!=='main'||s.rank>4||s.age-s.upAge<4||s.age>58?0:[.02,.05,.08][s.p.dev]+s.charm*.0004;
+function plan(s){const L=[],add=(n,a)=>{a=Math.round(a);if(a)L.push([n,a])},a=s.age,p=s.p;
+ if(s.job!=='none'){add(s.job==='main'?'월급':'재취업 월급',s.wage);add('세금·4대보험',-s.wage*taxRate(s.wage));
+  add('연금저축·IRP 납입',-paid(s));add('연말정산 환급',credited(s)*credRate(s)+s.kids.filter(k=>k<20).length*25)}
+ if(s.spouse){if(a<62){const w=spouseWage(s);add(s.leave>0?'배우자 월급 (육아휴직)':'배우자 월급',w);add('배우자 세금·4대보험',-w*taxRate(w))}else if(a>=65)add('배우자 연금',600)}
+ if(a>=65)add('국민연금',1800*s.worked/32);
+ const dr=drawing(s);add('연금저축·IRP 수령',dr.a*(1-penTax(a,dr.a)));add('퇴직연금 수령',dr.b*.965);
+ if(s.rev)add('주택연금',s.rev);
+ if(a>=75)add('자녀 용돈',s.kids.filter(k=>k>=30).length*240);
+ const mc=med(s);add('병원비·약값',-mc);if(s.ins.sil)add('실손보험금',mc*.5);
+ add('생활비',-[1500,2300,4300][p.life]*(s.spouse?1.45:1)*(a>75?.8:1));
+ for(const k of s.kids)add(k<7?'육아비':k<19?'교육비':'대학 등록금',k<7?-600:k<19?-1200:k<23?-1500:0);
+ if(s.home==='rent')add('월세',-840);else add('관리비·재산세',-(200+s.val*.004));
+ if(s.loan)add('대출 원리금',-pay(s.loan,s.rate,s.left));
+ if(s.car)add('차 유지비',-carCost(s));else add('교통비',-transit(s)*12);add('자기개발',-[0,300,900][p.dev]);add('건강관리',-[0,120,350][p.fit]);
+ let f=0;for(const k in s.ins)if(s.ins[k])f+=fee(s,k);add('보험료',-f);
+ if(s.care)add('간병비',-2800*(s.kids.length?.5:1));
+ if(s.care&&s.ins.care)add('간병보험금',2000);
+ return L}
+function sell(s){const g=s.val*.99-s.loan;s.cash+=g;s.home='rent';s.val=s.loan=s.left=0;return g}
+function quote(s,k){const p=HOME[k].p,tax=p*(p<=60000?.011:.033),loan=Math.min(p*s.ltv,s.job==='none'?0:1e9),y=pay(loan,s.rate,30),back=s.home!=='rent'?s.val*.99-s.loan:0;
+ const need=p+tax-loan-back;return{p,tax,loan,y,need,why:s.rev?'주택연금 이용 중':y>income(s)*.4?'소득에 비해 대출이 많아요':need>s.cash+s.inv?'돈이 부족해요':''}}
+function take(s,x){s.cash-=x;if(s.cash<0){const m=Math.min(s.inv,-s.cash);s.inv-=m;s.cash+=m}}
+function buy(s,k){const q=quote(s,k);if(q.why)return;if(s.home!=='rent')sell(s);take(s,q.p+q.tax-q.loan);s.home=k;s.val=q.p;s.loan=q.loan;s.left=q.loan?30:0;s.sub=false}
+function repay(s,m){m=Math.max(0,Math.min(m,s.loan,s.cash));s.cash-=m;s.loan-=m;if(s.loan<1)s.loan=s.left=0;return m}
+function reverse(s){if(s.age<55||s.home==='rent'||s.loan>0||s.rev)return;s.rev=Math.round(Math.min(s.val,120000)*hpRate(s.age))}
+function settle(s,N){if(s.cash>=0)return;
+ if(s.inv>0){const m=Math.min(s.inv,-s.cash);s.inv-=m;s.cash+=m;N.push('현금이 모자라 투자금을 팔았어요.')}
+ if(s.cash<0&&s.pens>0){const m=Math.min(s.pens,-s.cash/.835);s.pens-=m;s.cash+=m*.835;N.push('연금을 깼어요. 세금 16.5%를 물었어요.')}
+ if(s.cash<0&&s.ret>0&&s.job!=='main'){const m=Math.min(s.ret,-s.cash/.95);s.ret-=m;s.cash+=m*.95;N.push('퇴직연금을 헐어 썼어요.')}
+ if(s.cash<0&&s.carv>0){s.cash+=s.carv*.8;s.car=0;s.carAge=0;s.carv=0;N.push('차를 급하게 팔았어요.')}
+ if(s.cash<0&&s.home!=='rent'&&!s.rev){sell(s);N.push('집을 팔고 월세로 옮겼어요.')}
+ if(s.cash<0)s.over={why:'파산'}}
+const EV=[
+{t:'회사 성과급',d:'올해 실적이 좋아 성과급 600만원이 나왔어요.',ok:s=>s.job==='main',o:[['통장에 넣는다',s=>[600,'차곡차곡 쌓였어요.']],['명품을 산다',s=>{s.charm+=12;return[0,'매력이 확 올랐어요.']}]]},
+{t:'“엄마, 폰 고장났어”',d:'모르는 번호로 급하게 300만원을 보내 달라는 문자가 왔어요.',o:[['직접 전화해 확인한다',s=>[0,'보이스피싱이었어요. 잘 막았어요.']],['급하니 일단 보낸다',s=>[-300,'보이스피싱이었어요.']]]},
+{t:'친구의 투자 제안',d:'“이건 무조건 오른다.” 1,000만원을 넣으라고 해요.',ok:s=>s.cash>1000,o:[['거절한다',s=>[0,'친구가 조금 서운해했어요.']],['1,000만원을 넣는다',(s,r)=>r()<.15?[2000,'정말 올랐어요. 운이 좋았어요.']:[-1000,'친구와 연락이 끊겼어요.']]]},
+{t:'부모님 병원비',d:'부모님이 수술을 받으셨어요. 형제들이 나눠 내기로 했어요.',ok:s=>s.age<62,o:[['내 몫 500만원을 낸다',s=>[-500,'수술이 잘 끝났어요.']],['전부 낸다 (1,200만원)',s=>{s.charm+=8;return[-1200,'가족들이 고마워해요.']}]]},
+{t:'금리가 올랐다',d:'대출 이자율이 1%p 올랐어요.',ok:s=>s.loan>0&&s.rate<.06,o:[['500만원을 먼저 갚는다',s=>{s.rate+=.01;const m=Math.min(500,s.loan);s.loan-=m;return[-m,'이자 부담을 조금 줄였어요.']}],['그대로 버틴다',s=>{s.rate+=.01;return[0,'원리금이 늘었어요.']}]]},
+{t:'금리가 내렸다',d:'은행에서 더 싼 대출로 갈아탈 수 있어요. 수수료는 100만원이에요.',ok:s=>s.loan>0&&s.rate>.03,o:[['갈아탄다',s=>{s.rate-=.01;return[-100,'이자율이 1%p 내려갔어요.']}],['귀찮다',s=>[0,'그대로 두었어요.']]]},
+{t:'경조사가 몰린 해',d:'결혼식과 장례식이 열 번 넘게 있었어요.',o:[['빠짐없이 챙긴다',s=>{s.charm+=5;return[-200,'인맥이 두터워졌어요.']}],['가까운 사람만 챙긴다',s=>[-70,'지출을 줄였어요.']]]},
+{t:'건강검진 이상 소견',d:'재검사를 받으라는 결과지가 왔어요.',o:[['바로 재검사한다',(s,r)=>{if(r()<Math.min(.2,illP(s)*4)){s.found=true;return[-80,'정밀검사에서 큰 병이 나왔어요. 그래도 일찍 찾았어요.']}return r()<.5?(s.hp+=2,[-80,'다행히 이상이 없었어요.']):(s.hp-=2,[-250,'작은 혹이 있어 간단한 시술을 받았어요.'])}],['내년에 본다',s=>{s.late=s.age+3;return[0,'바쁘다는 핑계로 넘겼어요. 별일 없기를 바라야죠.']}]]},
+{t:'이직 제안',d:'다른 회사에서 연락이 왔어요. 연봉은 높지만 적응이 어려울 수도 있어요.',ok:s=>s.job==='main'&&s.age<55,o:[['옮긴다',(s,r)=>r()<.65?(s.wage*=1.1,[0,'연봉이 10% 올랐어요.']):(s.wage*=.95,[0,'새 회사가 어려워져 연봉이 5% 깎였어요.'])],['남는다',s=>[0,'익숙한 자리를 지켰어요.']]]},
+{t:'보일러가 터졌다',d:'한겨울에 온 집이 냉골이에요.',o:[['새것으로 바꾼다',s=>[-150,'따뜻하게 겨울을 났어요.']],['전기장판으로 버틴다',s=>{s.hp-=4;return[0,'감기로 고생했어요.']}]]},
+{t:'오래된 동창 모임',d:'제주도 여행을 가자고 해요.',o:[['함께 간다',s=>{s.hp+=2;s.charm+=4;return[-120,'오랜만에 많이 웃었어요.']}],['다음에 간다',s=>[0,'집에서 쉬었어요.']]]},
+{t:'조용한 한 해',d:'별일 없이 지나갔어요. 남는 시간에 무엇을 할까요?',o:[['동네를 걷는다',s=>{s.hp+=3;return[0,'몸이 가벼워졌어요.']}],['부업을 한다',s=>{s.hp-=2;return[250,'용돈을 벌었어요.']}]]},
+{t:'희망퇴직',d:'회사에서 존재감이 옅어진 탓일까요. 인사팀이 희망퇴직을 제안했어요. 지금 나가면 1년 6개월치 연봉을 위로금으로 받아요.',ok:()=>false,o:[['위로금을 받고 나간다',s=>{const w=s.wage;leave(s);return[w*1.5,'회사를 떠났어요. 내년부터 생활 탭에서 재취업할 수 있어요.']}],['끝까지 버틴다',(s,r)=>{const w=s.wage;s.cutAge=s.age;s.hp-=4;if(r()<.5){s.wage*=.9;return[0,'자리는 지켰지만 한직으로 밀려나 연봉이 10% 깎였어요.']}leave(s);return[w*.5,'결국 회사를 나왔어요. 위로금은 6개월치로 줄었어요.']}]]}];
+const LOW=38,leave=s=>{s.mw=s.wage;s.job='none'};
+// 매력이 38보다 낮은 40~58세 직장인에게 희망퇴직 제안이 온다
+const cutP=s=>s.job!=='main'||s.age<40||s.age>58||s.charm>=LOW||(s.cutAge&&s.age-s.cutAge<5)?0:Math.min(.15,.03+(LOW-s.charm)*.006);
+const draw=(s,r=Math.random)=>{if(r()<cutP(s)){s.ev=EV.length-1;return}let i;do i=Math.floor(r()*EV.length);while((EV[i].ok&&!EV[i].ok(s))||i===s.last);s.last=s.ev=i};
+function year(s,pick,r=Math.random){const N=[],g=()=>(r()+r()+r()+r()-2)*1.73,p=s.p,a=s.age;
+ const [em,et]=EV[s.ev].o[pick][1](s,r);const dr=drawing(s),L=plan(s);if(em)L.unshift([EV[s.ev].t,em]);N.push(et);const add=(n,x)=>{x=Math.round(x);if(x)L.push([n,x])};
+ // 자녀 결혼
+ const rich=Math.max(0,net(s));s.kids.forEach((k,i)=>{if(s.kw[i]===1){add('자녀 결혼자금',-rich*.1);s.kw[i]=2;N.push(`${ord(i)}째가 결혼했어요! 재산의 10%인 ${Math.round(rich*.1).toLocaleString()}만원을 보탰어요.`)}else if(!s.kw[i]&&k>=27&&(r()<.2||k>=35)){s.kw[i]=1;N.push(`${ord(i)}째가 내년에 결혼한대요. 지금 재산으로 약 ${Math.round(rich*.1).toLocaleString()}만원이 필요해요. 현금을 준비하세요.`)}});
+ // 질병
+ const early=s.found,late=s.late>a;s.found=false;if(r()<(early?1:illP(s)*(late?3:1))){if(late)s.late=0;const sev=early?.6:late?1.4:1,n=(x=>x<.65?'암':x<.87?'뇌혈관 질환':'심장 질환')(r()),c=(CURE[0]+r()*CURE[1])*sev,k0=L.length;add(n+' 치료비',-c);
+  if(s.ins.sil)add('실손보험금',c*.7);if(s.ins.big){add('진단비 보험금',3000)}
+  const out=-L.slice(k0).reduce((x,l)=>x+l[1],0);if(s.job!=='none')add('휴직으로 줄어든 월급',-s.wage*.4);const hurt=early?12:late?32:25;s.hp-=hurt;s.ill=true;N.push(`${late?'미뤄둔 검사가 화근이었어요. ':''}${s.ins.sil?'':'크리티컬! '}${n} 치료를 받았어요. 건강이 ${hurt} 줄었어요. `+(out>0?`치료비 ${Math.round(c).toLocaleString()}만원 중 내 돈이 ${Math.round(out).toLocaleString()}만원 들었어요.`:'치료비는 보험금으로 다 냈어요.'))}
+ else if(r()<(a<60?.06:.12)){const T=a<60?YOUNG:SENIOR,[n,lo,ex,hurt,rest]=T[Math.floor(r()*T.length)],c=lo+r()*ex,back=s.ins.sil?Math.min(1000,c*.5):0,mine=c-back;add(n,-c);add('실손보험금',back);if(s.job!=='none')add('쉬는 동안 줄어든 월급',-s.wage*rest);s.hp-=hurt;N.push(`${n}: 병원비 ${Math.round(c).toLocaleString()}만원 중 내 돈이 ${Math.round(mine).toLocaleString()}만원 들었어요.`)}
+ if(s.care){s.care--;if(!s.care)N.push('간병이 끝났어요. 다시 혼자 걸을 수 있어요.')}else if(r()<careP(s)){s.care=4;N.push('혼자 생활하기 어려워졌어요. 앞으로 4년 동안 간병비가 들어요.')}
+ // 자산 변화
+ const flow=L.reduce((x,l)=>x+l[1],0);s.cash+=flow;
+ const im=roll(p.inv,g),i0=s.inv;s.inv*=1+im;if(i0>100&&p.inv)N.push(`투자 수익률 ${im>=0?'+':''}${Math.round(im*100)}%`);
+ s.pens+=paid(s)-dr.a;s.ret-=dr.b;if(s.job!=='none')s.ret+=s.wage/12;s.once=0;s.ret*=1+roll(p.dc,g);s.rtfree=false;
+ s.pens*=1+roll(1,g);
+ if(s.home!=='rent')s.val*=1+HOME[s.home].g+.045*g();
+ if(s.loan){const y=pay(s.loan,s.rate,s.left);s.loan=Math.max(0,s.loan-(y-s.loan*s.rate));if(--s.left<=0)s.loan=0;if(!s.loan)N.push('대출을 다 갚았어요!')}
+ if(s.rev)s.debt=Math.min(s.debt*1.03+s.rev,s.val);
+ let ex=flow;if(s.auto&&s.loan&&ex>0&&s.cash>1000){const m=repay(s,Math.min(ex,s.cash-1000));ex-=m;N.push(s.loan?`남은 돈 ${Math.round(m).toLocaleString()}만원으로 대출을 더 갚았어요.`:'남은 돈으로 대출을 다 갚았어요!')}
+ s.carv*=.85;if(s.car)s.carAge=(s.carAge||0)+1;if(ex>0&&p.inv&&s.cash>1000){const m=Math.min(ex,s.cash-1000);s.cash-=m;s.inv+=m}
+ for(const k in s.ins)if(s.ins[k])s.ins[k].paid++;
+ // 가족
+ if(r()<lossP(s)){s.spouse=false;s.leave=0;s.baby=false;s.widow=a;s.cash-=1500;s.hp-=6;N.push(`배우자가 세상을 떠났어요. 장례비로 1,500만원을 썼고, 건강이 6 줄었어요. ${s.kids.length?'자녀들이 곁을 지켜 줘요.':'곁에 아무도 없어 앞으로 건강이 더 빨리 나빠질 수 있어요.'}`)}
+ if(s.date&&!s.spouse){s.date=false;s.cash-=300;if(r()<clamp(s.charm/110,.05,.85)){s.spouse=true;s.widow=0;s.cash-=3000;N.push('결혼했어요! 결혼 비용 3,000만원을 썼어요.')}else N.push('소개팅은 잘 안 됐어요. 300만원을 썼어요.')}
+ s.kids=s.kids.map(k=>k+1);if(s.leave>0)s.leave--;if(s.baby){s.baby=false;if(r()<babyP(s)){const tw=r()<.01?2:1;for(let i=0;i<tw;i++){s.kids.push(0);s.kw.push(0)}s.leave=2;N.push((tw>1?'쌍둥이가':'아이가')+' 태어났어요! 배우자가 2년 육아휴직을 해서 월급이 절반이 돼요.')}else N.push('아이 소식은 아직이에요.')}
+ if(s.sub&&s.home==='rent'&&r()<.07+.04*Math.min(4,s.kids.length)+(s.spouse?.03:0)){if(s.cash+s.inv>=14000&&s.job!=='none'){take(s,14000);s.home='apt';s.val=60000;s.loan=31500;s.left=30;s.sub=false;N.push('청약 당첨! 시세 6억 아파트를 4억 5천에 분양받았어요.')}else N.push('청약에 당첨됐지만 계약할 돈(1억 4천)이나 소득이 없어 포기했어요.')}
+ // 몸값, 건강, 매력
+ if(s.job!=='none')s.worked=Math.min(38,s.worked+1);if(r()<upP(s)){s.rank++;s.upAge=a;s.wage*=1.05;N.push(`${RANK[s.rank]}(으)로 승진했어요! 연봉이 5% 올랐어요.`)}
+ if(s.job==='main'&&a<55)s.wage*=1+[-.005,.008,.02][p.dev];
+ s.hp=clamp(s.hp-(a<60?.45:1.15)+[0,.6,1.1][p.fit]-(p.life===2?.4:0)-lonely(s),0,100);
+ const t=38+[-15,0,25][p.life]+CAR[s.car].c+(HOME[s.home].c||0)+p.dev*4-(a-30)*.45;s.charm=clamp(s.charm+(t-s.charm)*.5,0,100);
+ if(s.job==='main')s.mw=s.wage;s.age++;if(s.job==='main'&&s.rt==='db')s.ret=s.wage/12*(s.age-27);if(s.age===60&&s.job==='main'){s.job='none';N.push('정년퇴직했어요. 노후 탭에서 연금 개시를 누르고, 재취업은 생활 탭에서 고르세요.')}if(s.age===70&&s.job==='re'){s.job='none';N.push('일을 완전히 그만뒀어요.')}
+ if(s.age===65&&!s.draw&&s.job==='none'&&s.pens+s.ret>1){start(s,s.per);N.push('65세가 되어 연금 수령이 자동으로 시작됐어요.')}
+ settle(s,N);if(!s.over&&s.hp<=0)s.over={why:'건강 악화'};if(!s.over&&s.age>=100)s.over={why:'100세'};
+ s.hist.push(Math.round(net(s)));if(s.over)Object.assign(s.over,estate(s));else draw(s,r);return{L,N}}
+function estate(s){const g=Math.max(0,Math.round(net(s))),fin=s.cash+s.inv+s.pens+s.ret,b=Math.max(0,g-50000-Math.min(20000,Math.max(0,fin)*.2));
+ const t=b<=10000?b*.1:b<=50000?b*.2-1000:b<=100000?b*.3-6000:b<=300000?b*.4-16000:b*.5-46000;return{gross:g,tax:Math.round(t),net:Math.round(g-t)}}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='to100-v2',D=$('dlg');
+const won=x=>{x=Math.round(x);const m=x<0?'-':'';x=Math.abs(x);const e=Math.floor(x/10000),r=x%10000;return m+(e?`${e.toLocaleString()}억${r?' '+r.toLocaleString()+'만':''}`:r.toLocaleString()+'만')};
+const short=x=>Math.abs(x)>=10000?(x/10000).toFixed(1)+'억':won(x);
+const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5},slot=()=>today()*2+(new Date().getHours()>=12?1:0);
+let S=null,tab='life',rec=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,rec}))}catch{}};
+// ---- 온라인 랭킹 ----
+const RK='to100-rank',esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=(x,a,b)=>clamp(Number(x)||0,a,b);
+let me={last:'',day:null,fast:null},uid=null,store=null,rows=null,net1='wait',note='',rmode=null,busy=false,again=false,sent='',ready=false;
+try{me={...me,...JSON.parse(localStorage.getItem(RK)||'{}')}}catch{}
+const keep=()=>{try{localStorage.setItem(RK,JSON.stringify(me))}catch{}};
+// 나이, 재산(천만원 단위), 웰다잉 점수 순
+const cmp=(a,b)=>b.age-a.age||Math.floor(b.net/1000)-Math.floor(a.net/1000)||b.stat-a.stat||b.net-a.net;
+// 한 사람이 끝낸 판을 모드마다 20개까지 모두 기록. 예전 형식(best 하나)도 읽음
+const same=(a,b)=>a.id&&b.id?a.id===b.id:a.age===b.age&&a.net===b.net&&a.stat===b.stat;
+const runsOf=(m,nick='')=>[...(Array.isArray(m?.runs)?m.runs:[]),...(m?.best?[m.best]:[])].map(e=>e&&e.nick?e:{...e,nick});
+const uniq=L=>L.filter((e,i)=>e&&L.findIndex(x=>x&&same(x,e))===i).sort(cmp).slice(0,20);
+const runId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const entry=()=>({nick:S.nick,id:S.id||(S.id=runId()),age:S.age,net:Math.round(S.over?S.over.why==='100세'?S.over.net:Math.max(0,net(S)):net(S)),stat:well(S),kids:S.kids.length,st:!S.over?'live':S.over.why==='100세'?'win':S.over.why==='파산'?'broke':'sick'});
+function track(){if(!S)return;const k=S.fast?'fast':'day',m={runs:uniq(runsOf(me[k])),cur:null};if(S.nick){const e=entry();if(S.over)m.runs=uniq([e,...m.runs]);else if(!m.runs.some(x=>x.id===e.id))m.cur=e}me[k]=m;keep();push()}
+async function push(){if(!store||!uid||!ready||net1==='read')return;if(busy){again=true;return}const any=m=>m&&(m.cur||m.runs?.length),d={day:me.day||null,fast:me.fast||null},j=JSON.stringify(d);if(j===sent||!sent&&!any(d.day)&&!any(d.fast))return;busy=true;
+ try{await store.doc('players/'+uid).set(JSON.parse(j));sent=j;note=''}catch(e){if(e?.code==='invalid_argument')net1='read';else note='기록을 올리지 못했어요. 다음 해에 다시 올릴게요.'}
+ busy=false;if(tab==='rank')drawRank();if(again){again=false;push()}}
+// 구글 시트 랭킹 서버 주소
+const SERVER='';
+function sheetStore(){let key='';try{key=localStorage.getItem('to100-key')||'';if(!key){key=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('to100-key',key)}}catch{}
+ let cb=null,bad=null;const call=async(a,data)=>{const x=await fetch(SERVER,{method:'POST',body:JSON.stringify({a,key,data})}),o=await x.json();if(!o.ok)throw o;uid=o.me;cb?.({docs:o.rows.map(v=>({id:v.id,data:()=>v})),metadata:{fromCache:false}});return o};
+ setInterval(()=>{if(!document.hidden&&tab==='rank')call('get').catch(()=>{})},60000);
+ return{doc:()=>({set:d=>call('set',d),delete:()=>call('del')}),collection:()=>({limit:()=>({onSnapshot:(f,e)=>{cb=f;bad=e;call('get').catch(()=>bad())}})})}}
+async function online(){const c=SERVER?{use:async n=>n==='db'?sheetStore():{id:async()=>null}}:window.claude;if(!c?.use){net1='off';return}
+ const slow=setTimeout(()=>{if(net1==='wait'){net1='slow';if(tab==='rank')drawRank()}},10000);
+ try{const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d){net1='off';clearTimeout(slow);if(tab==='rank')drawRank();return}
+  store=d;uid=await u?.id()||uid;let live=false;
+  d.collection('players').limit(1000).onSnapshot(s=>{rows=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache){clearTimeout(slow);if(net1!=='read')net1='on';
+    if(!live){live=true;const o=rows.find(x=>x.id===uid);if(o){for(const k of['day','fast'])if(o[k])me[k]={runs:uniq([...runsOf(me[k]),...runsOf(o[k],o.nick)]).filter(e=>!(me.off||[]).includes(e.id)),cur:me[k]?.cur||null};keep()}ready=true;track();if(tab==='rank'&&document.activeElement?.id!=='nick')render()}}
+    if(tab==='rank')drawRank()},()=>{clearTimeout(slow);net1='off';if(tab==='rank')drawRank()})}catch{clearTimeout(slow);net1='off';if(tab==='rank')drawRank()}}
+const STX={live:'도전 중',win:'100세 생존',broke:'파산',sick:'건강 악화'};
+function drawRank(){const box=$('rank');if(!box)return;const k=rmode||(S.fast?'fast':'day');
+ let L=(rows||[]).filter(x=>x.id!==uid);L.push({id:uid||'me',day:me.day,fast:me.fast,mine:1});
+ L=L.flatMap(x=>{const m=x[k];if(!m)return[];const f=e=>({id:String(e.id||''),age:num(e.age,30,100),net:num(e.net,-1e8,1e9),stat:num(e.stat,0,100),st:STX[e.st]?e.st:'live',nick:e.nick||x.nick,mine:x.mine}),R=uniq(runsOf(m,x.nick)).map(f);
+   if(m.cur&&!R.some(e=>e.id&&e.id===m.cur.id))R.push(f(m.cur));return R}).sort(cmp);
+ const li=(e,i)=>`<li class="${e.mine?'me':''}"><span class="no">${i+1}</span><span><span class="nk">${esc(String(e.nick||'이름 없음').slice(0,10))}</span><small>${STX[e.st]}, 웰다잉 ${e.stat}점</small></span><span class="rt"><b>${e.age}세</b><small>${e.st==='win'?'상속 ':''}${short(e.net)}</small></span></li>`;
+ const at=L.findIndex(e=>e.mine);box.innerHTML=L.slice(0,100).map(li).join('')+(at>=100?li(L[at],at):'')||'<li style="display:block;color:var(--mut)">아직 기록이 없어요. 첫 번째로 이름을 올려 보세요.</li>';
+ $('rmsg').textContent=note||(net1==='wait'?'순위를 불러오는 중이에요.':net1==='slow'?'연결이 느려요. 이어지면 자동으로 바뀌어요.':net1==='off'?'온라인 순위는 곧 열려요. 지금은 내 기록만 보여요.':net1==='read'?'이 계정은 순위를 볼 수만 있어요. 내 기록은 나에게만 보여요.':`기록 ${L.length}개가 겨루고 있어요.`)}
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(o){S=o.S;rec=o.rec||[]}}catch{}};
+const avail=()=>S.fast?99:slot()-S.day+1-(S.age-30);
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const SKY=[[30,'#69b9ea','#ffe3b3'],[58,'#2f95dd','#bfe9f7'],[78,'#d9553f','#ffc46b'],[92,'#4a3a86','#e58a8a'],[100,'#1a1d52','#6a559f']];
+const sky=a=>{for(let i=1;i<SKY.length;i++)if(a<=SKY[i][0]){const t=(a-SKY[i-1][0])/(SKY[i][0]-SKY[i-1][0]);return[1,2].map(j=>mix(SKY[i-1][j],SKY[i][j],t))}return SKY.at(-1).slice(1)};
+const wins=(x,y,c,r,dx,dy,w,h,f)=>Array.from({length:c*r},(_,i)=>`<rect x="${x+i%c*dx}" y="${y+Math.floor(i/c)*dy}" width="${w}" height="${h}" rx="1" fill="${(i*7+r)%5?f:'#fff3b8'}"/>`).join('');
+const man=(x,y,k,o)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="1" rx="17" ry="4" fill="#0003"/><path d="M-8-26h7V0h-8zM1-26h7l1 26H1z" fill="${o.leg||'#34324f'}"/><path d="M-13-52q13-9 26 0l2 28h-30z" fill="${o.c}"/><path d="M4-55q6 1 9 3l2 28H6z" fill="#0002"/><path d="M-13-50l-5 22M13-50l5 22" stroke="${o.c}" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-68" r="13" fill="#f6c9a4"/><path d="${o.long?'M-14-58q-4-26 14-26t14 26l-4 2q0-14-5-17-12 4-15 1-1 4-1 16z':'M-13-67q-1-16 13-16t13 16q-5-7-9-8-9 3-17 8z'}" fill="${o.h}"/><circle cx="-4" cy="-66" r="1.6" fill="#2a1f2d"/><circle cx="5" cy="-66" r="1.6" fill="#2a1f2d"/><path d="M-3-61q4 3 7 0" stroke="#a8543f" stroke-width="1.6" fill="none"/>${o.cane?'<path d="M19-28v28M19-28q5-5 7 0" stroke="#7a4a2b" stroke-width="3" fill="none"/>':''}</g>`;
+const carS=(c)=>`<g transform="translate(52 268)"><ellipse cx="42" cy="21" rx="50" ry="5" fill="#0003"/><path d="M0 16V4q2-6 14-7l12-13h30l14 13q14 1 15 9v10z" fill="${c}"/><path d="M0 16V8h85v8z" fill="#0002"/><path d="M19-4l9-9h11v9zM43-13h11l10 9H43z" fill="#d8f0fa"/><circle cx="20" cy="16" r="8" fill="#25212c"/><circle cx="66" cy="16" r="8" fill="#25212c"/><circle cx="20" cy="16" r="3" fill="#ccc"/><circle cx="66" cy="16" r="3" fill="#ccc"/></g>`;
+const HOUSE={
+rent:`<path d="M250 130h120v140H250z" fill="#b9573f"/><path d="M330 130h40v140h-40z" fill="#99432f"/><path d="M285 96h62v34h-62z" fill="#e2b25c"/><path d="M280 90h72v8h-72z" fill="#7e3c2d"/><rect x="296" y="106" width="16" height="13" fill="#fff3b8"/><rect x="322" y="104" width="13" height="26" fill="#4c6a78"/>${wins(262,146,3,3,36,38,20,20,'#8fb8c4')}`,
+villa:`<path d="M240 120h140v150H240z" fill="#f1dfc3"/><path d="M335 120h45v150h-45z" fill="#d9c09c"/><path d="M232 122l20-24h116l20 24z" fill="#4f7d6d"/>${wins(254,138,3,3,40,40,24,20,'#7fb1c6')}<path d="M250 163h32M290 163h32M330 163h32M250 203h32M290 203h32M330 203h32" stroke="#4f7d6d" stroke-width="5"/>`,
+apt:`<path d="M225 44h74v226h-74z" fill="#f7efe4"/><path d="M280 44h19v226h-19z" fill="#d8cabb"/><path d="M308 20h78v250h-78z" fill="#fffaf2"/><path d="M365 20h21v250h-21z" fill="#ddd0c2"/><path d="M225 44h74v10h-74zM308 20h78v10h-78z" fill="#e8452c"/>${wins(234,64,3,9,16,21,10,12,'#7fb1c6')}${wins(317,42,3,10,16,21,10,12,'#7fb1c6')}`,
+han:`<path d="M222 270V48l34-30 30 22v230z" fill="#5fa8bd"/><path d="M262 270V22l24 18v230z" fill="#3b7f9a"/><path d="M300 270V22q38-34 76 0v248z" fill="#7cc4d2"/><path d="M350 270V6q16 4 26 16v248z" fill="#4a92ab"/>${wins(232,62,3,10,17,20,9,12,'#c9eef2')}${wins(311,40,4,11,16,20,9,12,'#dff6f7')}`};
+function scene(){const s=S||fresh(1,0),a=s.age,[c1,c2]=sky(a),t=(a-30)/70,sx=40+t*320,sy=150-Math.sin(Math.PI*(t*.9+.08))*105,n=a>85,g=mix('#5fae57','#2e4a55',clamp((a-70)/30,0,1)),hair=a<55?'#33262b':a<70?'#8b8288':'#ece8ea';
+ const stars=n?Array.from({length:26},(_,i)=>`<circle cx="${i*67%395}" cy="${i*41%120}" r="${1+i%3*.5}" fill="#fff" opacity="${(a-85)/16}"/>`).join(''):'';
+ $('scene').innerHTML=`<svg viewBox="0 0 400 310" role="img" aria-label="${a}세의 우리 집 풍경"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="310" fill="url(#sk)"/>${stars}
+ <circle cx="${sx}" cy="${sy}" r="${n?17:24}" fill="${n?'#fff6d8':'#fff2a6'}"/><circle cx="${sx}" cy="${sy}" r="42" fill="#fff" opacity=".16"/>
+ <path d="M0 205q60-62 120-28t110-20 170 34v120H0z" fill="${mix(c2,c1,.45)}"/><path d="M0 230q80-44 170-14t230-14v110H0z" fill="${mix(g,c2,.45)}"/>
+ ${s.home==='han'?`<path d="M0 236h400v36H0z" fill="${mix('#4fa6c9',c1,.4)}"/><path d="M20 246h60M120 254h70M60 262h40" stroke="#fff8" stroke-width="2"/>`:`<path d="M20 255v-40M190 252v-30" stroke="#6e4a35" stroke-width="6"/><circle cx="20" cy="205" r="24" fill="${mix('#3f9150',c1,.12)}"/><circle cx="190" cy="214" r="18" fill="${mix('#3f9150',c1,.12)}"/>`}
+ ${HOUSE[s.home]}<path d="M0 262q200-14 400 0v48H0z" fill="${g}"/><path d="M0 284h400v26H0z" fill="#0002"/>
+ ${s.car?carS(['','#8fa3ad','#2f7de1','#25212c'][s.car]):''}
+ ${man(178,298,1,{c:s.p.life===2?'#7b2d8b':'#e8452c',h:hair,cane:a>=75})}${s.spouse?man(214,298,.95,{c:'#f2b632',h:a<60?'#5a3527':'#e6e0e2',long:1,leg:'#5b3a5e'}):''}${s.kids.slice(0,5).map((k,i)=>man(246+i*30,300,clamp(.42+k*.028,.42,.95),{c:['#2f9e8f','#ff8fa3','#3b78d8','#f2b632','#8a6fc0'][i],h:'#3b2a25',long:i%2})).join('')}${s.kids.length>5?`<text x="392" y="228" text-anchor="end" font-size="15" font-weight="700" fill="#fff">+${s.kids.length-5}명</text>`:''}</svg>`}
+const btn=(act,arg,html,x='')=>`<button data-a="${act}" data-v="${arg}" ${x}>${html}</button>`;
+const seg=(k,t,d,o)=>`<div><h3>${t}</h3><p>${d}</p><div class="seg">${o.map((l,i)=>btn('p',k+':'+i,`${l[0]}<small>${l[1]}</small>`,`aria-pressed="${S.p[k]===i}"`)).join('')}</div></div>`;
+const row=(t,d,b)=>`<div class="row"><span>${t}<small>${d}</small></span>${b}</div>`;
+const T={life:['생활'],home:['집·차'],fam:['가족'],old:['노후'],ins:['보험'],rank:['랭킹']};
+const rankP=()=>{const k=rmode||(S.fast?'fast':'day');return`<div><h3>온라인 랭킹</h3><p>나이가 많은 순서예요. 나이가 같으면 재산, 재산도 비슷하면 웰다잉 점수(건강, 매력, 가족)로 겨뤄요. 한 판에 기록 하나씩 쌓여요.</p>
+ <div class="seg">${[['day','12시간 모드'],['fast','빨리 해보기']].map(x=>btn('rmode',x[0],x[1],`aria-pressed="${k===x[0]}"`)).join('')}</div></div>
+ <div>${S.nick?row(`이번 판 이름: ${esc(S.nick)}`,`웰다잉 점수 ${well(S)}점. 다른 이름은 새 판에서 쓸 수 있어요.`,btn('leave','','기록 내리기')):S.nickOff?'<p class="note" style="color:var(--ink)">이번 판 기록은 내렸어요. 새 판을 시작하면 다시 올릴 수 있어요.</p>':`<p>이번 판에 쓸 이름을 정하세요. 한 판에 한 번만 올릴 수 있고 나중에 못 바꿔요. 이름, 나이, 재산, 점수가 이 게임을 여는 모든 사람에게 보여요.</p><div class="join"><input id="nick" maxlength="10" value="${esc(me.last||'')}" placeholder="이름 (10자까지)" aria-label="이번 판 이름" autocomplete="off">${btn('join','','올리기','class="go"')}</div>`}</div>
+ <div><p id="rmsg" role="status"></p><ol id="rank"></ol></div>`};
+const TYPES=[['예금형','연 0%'],['혼합형','연 2%'],['성장형','연 4%']];
+const P={rank:rankP,
+life:()=>seg('life','생활 수준','절약하면 매력이 떨어지고, 사치하면 매력이 오르지만 건강과 통장이 줄어요.',[['절약','연 1,500만'],['보통','연 2,300만'],['사치','연 4,300만']])+seg('dev','자기개발','55세까지 연봉 상승률을 정해요.',[['안 함','-0.5%'],['강의','300만, +0.8%'],['대학원급','900만, +2%']])+seg('fit','건강관리','건강이 0이 되면 게임이 끝나요.',[['안 함','0원'],['운동','120만'],['집중 관리','350만']])
+ +`<div><h3>일</h3>${row(S.job==='main'?`${RANK[S.rank]}, 연봉 ${won(S.wage)}`:S.job==='re'?`재취업, 연봉 ${won(S.wage)}`:'은퇴',S.job==='main'?S.rank>4?'가장 높은 자리예요. 정년은 60세예요.':upP(S)?'자기개발과 매력이 높을수록 승진이 빨라요.':'승진은 4년에 한 번, 58세까지예요. 정년은 60세예요.':'재취업은 69세까지 할 수 있어요.',S.job==='main'?btn('quit','','지금 은퇴',S.age<50?'disabled':''):S.job==='none'?btn('re','','재취업',S.age>=69||S.hp<35||S.care?'disabled':''):btn('quit','','그만두기'))}${S.job==='main'&&S.age>=38&&S.age<59?`<p class="note" style="color:var(--ink);margin-top:8px">${cutP(S)?`<b class="neg">희망퇴직 위험.</b> 매력이 ${LOW}보다 낮아요. 매력이 떨어질수록 더 위험해져요.`:S.charm<LOW?`매력이 ${LOW}보다 낮아요. 40세부터는 희망퇴직 대상이 될 수 있어요.`:`매력이 ${LOW} 이상이면 희망퇴직 제안이 오지 않아요. 지금은 ${Math.floor(S.charm)}이에요.`}</p>`:''}</div>`,
+home:()=>`<div><h3>${S.home==='rent'?'월세 살이':`우리 집 ${won(S.val)}`}</h3><p>${S.home==='rent'?'월세로 해마다 840만원이 나가요.':S.loan?`대출 ${won(S.loan)}, 이자율 ${(S.rate*100).toFixed(0)}%, ${S.left}년 남음`:S.rev?`주택연금으로 해마다 ${won(S.rev)}을 받아요.`:'대출이 없어요.'}</p>
+ ${S.loan?`<div class="row" style="display:block"><span>대출 갚기<small>현금 ${won(S.cash)}. 갚은 만큼 해마다 내는 돈이 줄어요. 지금은 연 ${won(pay(S.loan,S.rate,S.left))}</small></span><div class="seg" style="margin-top:8px">${[['1천만',1000],['5천만',5000],['가능한 만큼',1e9]].map(x=>btn('prepay',x[1],x[0],S.cash<1||(x[1]<1e9&&S.cash<Math.min(x[1],S.loan))?'disabled':'')).join('')}</div></div>${S.inv>=1?row('투자금 팔아 갚기',`투자금 ${won(S.inv)}`,btn('invpay','','갚기')):''}${row('남는 돈으로 자동 상환','현금 1,000만원은 남기고, 투자보다 먼저 갚아요.',btn('auto','',S.auto?'켜짐':'꺼짐',`aria-pressed="${!!S.auto}" ${S.auto?'class="go"':''}`))}`:''}<p style="margin:14px 0 6px">${S.home==='rent'?'집 살 때':'이사할 때'} 대출 비율</p><div class="seg">${[[0,'대출 없이'],[.4,'대출 40%'],[.7,'대출 70%']].map(x=>btn('ltv',x[0],x[1],`aria-pressed="${S.ltv===x[0]}"`)).join('')}</div>
+ ${['villa','apt','han'].filter(k=>k!==S.home).map(k=>{const q=quote(S,k);return row(`${HOME[k].n} ${short(q.p)}`,q.why||`내 돈 ${won(Math.max(0,q.need))}, 원리금 연 ${won(q.y)}`,btn('buy',k,'사기',q.why?'disabled':''))}).join('')}
+ ${S.home==='rent'?row('아파트 청약','당첨되면 시세 6억을 4억 5천에. 계약금 1억 4천 필요',btn('sub','',S.sub?'넣는 중':'넣기',`aria-pressed="${S.sub}"`)):S.rev?'':row('집 팔고 월세로',`손에 쥐는 돈 ${won(S.val*.99-S.loan)}`,btn('sell','','팔기'))+row('주택연금',S.age<55?'55세부터 가입할 수 있어요.':S.loan?'대출을 다 갚아야 가입할 수 있어요.':`평생 해마다 ${won(Math.min(S.val,120000)*hpRate(S.age))}`,btn('rev','','가입',S.age<55||S.loan?'disabled':''))}
+ </div>
+ <div><h3>차: ${CAR[S.car].n}</h3><p>${S.car?`${(S.carAge||0)+1}년째 타는 중. 지금 팔면 ${won(S.carv*.9)}, 올해 유지비 ${won(carCost(S))}이에요. `:`차가 없으면 교통비가 한 달에 ${transit(S)}만원 들어요.${S.spouse?' 맞벌이면 30만원, 외벌이나 육아휴직이면 20만원이에요.':''} `}차값은 해마다 15% 떨어지고 유지비는 5%씩 올라요.</p>${CAR.map((c,i)=>i===S.car&&!(i&&S.carAge)?'':row(i?`${i===S.car?'새로 바꾸기: ':''}${c.n} ${won(c.p)}`:'차 없이 살기',i?`첫해 유지비 ${c.u}만`:`팔면 ${won(S.carv*.9)}`,btn('car',i,i?i===S.car?'바꾸기':'사기':'팔기',i&&c.p>S.cash+S.carv*.9?'disabled':''))).join('')}</div>`,
+fam:()=>`<div><h3>결혼</h3>${S.widow&&!S.spouse?`<p>${S.widow}세에 배우자를 떠나보냈어요.${S.kids.length?'':' 혼자 지내면서 건강이 더 빨리 나빠지고 있어요.'}</p>`:''}${S.spouse?`<p>배우자가 있어요. 61세까지 내 연봉의 70%를 벌고(지금 연 ${won(spouseWage(S))}) 생활비는 1.45배가 돼요.</p>`:row('짝 찾기','매력이 높을수록 잘 돼요. 도전 300만, 결혼 3,000만',btn('date','',S.date?'도전 예정':'도전하기',`aria-pressed="${S.date}"`))}</div>
+ <div><h3>자녀 ${S.kids.length}명</h3>${S.kids.length?`<p>${S.kids.map((k,i)=>`${k}세${S.kw[i]===2?'(결혼)':S.kw[i]===1?'(내년 결혼)':''}`).join(', ')}${S.leave>0?`. 배우자 육아휴직 ${S.leave}년 남음`:''}</p>`:''}${row('아이 갖기',!S.spouse?'결혼한 뒤에 가능해요.':S.age>=50?'50세부터는 가질 수 없어요.':`나이가 들수록 아이가 생기기 어려워져요. 대학까지 약 2억 5천, 결혼 때 재산의 10%가 들고, 태어나면 배우자가 2년 육아휴직을 해요.`,btn('baby','',S.baby?'노력 중':'계획하기',!S.spouse||S.age>=50?'disabled':`aria-pressed="${S.baby}"`))}<p>다 큰 자녀는 용돈을 보내고 간병비를 절반으로 줄여 줘요. 청약에도 유리해요.</p></div>`,
+old:()=>{const f=forecast(S),m=x=>Math.round(x).toLocaleString()+'만',sum=f.nps+f.priv+f.corp,work=S.job!=='none',room=1800-paid(S)-S.once,can=work&&!S.draw&&S.cash>=300&&room>=300;return`<div><h3>내 연금 계산</h3><p>${S.draw?'지금 받는 기준':`${f.at}세부터 ${S.per?S.per+'년 동안':'100세까지'} 받을 때`}, 한 달에 받는 돈이에요. 국민연금은 65세부터예요.</p><ul class="led"><li><span>국민연금</span><b>${m(f.nps)}</b></li><li><span>퇴직연금</span><b>${m(f.corp)}</b></li><li><span>연금저축·IRP</span><b>${m(f.priv)}</b></li><li><b>합계</b><b class="big" style="font-size:25px">월 ${m(sum)}</b></li></ul>${f.over?'<p class="neg">연금저축·IRP를 한 해 1,500만원 넘게 받으면 세금이 16.5%예요. 받는 기간을 늘려 보세요.</p>':''}</div>`
+ +(S.draw?'':seg('pen','연금저축','해마다 자동으로 내요. 연 600만원까지 세금을 돌려받아요.',[['안 함','0원'],['300만','월 25만'],['600만','월 50만']])+seg('irp','IRP','연금저축과 합쳐 연 900만원까지 돌려받아요.',[['안 함','0원'],['300만','월 25만'],['900만','월 75만']]))
+ +`<div>${row('지금 IRP에 300만원 넣기',!work?'소득이 있을 때만 가능해요.':S.draw?'연금을 받는 중이에요.':`올해 돌려받을 세금 ${m(credited(S)*credRate(S))}`,btn('once','','납입하기',can?'class="go"':'disabled'))}
+ ${row('연금저축·IRP 적립금',`혼합형(연 2%)으로 투자돼요. 중간에 깨면 16.5%를 떼요.`,`<b>${won(S.pens)}</b>`)}</div>
+ <div><h3>퇴직연금 ${won(S.ret)}</h3><p>${S.job==='main'?S.rt==='db'?`DB형: 퇴직할 때 월급 × 일한 햇수를 받아요. 지금 ${S.age-27}년치예요. 연봉이 많이 오를수록 유리해요.`:`DC형: 회사가 해마다 한 달치 월급(${m(S.wage/12)})을 넣고, 투자는 내가 골라요.`:'회사에서 쌓은 퇴직연금이에요. 연금으로 받으면 세금이 30% 줄어요.'}</p>${S.job==='main'?`<div class="seg">${[['db','DB형'],['dc','DC형']].map(x=>btn('rt',x[0],`${x[1]}<small>60세 예상 ${short(forecast(S,x[0]).ret)}</small>`,`aria-pressed="${S.rt===x[0]}" ${x[0]==='db'&&S.rt==='dc'&&!S.rtfree?'disabled':''}`)).join('')}</div><p style="margin-top:8px">${S.rtfree?'올해 안에는 자유롭게 고를 수 있어요. 그 뒤에는 DB에서 DC로만 바꿀 수 있어요.':S.rt==='db'?'DC로 바꿀 수 있지만 다시 DB로 돌아올 수는 없어요.':'DC에서 DB로는 바꿀 수 없어요.'}</p>`:''}</div>${S.rt==='dc'||S.job!=='main'?seg('dc','퇴직연금 투자','물가를 뺀 평균이고, 한 해에 혼합형은 ±15%, 성장형은 ±30%까지 움직여요.',TYPES):''}<div>${S.job!=='main'&&S.ret>=1?row('일시금으로 받기',`세금 5%를 떼고 ${won(S.ret*.95)}`,btn('lump','','받기')):''}</div>
+ <div><h3>연금 받기</h3><p>${S.draw?`수령 중이에요. ${S.end}세까지 받아요.`:'55세부터 시작할 수 있어요. 시작하면 되돌릴 수 없고 더 낼 수도 없어요.'}</p>${S.draw?'':`<div class="seg">${[[10,'10년'],[20,'20년'],[0,'100세까지']].map(x=>btn('per',x[0],x[1],`aria-pressed="${S.per===x[0]}"`)).join('')}</div><div class="acts">${btn('draw','',S.age<55?'55세부터 개시할 수 있어요':'연금 개시하기',S.age<55||S.pens+S.ret<1?'disabled':'class="go"')}</div>`}</div>`+seg('inv','여윳돈 투자','해마다 남는 돈을 넣어요. 물가를 뺀 평균이고, 한 해에 혼합형은 ±15%, 성장형은 ±30%까지 움직여요.',TYPES)
+ +`<div>${row('투자금',won(S.inv),btn('cashout','','모두 팔기',S.inv<1?'disabled':''))}</div>`},
+ins:()=>`<div><h3>보험</h3><p>보험은 건강이 아니라 돈을 지켜요. 젊어도 사고나 큰 병이 올 수 있고, 나이가 들수록 병원비가 늘어요. 큰 병 치료비는 3,000만~5,000만원이에요. 큰 병을 앓은 뒤에는 새로 가입할 수 없어요.</p>${Object.keys(INS).map(k=>{const i=INS[k],h=S.ins[k];return row(i.n,`${i.d}. ${k==='sil'?`월 ${(fee(S,k)/12).toFixed(1)}만, 해마다 올라요`:h&&h.paid>=20?'납입 끝, 계속 보장':`월 ${(h?h.fee||i.fee:joinFee(S,k))/12>=10?((h?h.fee||i.fee:joinFee(S,k))/12).toFixed(1).replace('.0',''):((h?h.fee||i.fee:joinFee(S,k))/12).toFixed(1)}만, 20년 납입${h?', 안 올라요':'. 늦게 들수록 비싸고, 가입하면 안 올라요'}`}`,h?btn('ins',k,'해지'):btn('ins',k,S.age>i.max?`${i.max}세까지`:S.ill?'가입 불가':'가입',S.age>i.max||S.ill?'disabled':'class="go"'))}).join('')}</div><p class="fine">보험료, 세금, 연금은 게임용으로 단순하게 만든 숫자예요. 실제 상품이나 세법과 달라요.</p>`};
+const COL=['#f2b632','#2f7de1','#2f9e8f','#ff9fb0','#e8452c','#8a6fc0'];
+const mixbar=(P,t)=>`<span class="mixbar" style="display:flex;align-items:stretch">${t>0?P.map((x,i)=>x[1]/t>.004?`<i style="width:${x[1]/t*100}%;background:${COL[i]}"></i>`:'').join(''):''}</span>`;
+function assetBox(s){const P=parts(s),t=P.reduce((x,p)=>x+p[1],0);return`<span><span>현재 총자산</span><b class="big">${won(t)}</b></span>${mixbar(P,t)}<span>눌러서 자세히 보기</span>`}
+function assetView(){const P=parts(S),t=P.reduce((x,p)=>x+p[1],0),d=S.loan+S.debt+Math.max(0,-S.cash),H=S.hist,mx=Math.max(...H,1),mn=Math.min(0,...H),X=i=>H.length<2?0:i/(H.length-1)*300,Y=v=>86-(v-mn)/(mx-mn)*80;
+ show(`<h2>${S.age}세 자산 현황</h2>${mixbar(P,t)}<ul class="led">${P.map((p,i)=>`<li><span><i class="sw" style="background:${COL[i]}"></i>${p[0]}</span><b>${won(p[1])}</b></li>`).join('')}<li><b>총자산</b><b>${won(t)}</b></li><li><span>빚${S.debt?' (주택연금 포함)':''}</span><b class="${d?'neg':''}">${d?'-':''}${won(d)}</b></li><li><b>순자산</b><b class="big" style="font-size:25px">${won(net(S))}</b></li></ul>
+ ${H.length>1?`<p style="margin:14px 0 4px"><b>30세부터 순자산</b></p><svg viewBox="0 0 300 90" style="width:100%;display:block" role="img" aria-label="순자산 변화"><path d="M0 ${Y(0)}H300" stroke="var(--line)"/><path d="M${H.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="#e8452c" stroke-width="3" stroke-linejoin="round"/></svg><p class="fine">가장 많았던 때는 ${30+H.indexOf(Math.max(...H))}세, ${won(Math.max(...H))}</p>`:''}<div class="acts">${btn('close','','닫기','class="go"')}</div>`)}
+function render(){scene();const s=S||fresh(1,0),n=net(s),e=plan(s).reduce((x,l)=>x+l[1],0)-s.kw.filter(k=>k===1).length*Math.max(0,n)*.1;
+ $('hud').innerHTML=`<div><span class="big">${s.age}세</span><br>${s.age<100?`100세까지 ${100-s.age}년`:'100세 도달'}</div><div>순자산<br><span class="big m">${short(n)}</span></div>`;
+ $('life').firstChild.style.width=(s.age-30)/70*100+'%';
+ $('stat').innerHTML=[['현금',short(s.cash)],['건강',Math.round(s.hp)],['매력',s.job==='main'&&s.age>=40&&s.charm<LOW?`<span class="neg">${Math.floor(s.charm)}</span>`:Math.floor(s.charm)],['빚',short(s.loan+s.debt)]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+ $('asset').innerHTML=assetBox(s);
+ if(!S)return;
+ $('tabs').innerHTML=Object.keys(T).map(k=>`<button role="tab" data-a="tab" data-v="${k}" aria-selected="${tab===k}">${T[k][0]}</button>`).join('');$('panel').innerHTML=P[tab]();if(tab==='rank')drawRank();
+ $('est').innerHTML=`<span>올해 예상 수지</span><b class="${e<0?'neg':'pos'}">${e>0?'+':''}${won(e)}</b>`;
+ const ok=avail()>0;$('next').textContent=S.over?'결과 보기':ok?`${S.age}세, 1년 살기`:`${S.age}세는 ${new Date().getHours()<12?'낮':'밤'} 12시에 열려요`;$('next').disabled=!ok&&!S.over;save()}
+const show=h=>{D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0};
+const board=()=>rec.length?`<h3 style="margin:18px 0 6px;font-size:20px">내 100세 기록</h3><ol class="led">${rec.map((r,i)=>`<li><span>${i+1}위, 자녀 ${r.k}명</span><b>${won(r.n)}</b></li>`).join('')}</ol>`:'';
+function intro(){show(`<h2>100세까지</h2><p>당신은 30세, 월급 500만원, 통장에는 3,000만원이 있어요. 집, 차, 결혼, 연금, 보험을 직접 정하며 100세까지 살아남으세요.</p><p class="note"><b>파산하면 끝.</b> 100세가 되면 상속세를 뺀 상속액이 기록돼요.</p><div class="acts">${btn('new','fast','빨리 해보기 (기다림 없음)','class="go"')}${btn('new','day','12시간에 1년씩 살기 (35일)')}</div>${board()}<p class="fine" style="margin:14px 0 0"><a href="/" style="color:inherit">josung.kr로 돌아가기</a></p>`)}
+function ask(){const e=EV[S.ev];show(`<h2>${e.t}</h2><p>${e.d}</p><div class="acts">${e.o.map((o,i)=>btn('pick',i,o[0])).join('')}</div>`)}
+function result(r,a){const f=r.L.reduce((x,l)=>x+l[1],0);show(`<h2>${a}세를 보냈어요</h2>${r.N.map(n=>`<p class="note">${n}</p>`).join('')}<ul class="led">${r.L.map(l=>`<li><span>${l[0]}</span><b class="${l[1]<0?'neg':'pos'}">${l[1]>0?'+':''}${won(l[1])}</b></li>`).join('')}<li><b>올해 남은 돈</b><b class="${f<0?'neg':'pos'}">${won(f)}</b></li></ul><div class="acts">${btn(S.over?'end':'close','',S.over?'결과 보기':'다음 해로','class="go"')}</div>`)}
+const share=()=>S.over.why==='100세'?`[100세까지] https://josung.kr/100/ 100세 생존! 상속액 ${won(S.over.net)}, 상속세 ${won(S.over.tax)}. 당신은 몇 살까지 버틸까요?`:`[100세까지] https://josung.kr/100/ ${S.age}세에 ${S.over.why}(으)로 끝났어요. 당신은 몇 살까지 버틸까요?`;
+function end(){const o=S.over,w=o.why==='100세';show(`<h2>${w?'100세 생존!':`${S.age}세, ${o.why}`}</h2><p>웰다잉 점수 <b>${well(S)}점</b>. </p>${w?`<ul class="led"><li><span>남긴 재산</span><b>${won(o.gross)}</b></li><li><span>상속세</span><b class="neg">-${won(o.tax)}</b></li><li><span>물려준 돈</span><b class="big" style="font-size:26px">${won(o.net)}</b></li></ul>`:`<p>${o.why==='파산'?'팔 수 있는 것을 다 팔아도 빚을 막지 못했어요.':'건강이 0이 됐어요. 건강관리가 더 필요했어요.'}</p><p class="note">가장 부유했던 때: ${30+S.hist.indexOf(Math.max(...S.hist))}세, ${won(Math.max(...S.hist))}</p>`}<div class="acts">${btn('rankgo','',S.nick||S.nickOff?'랭킹 보기':'랭킹에 이름 올리기','class="go"')}${btn('copy','','결과 복사해서 자랑하기')}${btn('intro','','다시 태어나기')}</div>${w?'<p class="fine" style="margin-top:12px">상속세는 일괄공제 5억과 금융재산공제만 넣은 간이 계산이에요.</p>':''}${board()}`)}
+const A={rmode:v=>{rmode=v},join:()=>{const n=$('nick').value.trim().slice(0,10);if(!n){$('nick').focus();return}if(S.nick||S.nickOff)return;S.nick=me.last=n;track()},
+leave:()=>{const k=S.fast?'fast':'day',id=S.id;S.nick='';S.nickOff=true;me.off=[...(me.off||[]),id].slice(-50);if(me[k])me[k]={runs:runsOf(me[k]).filter(e=>e.id!==id),cur:null};sent=sent||'x';keep();push()},rankgo:()=>{tab='rank';D.close()},rt:v=>{if(v===S.rt||(v==='db'&&!S.rtfree))return;S.rt=v;if(v==='db')S.ret=S.wage/12*(S.age-27)},once:()=>{S.cash-=300;S.pens+=300;S.once+=300},lump:()=>{S.cash+=S.ret*.95;S.ret=0},per:v=>{S.per=+v},draw:()=>start(S,S.per),asset:()=>{if(S)assetView()},tab:v=>{tab=v},p:v=>{const[k,i]=v.split(':');S.p[k]=+i},ltv:v=>{S.ltv=+v},buy:v=>buy(S,v),sell:()=>{sell(S);const n=[];settle(S,n)},rev:()=>reverse(S),sub:()=>{S.sub=!S.sub},date:()=>{S.date=!S.date},baby:()=>{S.baby=!S.baby},
+prepay:v=>{repay(S,+v)},invpay:()=>{const m=Math.min(S.inv,S.loan);S.inv-=m;S.cash+=m;repay(S,m)},auto:()=>{S.auto=!S.auto},car:v=>{S.cash+=S.carv*.9;S.car=+v;S.carAge=0;S.carv=CAR[v].p;S.cash-=S.carv},cashout:()=>{S.cash+=S.inv;S.inv=0;S.p.inv=0},quit:()=>{if(S.job==='main')S.mw=S.wage;S.job='none'},re:()=>{S.job='re';S.wage=Math.max(2400,Math.min(4200,S.wage*.45))},ins:v=>{S.ins[v]=S.ins[v]?null:{paid:0,fee:joinFee(S,v)}},
+new:v=>{S=fresh(v==='fast',slot());S.id=runId();draw(S);tab='life';track();D.close()},pick:v=>{if(S.over||avail()<1)return;const a=S.age,r=year(S,+v);if(S.over&&S.over.why==='100세'){rec.push({n:S.over.net,k:S.kids.length});rec.sort((x,y)=>y.n-x.n);rec=rec.slice(0,10)}track();result(r,a)},close:()=>D.close(),end,intro,
+copy:async(v,b)=>{try{await navigator.clipboard.writeText(share());b.textContent='복사했어요. 카톡에 붙여넣으세요'}catch{b.textContent=share()}}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=b.dataset.a;A[f](b.dataset.v,b);if(!['copy','end','intro'].includes(f)){const v=b.dataset.v;render();if(!D.open)document.querySelector(`[data-a="${f}"][data-v="${v}"]`)?.focus({preventScroll:true})}});
+$('next').onclick=()=>S.over?end():ask();D.addEventListener('cancel',e=>{if(!S||S.over)e.preventDefault()});
+setInterval(()=>{if(S&&!S.over&&!D.open&&$('next').disabled&&avail()>0)render()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!D.open)render()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,rec,tab}));
+const boot=d=>{if(d&&d.S){S=d.S;rec=d.rec||[];tab=d.tab||'life'}else load();if(S&&S.v<2){const o=S.p.pen;S.v=2;S.p.pen=o?2:0;S.p.irp=o===2?1:0;S.ret=S.job==='main'?S.wage/12*(S.age-27):0;S.once=0;S.per=0;S.rt='dc';S.rtfree=true;S.p.dc=1;S.draw=S.age>=60&&S.job==='none';S.end=100}if(S&&S.v<3){const a=Math.max(0,today()-S.day+1-(S.age-30));S.day=slot()+1-(S.age-30)-a;S.v=3;S.rank=0;S.upAge=0;S.leave=0;S.kw=S.kids.map(k=>k>34?2:0)}if(me.nick){for(const k of['day','fast'])if(me[k])me[k]={runs:uniq(runsOf(me[k],me.nick)),cur:me[k].cur?{...me[k].cur,nick:me.nick}:null};if(S&&!S.nick&&(S.over?runsOf(me[S.fast?'fast':'day']).some(e=>same(e,entry())):me[S.fast?'fast':'day']?.cur))S.nick=me.nick;me.last=me.nick;delete me.nick;keep()}render();if(!S)intro();else if(S.over)end()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+online();
+}
+</script><script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

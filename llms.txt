@@ -11,6 +11,9 @@
 - [은퇴설계 계산기](https://josung.kr/retire/)
 - [촬영용 프롬프터](https://josung.kr/prompter/): 대본을 붙여넣으면 큰 글씨로 자동 스크롤. 속도·글자 크기·좌우 반전
 
+## 게임
+- [100세까지](https://josung.kr/100/): 30세부터 100세까지 집·차·결혼·연금·투자·보험을 정하며 파산하지 않고 살아남는 인생 재무 시뮬레이션 게임
+
 ## 그 밖
 - [상담·강의 신청](https://josung.kr/apply/)
 - [프로필](https://josung.kr/host/)
