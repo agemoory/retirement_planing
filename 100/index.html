@@ -224,7 +224,7 @@ async function push(){if(!store||!uid||!ready||net1==='read')return;if(busy){aga
  try{await store.doc('players/'+uid).set(JSON.parse(j));sent=j;note=''}catch(e){if(e?.code==='invalid_argument')net1='read';else note='기록을 올리지 못했어요. 다음 해에 다시 올릴게요.'}
  busy=false;if(tab==='rank')drawRank();if(again){again=false;push()}}
 // 구글 시트 랭킹 서버 주소
-const SERVER='';
+const SERVER='https://script.google.com/macros/s/AKfycbzyba9c7wupoVqCX9JyhNgSFeFjAWjD27Qfx3okSxAMsWmYedmNYPo3t65Zp3Ss96yt/exec';
 function sheetStore(){let key='';try{key=localStorage.getItem('to100-key')||'';if(!key){key=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('to100-key',key)}}catch{}
  let cb=null,bad=null;const call=async(a,data)=>{const x=await fetch(SERVER,{method:'POST',body:JSON.stringify({a,key,data})}),o=await x.json();if(!o.ok)throw o;uid=o.me;cb?.({docs:o.rows.map(v=>({id:v.id,data:()=>v})),metadata:{fromCache:false}});return o};
  setInterval(()=>{if(!document.hidden&&tab==='rank')call('get').catch(()=>{})},60000);
@@ -243,7 +243,7 @@ function drawRank(){const box=$('rank');if(!box)return;const k=rmode||(S.fast?'f
    if(m.cur&&!R.some(e=>e.id&&e.id===m.cur.id))R.push(f(m.cur));return R}).sort(cmp);
  const li=(e,i)=>`<li class="${e.mine?'me':''}"><span class="no">${i+1}</span><span><span class="nk">${esc(String(e.nick||'이름 없음').slice(0,10))}</span><small>${STX[e.st]}, 웰다잉 ${e.stat}점</small></span><span class="rt"><b>${e.age}세</b><small>${e.st==='win'?'상속 ':''}${short(e.net)}</small></span></li>`;
  const at=L.findIndex(e=>e.mine);box.innerHTML=L.slice(0,100).map(li).join('')+(at>=100?li(L[at],at):'')||'<li style="display:block;color:var(--mut)">아직 기록이 없어요. 첫 번째로 이름을 올려 보세요.</li>';
- $('rmsg').textContent=note||(net1==='wait'?'순위를 불러오는 중이에요.':net1==='slow'?'연결이 느려요. 이어지면 자동으로 바뀌어요.':net1==='off'?'온라인 순위는 곧 열려요. 지금은 내 기록만 보여요.':net1==='read'?'이 계정은 순위를 볼 수만 있어요. 내 기록은 나에게만 보여요.':`기록 ${L.length}개가 겨루고 있어요.`)}
+ $('rmsg').textContent=note||(net1==='wait'?'순위를 불러오는 중이에요.':net1==='slow'?'연결이 느려요. 이어지면 자동으로 바뀌어요.':net1==='off'?'지금은 온라인 순위에 연결할 수 없어요. 내 기록만 보여요.':net1==='read'?'기록을 올리지 못했어요. 내 기록은 나에게만 보여요.':`기록 ${L.length}개가 겨루고 있어요.`)}
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));if(o){S=o.S;rec=o.rec||[]}}catch{}};
 const avail=()=>S.fast?99:slot()-S.day+1-(S.age-30);
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
