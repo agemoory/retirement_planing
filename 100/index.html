@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8"><meta name="format-detection" content="telephone=no"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>100세까지 · josung.kr</title>
 <link rel="canonical" href="https://josung.kr/100/">
 <link rel="icon" href="/assets/icon-192.png">
@@ -30,8 +30,9 @@ button:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}button:disable
 #stat b{display:block;font-size:16px;color:var(--ink)}
 </style>
 <section id="top"><div id="scene"></div><div id="hud"></div></section>
-<div id="life"><i></i></div><button id="asset" data-a="asset" data-v=""></button><div id="stat"></div>
+<div id="life"><i></i></div><button id="asset" data-a="asset" data-v=""></button><div id="stat"></div><div id="acct"></div>
 <style>
+#acct{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 16px 12px;font-size:14px;color:var(--mut)}#acct button{flex:none;font-size:14px}.ti{display:block;font:inherit;font-size:17px;width:100%;min-height:50px;margin-top:4px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 #tabs{display:flex;gap:6px;padding:0 16px}#tabs button{flex:1 1 auto;padding:8px 0;font-size:15px}#tabs [aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:700}
 #panel{padding:16px 16px 170px;display:grid;gap:18px}
 #panel h3{font-size:19px;margin-bottom:2px}#panel p{margin:0 0 8px;font-size:14px;color:var(--mut)}
@@ -205,7 +206,7 @@ const won=x=>{x=Math.round(x);const m=x<0?'-':'';x=Math.abs(x);const e=Math.floo
 const short=x=>Math.abs(x)>=10000?(x/10000).toFixed(1)+'억':won(x);
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5},slot=()=>today()*2+(new Date().getHours()>=12?1:0);
 let S=null,tab='life',rec=[];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,rec}))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,rec}))}catch{}cloudSoon()};
 // ---- 온라인 랭킹 ----
 const RK='to100-rank',esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=(x,a,b)=>clamp(Number(x)||0,a,b);
 let me={last:'',day:null,fast:null},uid=null,store=null,rows=null,net1='wait',note='',rmode=null,busy=false,again=false,sent='',ready=false;
@@ -225,10 +226,40 @@ async function push(){if(!store||!uid||!ready||net1==='read')return;if(busy){aga
  busy=false;if(tab==='rank')drawRank();if(again){again=false;push()}}
 // 구글 시트 랭킹 서버 주소
 const SERVER='https://script.google.com/macros/s/AKfycbzyba9c7wupoVqCX9JyhNgSFeFjAWjD27Qfx3okSxAMsWmYedmNYPo3t65Zp3Ss96yt/exec';
-function sheetStore(){let key='';try{key=localStorage.getItem('to100-key')||'';if(!key){key=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('to100-key',key)}}catch{}
- let cb=null,bad=null;const call=async(a,data)=>{const x=await fetch(SERVER,{method:'POST',body:JSON.stringify({a,key,data})}),o=await x.json();if(!o.ok)throw o;uid=o.me;cb?.({docs:o.rows.map(v=>({id:v.id,data:()=>v})),metadata:{fromCache:false}});return o};
+let RKEY='',acct=null;try{RKEY=localStorage.getItem('to100-key')||'';acct=JSON.parse(localStorage.getItem('to100-acct')||'null')}catch{}
+const newKey=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const putKey=k=>{RKEY=k;try{localStorage.setItem('to100-key',k)}catch{}};if(!RKEY)putKey(newKey());
+const putAcct=a=>{acct=a;try{a?localStorage.setItem('to100-acct',JSON.stringify(a)):localStorage.removeItem('to100-acct')}catch{}};
+const ask1=async(o,live)=>{const x=await fetch(SERVER,{method:'POST',keepalive:!!live,body:JSON.stringify({key:RKEY,...o})});return x.json()};
+function sheetStore(){let cb=null;const call=async(a,data,key=RKEY)=>{const o=await ask1({a,data,key});if(!o.ok)throw o;if(key===RKEY)uid=o.me;cb?.({docs:o.rows.map(v=>({id:v.id,data:()=>v})),metadata:{fromCache:false}});return o};
  setInterval(()=>{if(!document.hidden&&tab==='rank')call('get').catch(()=>{})},60000);
- return{doc:()=>({set:d=>call('set',d),delete:()=>call('del')}),collection:()=>({limit:()=>({onSnapshot:(f,e)=>{cb=f;bad=e;call('get').catch(()=>bad())}})})}}
+ return{call,doc:()=>({set:d=>call('set',d),delete:()=>call('del')}),collection:()=>({limit:()=>({onSnapshot:(f,e)=>{cb=f;call('get').catch(()=>e())}})})}}
+// ---- 이어하기: 닉네임 + 숫자 4자리 ----
+const pack=()=>JSON.stringify({S,rec,me});let cSent='',cBusy=false,cTimer=0,cMsg='';
+const drawAcct=()=>{const b=$('acct');if(!b)return;b.innerHTML=!S?'':acct?`<span>${esc(acct.nick)}님, ${cMsg||'자동 저장 중'}</span>${btn('acctout','','나가기')}`:`<span>지금은 이 브라우저에만 저장돼요.</span>${btn('acct','','이어하기 만들기','class="go"')}`};
+const cloudSoon=()=>{if(!acct||!S)return;clearTimeout(cTimer);cTimer=setTimeout(()=>cloudSave(),3000)};
+async function cloudSave(live){if(!acct||!S)return;const t=pack();if(t===cSent)return;if(cBusy){cloudSoon();return}cBusy=true;clearTimeout(cTimer);
+ try{const o=await ask1({a:'save',rev:acct.rev,save:t},live&&t.length<50000);if(o.ok){cSent=t;putAcct({...acct,rev:o.rev});cMsg=''}else if(o.err==='conflict')pickSide(o);else if(o.err==='none'){putAcct(null)}else cMsg='저장이 안 됐어요. 다시 해볼게요'}
+ catch{cMsg='연결이 끊겼어요. 이 기기에는 저장돼 있어요';if(!live)cTimer=setTimeout(()=>cloudSave(),20000)}
+ cBusy=false;drawAcct()}
+const joinMe=o=>{const a=o||{};for(const k of['day','fast'])me[k]={runs:uniq([...runsOf(me[k]),...runsOf(a[k])]),cur:null};me.off=[...new Set([...(me.off||[]),...(a.off||[])])].slice(-50);for(const k of['day','fast'])me[k].runs=me[k].runs.filter(e=>!me.off.includes(e.id));me.last=a.last||me.last};
+// 서버에 저장된 판으로 바꾸기
+function adopt(o){let d;try{d=JSON.parse(o.save)}catch{return false}if(!d||!d.S)return false;joinMe(d.me);S=d.S;rec=d.rec||[];cSent=o.save;putAcct({...acct,rev:o.rev});cMsg='';keep();save();track();render();S.over?end():D.close();return true}
+let other=null;
+function pickSide(o){let d=null;try{d=JSON.parse(o.save)}catch{}if(!d?.S){putAcct({...acct,rev:o.rev});cloudSoon();return}if(d.S.id&&d.S.id===S.id&&d.S.age>=S.age){adopt(o);return}
+ if(d.S.id&&d.S.id===S.id){putAcct({...acct,rev:o.rev});cloudSoon();return}
+ other=o;show(`<h2>어느 판을 이어할까요?</h2><p>저장된 판과 이 기기의 판이 달라요. 고르지 않은 판은 사라져요.</p><div class="acts">${btn('side','net',`저장된 판: ${d.S.age}세, ${short(net(d.S))}`,'class="go"')}${btn('side','here',`이 기기의 판: ${S.age}세, ${short(net(S))}`)}</div>`)}
+let creating=true,at40=false;
+function acctForm(mk,msg=''){creating=mk;const v=$('an')?.value||me.last||'';show(`<h2>${mk?at40?'인생을 저장하세요':'이어하기 만들기':'이어서 하기'}</h2><p>${mk?(at40?`벌써 ${S.age}세예요. 여기까지 온 인생을 잃어버리면 아깝잖아요. `:'')+'닉네임과 숫자 4자리만 정하면 다른 폰이나 PC에서도 이어할 수 있어요. 이미 만들었다면 그대로 넣으세요.':'전에 정한 닉네임과 숫자 4자리를 넣으세요.'}</p>${msg?`<p class="note neg" role="alert">${msg}</p>`:''}<label style="display:block;margin-bottom:10px">닉네임<input class="ti" id="an" maxlength="10" value="${esc(v)}" autocomplete="off"></label><label style="display:block">숫자 4자리<input class="ti" id="ap" type="tel" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="fine" style="margin:8px 0 0">은행 비밀번호 같은 중요한 숫자는 쓰지 마세요. 잊어버리면 찾을 수 없어요.</p><div class="acts">${btn('acctgo','',mk?'저장하고 계속하기':'이어하기','class="go"')}${btn(S?'close':'intro','',S?'나중에 할게요':'돌아가기')}</div>`)}
+async function acctGo(b){const nick=$('an').value.trim(),pin=$('ap').value.trim();if(nick.length<2)return acctForm(creating,'닉네임은 두 글자 이상으로 해 주세요.');if(!/^[0-9]{4}$/.test(pin))return acctForm(creating,'숫자 4자리를 넣어 주세요.');
+ b.disabled=true;b.textContent='확인하는 중이에요';let o;const t=S?pack():'';try{o=await ask1({a:'join',nick,pin,create:creating&&!!S,save:t})}catch{return acctForm(creating,'연결이 안 됐어요. 잠시 뒤 다시 해 주세요.')}
+ if(!o.ok)return acctForm(creating,{pin:creating?'이미 있는 닉네임인데 숫자가 달라요. 다른 닉네임을 쓰거나 숫자를 확인하세요.':'숫자가 달라요. 다시 확인해 주세요.',none:'그 닉네임으로 저장된 판이 없어요.',lock:`여러 번 틀려서 잠겼어요. ${o.min}분 뒤에 다시 해 주세요.`,form:'닉네임은 2~10자, 숫자는 4자리로 해 주세요.'}[o.err]||'저장하지 못했어요. 잠시 뒤 다시 해 주세요.');
+ if(!me.last)me.last=o.nick;
+ if(!o.found){cSent=t;putAcct({nick:o.nick,rev:o.rev});keep();drawAcct();show(`<h2>저장됐어요</h2><p><b>${esc(o.nick)}</b>와 숫자 4자리만 기억하세요. 다른 기기에서 ‘이어서 하기’를 누르고 넣으면 돼요.</p><div class="acts">${btn('close','','계속하기','class="go"')}</div>`);return}
+ if(o.key!==RKEY){const old=RKEY;putKey(o.key);sent='';if(store?.call&&(me.day||me.fast))store.call('del',null,old).catch(()=>{})}
+ putAcct({nick:o.nick,rev:o.rev});drawAcct();if(S&&!S.over)pickSide(o);else if(!adopt(o)){S?cloudSoon():intro()}}
+async function acctSync(){if(!acct)return;try{const o=await ask1({a:'load',rev:acct.rev});if(!o.ok){if(o.err==='none'){putAcct(null);drawAcct()}return}if(!o.save){cloudSoon();return}if(!S||pack()===cSent||(!D.open||S.over))S?pickSide(o):adopt(o)}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSave(true);else if(!D.open)acctSync()});
 async function online(){const c=SERVER?{use:async n=>n==='db'?sheetStore():{id:async()=>null}}:window.claude;if(!c?.use){net1='off';return}
  const slow=setTimeout(()=>{if(net1==='wait'){net1='slow';if(tab==='rank')drawRank()}},10000);
  try{const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d){net1='off';clearTimeout(slow);if(tab==='rank')drawRank();return}
@@ -300,7 +331,7 @@ function assetBox(s){const P=parts(s),t=P.reduce((x,p)=>x+p[1],0);return`<span><
 function assetView(){const P=parts(S),t=P.reduce((x,p)=>x+p[1],0),d=S.loan+S.debt+Math.max(0,-S.cash),H=S.hist,mx=Math.max(...H,1),mn=Math.min(0,...H),X=i=>H.length<2?0:i/(H.length-1)*300,Y=v=>86-(v-mn)/(mx-mn)*80;
  show(`<h2>${S.age}세 자산 현황</h2>${mixbar(P,t)}<ul class="led">${P.map((p,i)=>`<li><span><i class="sw" style="background:${COL[i]}"></i>${p[0]}</span><b>${won(p[1])}</b></li>`).join('')}<li><b>총자산</b><b>${won(t)}</b></li><li><span>빚${S.debt?' (주택연금 포함)':''}</span><b class="${d?'neg':''}">${d?'-':''}${won(d)}</b></li><li><b>순자산</b><b class="big" style="font-size:25px">${won(net(S))}</b></li></ul>
  ${H.length>1?`<p style="margin:14px 0 4px"><b>30세부터 순자산</b></p><svg viewBox="0 0 300 90" style="width:100%;display:block" role="img" aria-label="순자산 변화"><path d="M0 ${Y(0)}H300" stroke="var(--line)"/><path d="M${H.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="#e8452c" stroke-width="3" stroke-linejoin="round"/></svg><p class="fine">가장 많았던 때는 ${30+H.indexOf(Math.max(...H))}세, ${won(Math.max(...H))}</p>`:''}<div class="acts">${btn('close','','닫기','class="go"')}</div>`)}
-function render(){scene();const s=S||fresh(1,0),n=net(s),e=plan(s).reduce((x,l)=>x+l[1],0)-s.kw.filter(k=>k===1).length*Math.max(0,n)*.1;
+function render(){drawAcct();scene();const s=S||fresh(1,0),n=net(s),e=plan(s).reduce((x,l)=>x+l[1],0)-s.kw.filter(k=>k===1).length*Math.max(0,n)*.1;
  $('hud').innerHTML=`<div><span class="big">${s.age}세</span><br>${s.age<100?`100세까지 ${100-s.age}년`:'100세 도달'}</div><div>순자산<br><span class="big m">${short(n)}</span></div>`;
  $('life').firstChild.style.width=(s.age-30)/70*100+'%';
  $('stat').innerHTML=[['현금',short(s.cash)],['건강',Math.round(s.hp)],['매력',s.job==='main'&&s.age>=40&&s.charm<LOW?`<span class="neg">${Math.floor(s.charm)}</span>`:Math.floor(s.charm)],['빚',short(s.loan+s.debt)]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
@@ -311,24 +342,24 @@ function render(){scene();const s=S||fresh(1,0),n=net(s),e=plan(s).reduce((x,l)=
  const ok=avail()>0;$('next').textContent=S.over?'결과 보기':ok?`${S.age}세, 1년 살기`:`${S.age}세는 ${new Date().getHours()<12?'낮':'밤'} 12시에 열려요`;$('next').disabled=!ok&&!S.over;save()}
 const show=h=>{D.innerHTML=h;if(!D.open)D.showModal();D.scrollTop=0};
 const board=()=>rec.length?`<h3 style="margin:18px 0 6px;font-size:20px">내 100세 기록</h3><ol class="led">${rec.map((r,i)=>`<li><span>${i+1}위, 자녀 ${r.k}명</span><b>${won(r.n)}</b></li>`).join('')}</ol>`:'';
-function intro(){show(`<h2>100세까지</h2><p>당신은 30세, 월급 500만원, 통장에는 3,000만원이 있어요. 집, 차, 결혼, 연금, 보험을 직접 정하며 100세까지 살아남으세요.</p><p class="note"><b>파산하면 끝.</b> 100세가 되면 상속세를 뺀 상속액이 기록돼요.</p><div class="acts">${btn('new','fast','빨리 해보기 (기다림 없음)','class="go"')}${btn('new','day','12시간에 1년씩 살기 (35일)')}</div>${board()}<p class="fine" style="margin:14px 0 0"><a href="/" style="color:inherit">josung.kr로 돌아가기</a></p>`)}
+function intro(){show(`<h2>100세까지</h2><p>당신은 30세, 월급 500만원, 통장에는 3,000만원이 있어요. 집, 차, 결혼, 연금, 보험을 직접 정하며 100세까지 살아남으세요.</p><p class="note"><b>파산하면 끝.</b> 100세가 되면 상속세를 뺀 상속액이 기록돼요.</p><div class="acts">${btn('new','fast','빨리 해보기 (기다림 없음)','class="go"')}${btn('new','day','12시간에 1년씩 살기 (35일)')}${acct?'':btn('acctlogin','','이어서 하기')}</div>${board()}<p class="fine" style="margin:14px 0 0"><a href="/" style="color:inherit">josung.kr로 돌아가기</a></p>`)}
 function ask(){const e=EV[S.ev];show(`<h2>${e.t}</h2><p>${e.d}</p><div class="acts">${e.o.map((o,i)=>btn('pick',i,o[0])).join('')}</div>`)}
 function result(r,a){const f=r.L.reduce((x,l)=>x+l[1],0);show(`<h2>${a}세를 보냈어요</h2>${r.N.map(n=>`<p class="note">${n}</p>`).join('')}<ul class="led">${r.L.map(l=>`<li><span>${l[0]}</span><b class="${l[1]<0?'neg':'pos'}">${l[1]>0?'+':''}${won(l[1])}</b></li>`).join('')}<li><b>올해 남은 돈</b><b class="${f<0?'neg':'pos'}">${won(f)}</b></li></ul><div class="acts">${btn(S.over?'end':'close','',S.over?'결과 보기':'다음 해로','class="go"')}</div>`)}
 const share=()=>S.over.why==='100세'?`[100세까지] https://josung.kr/100/ 100세 생존! 상속액 ${won(S.over.net)}, 상속세 ${won(S.over.tax)}. 당신은 몇 살까지 버틸까요?`:`[100세까지] https://josung.kr/100/ ${S.age}세에 ${S.over.why}(으)로 끝났어요. 당신은 몇 살까지 버틸까요?`;
 function end(){const o=S.over,w=o.why==='100세';show(`<h2>${w?'100세 생존!':`${S.age}세, ${o.why}`}</h2><p>웰다잉 점수 <b>${well(S)}점</b>. </p>${w?`<ul class="led"><li><span>남긴 재산</span><b>${won(o.gross)}</b></li><li><span>상속세</span><b class="neg">-${won(o.tax)}</b></li><li><span>물려준 돈</span><b class="big" style="font-size:26px">${won(o.net)}</b></li></ul>`:`<p>${o.why==='파산'?'팔 수 있는 것을 다 팔아도 빚을 막지 못했어요.':'건강이 0이 됐어요. 건강관리가 더 필요했어요.'}</p><p class="note">가장 부유했던 때: ${30+S.hist.indexOf(Math.max(...S.hist))}세, ${won(Math.max(...S.hist))}</p>`}<div class="acts">${btn('rankgo','',S.nick||S.nickOff?'랭킹 보기':'랭킹에 이름 올리기','class="go"')}${btn('copy','','결과 복사해서 자랑하기')}${btn('intro','','다시 태어나기')}</div>${w?'<p class="fine" style="margin-top:12px">상속세는 일괄공제 5억과 금융재산공제만 넣은 간이 계산이에요.</p>':''}${board()}`)}
-const A={rmode:v=>{rmode=v},join:()=>{const n=$('nick').value.trim().slice(0,10);if(!n){$('nick').focus();return}if(S.nick||S.nickOff)return;S.nick=me.last=n;track()},
+const A={acct:()=>{at40=false;acctForm(true)},acctlogin:()=>acctForm(false),acctgo:(v,b)=>acctGo(b),side:v=>{const o=other;other=null;if(v==='net'){if(!adopt(o))D.close()}else{putAcct({...acct,rev:o.rev});D.close();cSent='';cloudSave()}},acctout:()=>show(`<h2>이 기기에서 나갈까요?</h2><p>판은 저장돼 있어서 닉네임과 숫자로 다시 이어할 수 있어요.</p><div class="acts">${btn('acctbye','','나가기','class="go"')}${btn('close','','계속하기')}</div>`),acctbye:async(v,b)=>{b.disabled=true;await cloudSave();if(cMsg){show(`<h2>아직 저장되지 않았어요</h2><p>연결을 확인하고 다시 해 주세요.</p><div class="acts">${btn('close','','돌아가기','class="go"')}</div>`);return}putAcct(null);putKey(newKey());S=null;rec=[];me={last:'',day:null,fast:null};sent='';cSent='';keep();save();location.reload()},rmode:v=>{rmode=v},join:()=>{const n=$('nick').value.trim().slice(0,10);if(!n){$('nick').focus();return}if(S.nick||S.nickOff)return;S.nick=me.last=n;track()},
 leave:()=>{const k=S.fast?'fast':'day',id=S.id;S.nick='';S.nickOff=true;me.off=[...(me.off||[]),id].slice(-50);if(me[k])me[k]={runs:runsOf(me[k]).filter(e=>e.id!==id),cur:null};sent=sent||'x';keep();push()},rankgo:()=>{tab='rank';D.close()},rt:v=>{if(v===S.rt||(v==='db'&&!S.rtfree))return;S.rt=v;if(v==='db')S.ret=S.wage/12*(S.age-27)},once:()=>{S.cash-=300;S.pens+=300;S.once+=300},lump:()=>{S.cash+=S.ret*.95;S.ret=0},per:v=>{S.per=+v},draw:()=>start(S,S.per),asset:()=>{if(S)assetView()},tab:v=>{tab=v},p:v=>{const[k,i]=v.split(':');S.p[k]=+i},ltv:v=>{S.ltv=+v},buy:v=>buy(S,v),sell:()=>{sell(S);const n=[];settle(S,n)},rev:()=>reverse(S),sub:()=>{S.sub=!S.sub},date:()=>{S.date=!S.date},baby:()=>{S.baby=!S.baby},
 prepay:v=>{repay(S,+v)},invpay:()=>{const m=Math.min(S.inv,S.loan);S.inv-=m;S.cash+=m;repay(S,m)},auto:()=>{S.auto=!S.auto},car:v=>{S.cash+=S.carv*.9;S.car=+v;S.carAge=0;S.carv=CAR[v].p;S.cash-=S.carv},cashout:()=>{S.cash+=S.inv;S.inv=0;S.p.inv=0},quit:()=>{if(S.job==='main')S.mw=S.wage;S.job='none'},re:()=>{S.job='re';S.wage=Math.max(2400,Math.min(4200,S.wage*.45))},ins:v=>{S.ins[v]=S.ins[v]?null:{paid:0,fee:joinFee(S,v)}},
-new:v=>{S=fresh(v==='fast',slot());S.id=runId();draw(S);tab='life';track();D.close()},pick:v=>{if(S.over||avail()<1)return;const a=S.age,r=year(S,+v);if(S.over&&S.over.why==='100세'){rec.push({n:S.over.net,k:S.kids.length});rec.sort((x,y)=>y.n-x.n);rec=rec.slice(0,10)}track();result(r,a)},close:()=>D.close(),end,intro,
+new:v=>{S=fresh(v==='fast',slot());S.id=runId();draw(S);tab='life';track();D.close()},pick:v=>{if(S.over||avail()<1)return;const a=S.age,r=year(S,+v);if(S.over&&S.over.why==='100세'){rec.push({n:S.over.net,k:S.kids.length});rec.sort((x,y)=>y.n-x.n);rec=rec.slice(0,10)}track();result(r,a)},close:()=>{D.close();if(S&&!S.over&&!acct&&!S.asked&&S.age>=40){S.asked=true;at40=true;setTimeout(()=>acctForm(true),0)}},end,intro,
 copy:async(v,b)=>{try{await navigator.clipboard.writeText(share());b.textContent='복사했어요. 카톡에 붙여넣으세요'}catch{b.textContent=share()}}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=b.dataset.a;A[f](b.dataset.v,b);if(!['copy','end','intro'].includes(f)){const v=b.dataset.v;render();if(!D.open)document.querySelector(`[data-a="${f}"][data-v="${v}"]`)?.focus({preventScroll:true})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=b.dataset.a;A[f](b.dataset.v,b);if(!['copy','end','intro','acctgo','acctbye','acctlogin','acctout','acct'].includes(f)){const v=b.dataset.v;render();if(!D.open)document.querySelector(`[data-a="${f}"][data-v="${v}"]`)?.focus({preventScroll:true})}});
 $('next').onclick=()=>S.over?end():ask();D.addEventListener('cancel',e=>{if(!S||S.over)e.preventDefault()});
 setInterval(()=>{if(S&&!S.over&&!D.open&&$('next').disabled&&avail()>0)render()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!D.open)render()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,rec,tab}));
 const boot=d=>{if(d&&d.S){S=d.S;rec=d.rec||[];tab=d.tab||'life'}else load();if(S&&S.v<2){const o=S.p.pen;S.v=2;S.p.pen=o?2:0;S.p.irp=o===2?1:0;S.ret=S.job==='main'?S.wage/12*(S.age-27):0;S.once=0;S.per=0;S.rt='dc';S.rtfree=true;S.p.dc=1;S.draw=S.age>=60&&S.job==='none';S.end=100}if(S&&S.v<3){const a=Math.max(0,today()-S.day+1-(S.age-30));S.day=slot()+1-(S.age-30)-a;S.v=3;S.rank=0;S.upAge=0;S.leave=0;S.kw=S.kids.map(k=>k>34?2:0)}if(me.nick){for(const k of['day','fast'])if(me[k])me[k]={runs:uniq(runsOf(me[k],me.nick)),cur:me[k].cur?{...me[k].cur,nick:me.nick}:null};if(S&&!S.nick&&(S.over?runsOf(me[S.fast?'fast':'day']).some(e=>same(e,entry())):me[S.fast?'fast':'day']?.cur))S.nick=me.nick;me.last=me.nick;delete me.nick;keep()}render();if(!S)intro();else if(S.over)end()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
-online();
+online();acctSync();
 }
 </script><script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
