@@ -255,7 +255,7 @@ async function acctGo(b){const nick=$('an').value.trim(),pin=$('ap').value.trim(
  b.disabled=true;b.textContent='확인하는 중이에요';let o;const t=S?pack():'';try{o=await ask1({a:'join',nick,pin,create:creating&&!!S,save:t})}catch{return acctForm(creating,'연결이 안 됐어요. 잠시 뒤 다시 해 주세요.')}
  if(!o.ok)return acctForm(creating,{pin:creating?'이미 있는 닉네임인데 숫자가 달라요. 다른 닉네임을 쓰거나 숫자를 확인하세요.':'숫자가 달라요. 다시 확인해 주세요.',none:'그 닉네임으로 저장된 판이 없어요.',lock:`여러 번 틀려서 잠겼어요. ${o.min}분 뒤에 다시 해 주세요.`,form:'닉네임은 2~10자, 숫자는 4자리로 해 주세요.'}[o.err]||'저장하지 못했어요. 잠시 뒤 다시 해 주세요.');
  if(!me.last)me.last=o.nick;
- if(!o.found){cSent=t;putAcct({nick:o.nick,rev:o.rev});keep();drawAcct();show(`<h2>저장됐어요</h2><p><b>${esc(o.nick)}</b>와 숫자 4자리만 기억하세요. 다른 기기에서 ‘이어서 하기’를 누르고 넣으면 돼요.</p><div class="acts">${btn('close','','계속하기','class="go"')}</div>`);return}
+ if(!o.found){cSent=t;putAcct({nick:o.nick,rev:o.rev});keep();drawAcct();show(`<h2>저장됐어요</h2><p>닉네임 <b>${esc(o.nick)}</b>, 그리고 숫자 4자리만 기억하세요. 다른 기기에서 ‘이어서 하기’를 누르고 넣으면 돼요.</p><div class="acts">${btn('close','','계속하기','class="go"')}</div>`);return}
  if(o.key!==RKEY){const old=RKEY;putKey(o.key);sent='';if(store?.call&&(me.day||me.fast))store.call('del',null,old).catch(()=>{})}
  putAcct({nick:o.nick,rev:o.rev});drawAcct();if(S&&!S.over)pickSide(o);else if(!adopt(o)){S?cloudSoon():intro()}}
 async function acctSync(){if(!acct)return;try{const o=await ask1({a:'load',rev:acct.rev});if(!o.ok){if(o.err==='none'){putAcct(null);drawAcct()}return}if(!o.save){cloudSoon();return}if(!S||pack()===cSent||(!D.open||S.over))S?pickSide(o):adopt(o)}catch{}}
