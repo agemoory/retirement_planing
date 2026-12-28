@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#1A6B4A">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css?v=20261210b">
-<link rel="stylesheet" href="/plan/plan.css?v=1">
+<link rel="stylesheet" href="/plan/plan.css?v=2">
 </head>
 <body>
 <header class="site-header"><div class="wrap"><a class="brand" href="/"><b>조성</b><span>josung.kr</span></a></div></header>
@@ -44,12 +44,6 @@
 </div>
 </div>
 <span class="err" id="e-birth"></span>
-</div>
-
-<div class="field" id="rrn-field" hidden>
-<label for="rrn">주민등록번호</label>
-<input id="rrn" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000000-0000000">
-<span class="err" id="e-rrn"></span>
 </div>
 
 <div class="field">
@@ -105,7 +99,7 @@
 <section class="part" id="health">
 <div>
 <h2>병원 다녀오신 이력 <small class="opt">선택</small></h2>
-<p class="hint" style="margin-top:6px">할인·할증과 가입할 수 있는 특약을 확인하는 데 필요해요. 지금 적기 어려우면 비워두고 보내셔도 됩니다.</p>
+<p class="hint" style="margin-top:6px">아래에 해당하는 이력이 있는지만 알려주세요. 자세한 내용은 연락드릴 때 여쭤볼게요.</p>
 </div>
 <ul class="crit" id="crit">
 <li><b>3개월 안</b> 모든 병원 진료</li>
@@ -117,36 +111,22 @@
 <button type="button" class="allno" id="allno" aria-pressed="false">모두 없어요</button>
 <button type="button" class="allno" id="someyes" aria-pressed="false">있어요</button>
 </div>
-<div id="qs" class="part" hidden></div>
-
-<div id="entries-area" class="part" style="border:0;padding:0;margin:0" hidden>
-<div>
-<h2 style="font-size:18px">어떤 치료였나요?</h2>
-<p class="hint" style="margin-top:4px">기억나는 만큼만 적어주셔도 돼요.</p>
-</div>
-<div id="entries" style="display:flex;flex-direction:column;gap:12px"></div>
-<button type="button" class="btn btn-ghost" id="add">+ 다른 병원 이력 추가</button>
-</div>
 </section>
 
 <section class="part">
 <div class="agree">
 <label class="all"><input type="checkbox" id="ag-all"><span>아래 내용에 모두 동의합니다</span></label>
 <label><input type="checkbox" id="ag-basic"><span>개인정보 수집·이용 (필수)</span></label>
-<details><summary>내용 보기</summary><p>받는 사람: 조성 (josung.kr)<br>항목: 성함, <span id="ag-id">생년월일, 성별, </span>전화번호, 주소, 하시는 일, 선택 입력한 관심 상품과 희망 보험료<br>목적: 보험 가입설계와 보험료 산출, 상담 연락 (설계를 위해 보험회사 설계 시스템에 입력)<br>보관: 상담이 끝난 날부터 1년 안에 삭제</p><p>동의하지 않으실 수 있으며, 그 경우 맞춤 설계가 어렵습니다. <a href="/privacy/" target="_blank" rel="noopener">처리방침</a></p></details>
+<details><summary>내용 보기</summary><p>받는 사람: 조성 (josung.kr)<br>항목: 성함, 생년월일, 성별, 전화번호, 주소, 하시는 일, 선택 입력한 관심 상품과 희망 보험료<br>목적: 보험 가입설계와 보험료 산출, 상담 연락 (설계를 위해 보험회사 설계 시스템에 입력)<br>보관: 상담이 끝난 날부터 1년 안에 삭제<br>전송: 해외 메일 전송 서비스(Web3Forms)를 거치며, 그 서비스에도 정해진 기간 보관됩니다</p><p>동의하지 않으실 수 있으며, 그 경우 맞춤 설계가 어렵습니다. <a href="/privacy/" target="_blank" rel="noopener">처리방침</a></p></details>
 <div id="ag-health-box" hidden>
 <label><input type="checkbox" id="ag-health"><span>민감정보(병력) 수집·이용</span></label>
-<details><summary>내용 보기</summary><p>항목: 병명, 치료 시기와 내용 등 건강 정보<br>목적: 할인·할증과 가입 가능한 특약 확인<br>보관: 상담이 끝난 날부터 1년 안에 삭제</p><p>동의하지 않으실 수 있으며, 그 경우 병력을 비우고 보내시면 됩니다.</p></details>
-</div>
-<div id="ag-rrn-box" hidden>
-<label><input type="checkbox" id="ag-rrn"><span>고유식별정보(주민등록번호) 처리 (필수)</span></label>
-<details><summary>내용 보기</summary><p>항목: 주민등록번호<br>목적: 보험 가입설계를 위한 본인 식별과 보험료 산출<br>보관: 상담이 끝난 날부터 1년 안에 삭제</p><p>동의하지 않으실 수 있으며, 그 경우 전화로 따로 안내드립니다.</p></details>
+<details><summary>내용 보기</summary><p>항목: 병원 이력이 있는지 여부 (병명과 치료 내용은 받지 않아요)<br>목적: 할인·할증과 가입 가능한 특약 확인<br>보관: 상담이 끝난 날부터 1년 안에 삭제<br>전송: 해외 메일 전송 서비스(Web3Forms)를 거치며, 그 서비스에도 정해진 기간 보관됩니다</p><p>동의하지 않으실 수 있으며, 그 경우 병원 이력 선택을 한 번 더 눌러 비우고 보내시면 됩니다.</p></details>
 </div>
 </div>
 <span class="err" id="e-agree"></span>
 <span class="err" id="e-send" role="alert"></span>
 <button type="submit" class="btn btn-primary submit" id="send">보내기</button>
-<p class="safe">🔒 이 화면에서 암호화한 뒤 보내며, 담당자 조성만 열 수 있어요.</p>
+<p class="safe">담당자 조성에게 메일로 바로 전달되고, 광고 연락에는 쓰지 않아요.</p>
 </section>
 </form>
 </div>
@@ -157,8 +137,7 @@
 <p>꼼꼼히 살펴보고 직접 연락드릴게요. 이 창은 닫으셔도 됩니다.</p>
 </div>
 </main>
-<script src="/plan/config.js?v=1"></script>
-<script src="/plan/crypto.js?v=1"></script>
-<script src="/plan/form.js?v=1"></script>
+<script src="/plan/config.js?v=2"></script>
+<script src="/plan/form.js?v=2"></script>
 </body>
 </html>
