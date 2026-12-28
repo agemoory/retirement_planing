@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가입설계 정보 입력 · 조성</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://api.web3forms.com; base-uri 'none'; form-action 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1A6B4A">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css?v=20261210b">
+<link rel="stylesheet" href="/plan/plan.css?v=1">
+</head>
+<body>
+<header class="site-header"><div class="wrap"><a class="brand" href="/"><b>조성</b><span>josung.kr</span></a></div></header>
+<main class="wrap plan">
+<div id="form-area">
+<h1>설계에 필요한 것만 여쭤볼게요.</h1>
+<p class="lead">기본 정보만 적어도 보낼 수 있어요. 1분이면 끝나요.</p>
+<p class="testbar" id="testbar" hidden><b>시험 화면이에요.</b> 아직 실제 정보를 적지 마세요. 눌러도 전송되지 않습니다.</p>
+
+<form id="f" class="form-card" novalidate>
+<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+
+<section class="part">
+<h2>기본 정보</h2>
+<div class="field">
+<label for="name">성함</label>
+<input id="name" type="text" autocomplete="name" enterkeyhint="next">
+<span class="err" id="e-name"></span>
+</div>
+
+<div class="field" id="birth-field">
+<label for="birth">생년월일 · 성별</label>
+<div class="idrow">
+<input id="birth" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예: 19850312">
+<div class="chips" role="radiogroup" aria-label="성별">
+<label><input type="radio" name="sex" value="남"><span>남</span></label>
+<label><input type="radio" name="sex" value="여"><span>여</span></label>
+</div>
+</div>
+<span class="err" id="e-birth"></span>
+</div>
+
+<div class="field" id="rrn-field" hidden>
+<label for="rrn">주민등록번호</label>
+<input id="rrn" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000000-0000000">
+<span class="err" id="e-rrn"></span>
+</div>
+
+<div class="field">
+<label for="phone">전화번호</label>
+<input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="010-0000-0000">
+<span class="err" id="e-phone"></span>
+</div>
+
+<div class="field">
+<label for="addr">주소</label>
+<input id="addr" type="text" autocomplete="street-address" enterkeyhint="next">
+<span class="err" id="e-addr"></span>
+</div>
+
+<div class="field">
+<label for="job">하시는 일</label>
+<input id="job" type="text" autocomplete="off" placeholder="예: 사무직, 식당 운영, 택배 기사, 주부">
+<span class="err" id="e-job"></span>
+</div>
+</section>
+
+<section class="part">
+<h2>원하시는 보험 <small class="opt">선택</small></h2>
+<fieldset class="field">
+<legend>관심 있는 상품 (모두 고르기)</legend>
+<div class="chips">
+<label><input type="checkbox" name="want" value="실손"><span>실손</span></label>
+<label><input type="checkbox" name="want" value="암"><span>암</span></label>
+<label><input type="checkbox" name="want" value="뇌·심장"><span>뇌·심장</span></label>
+<label><input type="checkbox" name="want" value="입원·수술"><span>입원·수술</span></label>
+<label><input type="checkbox" name="want" value="간병·치매"><span>간병·치매</span></label>
+<label><input type="checkbox" name="want" value="사망보장"><span>사망보장</span></label>
+<label><input type="checkbox" name="want" value="운전자"><span>운전자</span></label>
+<label><input type="checkbox" name="want" value="어린이·태아"><span>어린이·태아</span></label>
+<label><input type="checkbox" name="want" value="치아"><span>치아</span></label>
+<label><input type="checkbox" name="want" value="연금·저축"><span>연금·저축</span></label>
+<label><input type="checkbox" name="want" value="추천해주세요"><span>추천해주세요</span></label>
+</div>
+</fieldset>
+<fieldset class="field">
+<legend>희망 보험료 (한 달)</legend>
+<div class="chips">
+<label><input type="radio" name="budget" value="5만원 이하"><span>5만원 이하</span></label>
+<label><input type="radio" name="budget" value="5~10만원"><span>5~10만원</span></label>
+<label><input type="radio" name="budget" value="10~20만원"><span>10~20만원</span></label>
+<label><input type="radio" name="budget" value="20~30만원"><span>20~30만원</span></label>
+<label><input type="radio" name="budget" value="30만원 이상"><span>30만원 이상</span></label>
+<label><input type="radio" name="budget" value="아직 몰라요"><span>아직 몰라요</span></label>
+</div>
+</fieldset>
+</section>
+
+<section class="part" id="health">
+<div>
+<h2>병원 다녀오신 이력 <small class="opt">선택</small></h2>
+<p class="hint" style="margin-top:6px">할인·할증과 가입할 수 있는 특약을 확인하는 데 필요해요. 지금 적기 어려우면 비워두고 보내셔도 됩니다.</p>
+</div>
+<ul class="crit" id="crit">
+<li><b>3개월 안</b> 모든 병원 진료</li>
+<li><b>1년 안</b> 추가검사·재검사</li>
+<li><b>5년 안</b> 같은 병으로 7번 이상 통원, 30일 이상 처방, 하루 이상 입원, 수술</li>
+<li><b>10년 안</b> 입원·수술</li>
+</ul>
+<div class="two">
+<button type="button" class="allno" id="allno" aria-pressed="false">모두 없어요</button>
+<button type="button" class="allno" id="someyes" aria-pressed="false">있어요</button>
+</div>
+<div id="qs" class="part" hidden></div>
+
+<div id="entries-area" class="part" style="border:0;padding:0;margin:0" hidden>
+<div>
+<h2 style="font-size:18px">어떤 치료였나요?</h2>
+<p class="hint" style="margin-top:4px">기억나는 만큼만 적어주셔도 돼요.</p>
+</div>
+<div id="entries" style="display:flex;flex-direction:column;gap:12px"></div>
+<button type="button" class="btn btn-ghost" id="add">+ 다른 병원 이력 추가</button>
+</div>
+</section>
+
+<section class="part">
+<div class="agree">
+<label class="all"><input type="checkbox" id="ag-all"><span>아래 내용에 모두 동의합니다</span></label>
+<label><input type="checkbox" id="ag-basic"><span>개인정보 수집·이용 (필수)</span></label>
+<details><summary>내용 보기</summary><p>받는 사람: 조성 (josung.kr)<br>항목: 성함, <span id="ag-id">생년월일, 성별, </span>전화번호, 주소, 하시는 일, 선택 입력한 관심 상품과 희망 보험료<br>목적: 보험 가입설계와 보험료 산출, 상담 연락 (설계를 위해 보험회사 설계 시스템에 입력)<br>보관: 상담이 끝난 날부터 1년 안에 삭제</p><p>동의하지 않으실 수 있으며, 그 경우 맞춤 설계가 어렵습니다. <a href="/privacy/" target="_blank" rel="noopener">처리방침</a></p></details>
+<div id="ag-health-box" hidden>
+<label><input type="checkbox" id="ag-health"><span>민감정보(병력) 수집·이용</span></label>
+<details><summary>내용 보기</summary><p>항목: 병명, 치료 시기와 내용 등 건강 정보<br>목적: 할인·할증과 가입 가능한 특약 확인<br>보관: 상담이 끝난 날부터 1년 안에 삭제</p><p>동의하지 않으실 수 있으며, 그 경우 병력을 비우고 보내시면 됩니다.</p></details>
+</div>
+<div id="ag-rrn-box" hidden>
+<label><input type="checkbox" id="ag-rrn"><span>고유식별정보(주민등록번호) 처리 (필수)</span></label>
+<details><summary>내용 보기</summary><p>항목: 주민등록번호<br>목적: 보험 가입설계를 위한 본인 식별과 보험료 산출<br>보관: 상담이 끝난 날부터 1년 안에 삭제</p><p>동의하지 않으실 수 있으며, 그 경우 전화로 따로 안내드립니다.</p></details>
+</div>
+</div>
+<span class="err" id="e-agree"></span>
+<span class="err" id="e-send" role="alert"></span>
+<button type="submit" class="btn btn-primary submit" id="send">보내기</button>
+<p class="safe">🔒 이 화면에서 암호화한 뒤 보내며, 담당자 조성만 열 수 있어요.</p>
+</section>
+</form>
+</div>
+
+<div class="form-card done" id="done" hidden>
+<span class="check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#124D35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>
+<h2 tabindex="-1" id="done-title">잘 받았습니다.</h2>
+<p>꼼꼼히 살펴보고 직접 연락드릴게요. 이 창은 닫으셔도 됩니다.</p>
+</div>
+</main>
+<script src="/plan/config.js?v=1"></script>
+<script src="/plan/crypto.js?v=1"></script>
+<script src="/plan/form.js?v=1"></script>
+</body>
+</html>
