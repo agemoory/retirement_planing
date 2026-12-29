@@ -239,6 +239,25 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 .cx-parts thead th{font-weight:500;color:var(--text2);background:var(--surface2)}
 .cx-parts tfoot td{font-weight:700;border-bottom:0}
 .cx-parts .mul{color:var(--text2);font-size:12px;margin-left:4px}
+.hd{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hd th,.hd td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
+.hd th:first-child{text-align:left;font-weight:500}
+.hd thead th{font-size:14px;font-weight:500;color:var(--text2);background:var(--surface2)}
+.hd td{width:110px;font-weight:700;white-space:nowrap}
+.hd .part th{font-size:14px;font-weight:700;background:var(--bg)}
+.hd small{display:block;font-size:12.5px;font-weight:400;color:var(--text2);line-height:1.4}
+.hd .nm{display:inline-block;margin:2px 4px 2px 0;padding:2px 9px;border-radius:7px;background:var(--surface2)}
+.hd td.none{color:#C8322A;background:var(--short-bg);font-size:14px}
+.hd td.ask{color:#7A5300;background:#FFF6E0;font-size:14px}
+.hd-cov{margin:14px 0 0;border:1px solid var(--border);border-radius:12px;padding:0 14px}
+.hd-cov summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:500}
+.hd-cov p{margin:0 0 10px;font-size:14px;color:var(--text2)}
+.hd-cov b{display:block;margin:8px 0 4px;font-size:14px}
+.hd-cov button{min-height:36px;margin:0 4px 6px 0;padding:0 10px;border-radius:8px;border:1px solid var(--border2);background:#fff;font:14px var(--sans);color:var(--text2);cursor:pointer}
+.hd-cov .y{background:var(--accent-light);border-color:var(--accent);color:var(--accent-dark)}
+.hd-cov .q{background:#FFF6E0;border-color:#C99B35;color:#7A5300}
+.hd-cov button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:640px){.hd td{width:80px;padding:10px 6px}}
 .cx-empty{padding:18px;text-align:center;color:var(--text2);font-size:15px}
 .rep-pick{margin:24px 0 0;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
 .rep-pick + .actions{margin-top:12px}
@@ -312,7 +331,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 </ol>
 <p>JSON 예시:</p>
 <pre>{"app":"josung.kr/coverage","version":1,"info":{"client":"홍길동","age":"45","income":"4000","dep":"15 12 5","silson":"3세대","driver":true},"ex":[{"name":"A생명 종신","keep":true,"prem":74360,"amt":{"dDeath":10000,"cGen":2000}},{"name":"B화재 건강","keep":true,"prem":62000,"amt":{"cGen":3000,"cSim":600,"bStr":2000,"hIhd":2000,"mDi":5000,"mDo":25,"mDoRx":5}}],"nw":{"name":"신규 제안","prem":89000,"amt":{"cGen":2000,"tCi":1000,"cvDx":1000}}}</pre>
-<p>JSON 칸 설명: info(client 고객명, age 만 나이, income 연 소득 만원, dep 부양합산기간, silson 실손 세대, driver 운전자형), ex(기존 계약 최대 10개: name, keep, prem 원, amt{담보 id: 만원}), nw(신규 제안), std(선택, 직접 정한 표준), off(선택, 뺄 섹션 이름).</p>
+<p>JSON 칸 설명: info(client 고객명, age 만 나이, income 연 소득 만원, dep 부양합산기간, silson 실손 세대, driver 운전자형), ex(기존 계약 최대 10개: name, keep, prem 원, amt{담보 id: 만원}), nw(신규 제안), std(선택, 직접 정한 표준), off(선택, 뺄 섹션 이름), cov(선택): 약관을 읽어 확인했을 때만, 담보가 보장하는 병을 고칩니다. {담보 id: {병 id: "y" 보장 | "q" 약관 확인 | "" 안 됨}}. 병 id: tia 일과성뇌허혈발작, epi 뇌전증, i47 빈맥, i48 심방세동, i49 부정맥, hf 심부전, ca 심정지, cm 심근병증, val 심장판막질환, inf 심장 염증.</p>
 <table><caption>담보 id 목록</caption><tr><th>섹션</th><th>id</th><th>담보명</th><th>메모</th></tr>
 <tr><td>사망·장해</td><td>dDeath</td><td>질병사망</td><td></td></tr>
 <tr><td>사망·장해</td><td>aDeath</td><td>상해사망</td><td></td></tr>
@@ -339,14 +358,14 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <tr><td>순환계(뇌·심장)</td><td>bHem</td><td>뇌출혈</td><td></td></tr>
 <tr><td>순환계(뇌·심장)</td><td>bStr</td><td>뇌졸중</td><td></td></tr>
 <tr><td>순환계(뇌·심장)</td><td>bCvd</td><td>뇌혈관질환</td><td></td></tr>
-<tr><td>순환계(뇌·심장)</td><td>bAll</td><td>통합뇌관련질환</td><td></td></tr>
+<tr><td>순환계(뇌·심장)</td><td>bAll</td><td>통합뇌관련질환</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 뇌 진단 칸과 병명별 표에 반영</td></tr>
 <tr><td>순환계(뇌·심장)</td><td>hAmi</td><td>급성심근경색</td><td></td></tr>
-<tr><td>순환계(뇌·심장)</td><td>hIhd</td><td>허혈심장질환</td><td></td></tr>
-<tr><td>순환계(뇌·심장)</td><td>hArr</td><td>부정맥(I49)</td><td></td></tr>
-<tr><td>순환계(뇌·심장)</td><td>hAll</td><td>심장질환</td><td></td></tr>
-<tr><td>순환계(뇌·심장)</td><td>hSp1</td><td>심장질환(특정Ⅰ)</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 허혈심장·심장질환 칸에 반영 (급성심근경색 제외)</td></tr>
-<tr><td>순환계(뇌·심장)</td><td>hSp2</td><td>심장질환(특정Ⅱ)</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 급성심근경색 칸에 반영 (후속 심근경색·심정지)</td></tr>
-<tr><td>순환계(뇌·심장)</td><td>cvDx</td><td>순환계질환진단비</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 뇌·심장 진단 칸에 반영</td></tr>
+<tr><td>순환계(뇌·심장)</td><td>hIhd</td><td>허혈성심장질환</td><td></td></tr>
+<tr><td>순환계(뇌·심장)</td><td>hArr</td><td>부정맥(I49)</td><td>통합 특약(입력만, 그래프 제외) — 병명별 표에 반영</td></tr>
+<tr><td>순환계(뇌·심장)</td><td>hAll</td><td>심장질환</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 심장 진단 칸과 병명별 표에 반영</td></tr>
+<tr><td>순환계(뇌·심장)</td><td>hSp1</td><td>심장질환(특정Ⅰ)</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 허혈성심장질환 칸과 병명별 표에 반영 (급성심근경색 제외)</td></tr>
+<tr><td>순환계(뇌·심장)</td><td>hSp2</td><td>심장질환(특정Ⅱ)</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 급성심근경색 칸과 병명별 표에 반영 (후속 심근경색·심정지)</td></tr>
+<tr><td>순환계(뇌·심장)</td><td>cvDx</td><td>순환계질환진단비</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 뇌·심장 진단 칸과 병명별 표에 반영</td></tr>
 <tr><td>순환계(뇌·심장)</td><td>cvTx</td><td>순환계 주요치료비(연간)</td><td>통합 특약(입력만, 그래프 제외) — 통합 · 뇌·심장 치료 칸에 반영</td></tr>
 <tr><td>순환계(뇌·심장)</td><td>tB</td><td>뇌혈관치료(연간)</td><td></td></tr>
 <tr><td>순환계(뇌·심장)</td><td>tH</td><td>심혈관치료(연간)</td><td></td></tr>
@@ -469,7 +488,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <p class="auto-line" id="auto-line" aria-live="polite"></p>
 <div class="grid-scroll"><table class="gt" id="gt"></table></div>
 <p class="unit-note">실손은 처음엔 꺼져 있어요. 켜면 질병·상해 입원/통원과 3대비급여를 표준과 비교하고, 여러 건이어도 가장 큰 한도만 인정해요. 실제 받는 금액은 <a href="/silson/">실손 계산기</a>에서 볼 수 있어요.<br>표 위 <b>‘분석에 넣을 섹션’</b> 스위치(또는 표 안 섹션 이름 옆 스위치)를 끄면 그 섹션이 접히고 차트·충족 개수·리포트에서 빠져요. 입력한 숫자는 그대로 남아 있어서, 다시 켜면 펼쳐져요.<br>단위: 만원 (일당은 1일당, 보험료는 원) · <b>해지</b>로 바꾼 기존 계약은 ‘제안 후 합계’에서 빠집니다 · 표준 보장을 <b>0(빈칸)</b>으로 두면 그 담보는 차트·충족 개수·리포트에서 빠져요. 비운전형이면 운전자 담보 4개가 자동으로 빠집니다.<br>
-<b>상위 담보 합산</b>: 뇌출혈 칸에는 뇌졸중·뇌혈관·통합뇌 금액이, 고액암 칸에는 일반암 금액이, 암 치료 칸(급여 3종·비급여 6종)에는 그 치료 특약에 통합치료비 중 해당되는 금액이 더해져요(암주요치료 → 전부, 비급여암치료 → 비급여 6종, 비급여암특정치료 → 표적·면역·양성자 300%·다빈치 100%) — 그 치료를 받으면 나오는 돈 기준이고, 통합치료비 줄 자체는 그래프·충족 개수에서 빠져요. 순환계도 같은 방식이에요 — <b>순환계질환진단비</b>는 뇌출혈·뇌졸중·뇌혈관·급성심근경색·허혈심장·부정맥 칸에, <b>순환계 주요치료비</b>는 뇌혈관치료·심혈관치료 칸에 더해지고, 두 줄 자체는 그래프에서 빠져요. · <b>중복 시 최대값</b>: 실손·배상책임·형사합의금 같은 비례보상 담보는 여러 건이어도 가장 큰 한도만 인정해요.</p>
+<b>상위 담보 합산</b>: 뇌출혈 칸에는 뇌졸중·뇌혈관·통합뇌 금액이, 고액암 칸에는 일반암 금액이, 암 치료 칸(급여 3종·비급여 6종)에는 그 치료 특약에 통합치료비 중 해당되는 금액이 더해져요(암주요치료 → 전부, 비급여암치료 → 비급여 6종, 비급여암특정치료 → 표적·면역·양성자 300%·다빈치 100%) — 그 치료를 받으면 나오는 돈 기준이고, 통합치료비 줄 자체는 그래프·충족 개수에서 빠져요. 순환계도 같은 방식이에요 — <b>순환계질환진단비</b>는 뇌출혈·뇌졸중·뇌혈관·급성심근경색·허혈성심장질환 칸에, <b>순환계 주요치료비</b>는 뇌혈관치료·심혈관치료 칸에 더해지고, 두 줄 자체는 그래프에서 빠져요. · <b>중복 시 최대값</b>: 실손·배상책임·형사합의금 같은 비례보상 담보는 여러 건이어도 가장 큰 한도만 인정해요.</p>
 </section>
 
 <section class="panel" aria-labelledby="h-result">
@@ -479,6 +498,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="res-tabs" role="tablist" aria-label="결과 보기">
 <button type="button" role="tab" id="tab-radar" aria-controls="pane-radar" aria-selected="true">보장 레이더</button>
 <button type="button" role="tab" id="tab-cancer" aria-controls="pane-cancer" aria-selected="false" tabindex="-1">암 치료별 수령액</button>
+<button type="button" role="tab" id="tab-heart" aria-controls="pane-heart" aria-selected="false" tabindex="-1">뇌·심장 병명별</button>
 </div>
 <div id="pane-radar" role="tabpanel" aria-labelledby="tab-radar">
 <div class="charts">
@@ -499,6 +519,11 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="cx-dx" id="cx-dx"></div>
 <div class="cx-key"><span><i class="k-now"></i>현재</span><span><i class="k-prop"></i>제안 후</span><span><i class="k-std"></i>표준</span><span class="cx-unit">단위: 만원</span></div>
 <div id="cx-list"></div>
+</div>
+<div id="pane-heart" role="tabpanel" aria-labelledby="tab-heart" hidden>
+<p class="cx-intro"><b>이 병으로 진단받으면 나오는 돈</b>이에요(단위: 만원). 금액이 같은 병은 한 줄로 묶이고, 달라지면 줄이 나뉘어요.</p>
+<table class="hd" id="hd-list"></table>
+<div id="hd-cov"></div>
 </div>
 <div class="tiles">
 <div class="tile"><span>현재 월 보험료</span><b id="t-now">0<small>원</small></b></div>
@@ -537,7 +562,8 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <li><b>반올림</b>: 1,000만원 미만은 50만원 단위, 1,000만원 이상은 500만원 단위.</li>
 <li><b>직접 고친 표준</b>: 나이·소득 반영 담보의 표준 칸을 직접 고치면(노란 테두리) 나이·소득을 바꿔도 그 값이 유지돼요. ‘표준금액 기본값으로’를 누르면 자동 계산으로 돌아가요.</li>
 <li><b>암 치료별 수령액</b> (결과 탭): 암 치료 9칸마다 ‘그 치료 특약 + 해당 통합치료비’를 더한 금액이에요 — 암주요치료(급여포함)는 9칸 모두 100%, 비급여암치료는 비급여 6칸 100%, 비급여암특정치료는 표적(비급여)·면역·양성자 300%·다빈치 100%. 치료비는 최초 1회 받는 금액 기준이고, 진단비(일반암·고액암·유사암)는 치료와 별개로 한 번 받아요. 암 섹션을 끄면 이 탭도 비어요.</li>
-<li><b>리포트 항목 선택</b>: 저장 버튼 위 ‘리포트에 넣을 항목’에서 이미지·인쇄에 넣을 것을 고를 수 있어요(보장 레이더 차트·월 보험료·담보별 비교표·암 치료별 수령액·입력 내용). 고객 정보 머리말은 항상 들어가고, 고른 항목은 저장 파일에도 남아요. ‘입력 내용’은 계약별로 넣은 가입금액과 월 보험료를 그대로(합산 전) 보여줘요.</li>
+<li><b>뇌·심장 병명별</b> (결과 탭): 뇌출혈·뇌졸중·뇌혈관질환·급성심근경색·허혈성심장질환 5줄은 항상 나오고, 표준·레이더·충족 개수도 이 5줄로 계산해요. 나머지 병은 현재·제안 후 금액이 모두 같은 것끼리 한 줄로 묶어요. 통합뇌·심장질환·순환계 같은 담보는 회사마다 보장하는 병이 달라서, 약관을 봐야 아는 병은 ‘약관 확인’으로 표시해요. 표 아래 ‘담보마다 보장하는 병 고치기’에서 약관대로 바꾸면 저장 파일에도 남아요.</li>
+<li><b>리포트 항목 선택</b>: 저장 버튼 위 ‘리포트에 넣을 항목’에서 이미지·인쇄에 넣을 것을 고를 수 있어요(보장 레이더 차트·월 보험료·담보별 비교표·암 치료별 수령액·뇌·심장 병명별 진단비·입력 내용). 고객 정보 머리말은 항상 들어가고, 고른 항목은 저장 파일에도 남아요. ‘입력 내용’은 계약별로 넣은 가입금액과 월 보험료를 그대로(합산 전) 보여줘요.</li>
 <li><b>최저임금</b>은 매년 8월 고시 금액으로 바꿔 넣어요. 다음 해 금액이 고시되면 연말 상담부터 다음 해 금액을 기준으로 써요.</li>
 </ul>
 </section>
@@ -614,19 +640,20 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { cat: 2, id: 'tDav', name: '다빈치로봇수술', short: '다빈치', std: 1000, inc: ['tCi', 'tCn', 'tCt'] },
 
     // 순환계(뇌·심장) — 진단 → 통합(입력만) → 치료
+    // 표준·레이더·충족 개수는 고정 5줄(뇌출혈·뇌졸중·뇌혈관·급성심근경색·허혈성심장)만. 나머지 병은 '뇌·심장 병명별' 탭(HD)에서 보여줌 (2026-12-29)
     { cat: 3, id: 'bHem', name: '뇌출혈', short: '뇌출혈', std: 0, base: 5000, inc: ['bStr', 'bCvd', 'bAll', 'cvDx'] },
     { cat: 3, id: 'bStr', name: '뇌졸중', short: '뇌졸중', std: 0, base: 5000, inc: ['bCvd', 'bAll', 'cvDx'] },
     { cat: 3, id: 'bCvd', name: '뇌혈관질환', short: '뇌혈관', std: 0, base: 5000, inc: ['bAll', 'cvDx'] },
-    { cat: 3, id: 'bAll', name: '통합뇌관련질환', short: '통합뇌', std: 0, base: 5000 },
+    { cat: 3, id: 'bAll', name: '통합뇌관련질환', desc: '통합 · 뇌 진단 칸과 병명별 표에 반영', short: '통합뇌', std: 0, pool: true },
     { cat: 3, id: 'hAmi', name: '급성심근경색', short: '급성심근', std: 0, base: 5000, inc: ['hIhd', 'hAll', 'cvDx', 'hSp2'] },
-    { cat: 3, id: 'hIhd', name: '허혈심장질환', short: '허혈심장', std: 0, base: 5000, inc: ['hAll', 'cvDx', 'hSp1'] },
-    { cat: 3, id: 'hArr', name: '부정맥(I49)', short: '부정맥', std: 0, base: 5000, inc: ['cvDx'] },
-    { cat: 3, id: 'hAll', name: '심장질환', short: '심장질환', std: 0, base: 5000, inc: ['hSp1'] },
-    // 심장질환 특정 특약 (입력만, 그래프 제외): 특정Ⅰ은 급성심근경색 제외 → 허혈·심장질환 칸에만 / 특정Ⅱ는 급성심근경색·후속 심근경색·심정지 → 급성심근경색 칸에
-    { cat: 3, id: 'hSp1', name: '심장질환(특정Ⅰ)', desc: '통합 · 허혈심장·심장질환 칸에 반영 (급성심근경색 제외)', short: '특정Ⅰ', std: 0, pool: true },
-    { cat: 3, id: 'hSp2', name: '심장질환(특정Ⅱ)', desc: '통합 · 급성심근경색 칸에 반영 (후속 심근경색·심정지)', short: '특정Ⅱ', std: 0, pool: true },
+    { cat: 3, id: 'hIhd', name: '허혈성심장질환', short: '허혈심장', std: 0, base: 5000, inc: ['hAll', 'cvDx', 'hSp1'] },
+    { cat: 3, id: 'hArr', name: '부정맥(I49)', desc: '병명별 표에 반영', short: '부정맥', std: 0, pool: true },
+    { cat: 3, id: 'hAll', name: '심장질환', desc: '통합 · 심장 진단 칸과 병명별 표에 반영', short: '심장질환', std: 0, pool: true },
+    // 심장질환 특정 특약 (입력만, 그래프 제외): 특정Ⅰ은 급성심근경색 제외 → 허혈성심장질환 칸에만 / 특정Ⅱ는 급성심근경색·후속 심근경색·심정지 → 급성심근경색 칸에
+    { cat: 3, id: 'hSp1', name: '심장질환(특정Ⅰ)', desc: '통합 · 허혈성심장질환 칸과 병명별 표에 반영 (급성심근경색 제외)', short: '특정Ⅰ', std: 0, pool: true },
+    { cat: 3, id: 'hSp2', name: '심장질환(특정Ⅱ)', desc: '통합 · 급성심근경색 칸과 병명별 표에 반영 (후속 심근경색·심정지)', short: '특정Ⅱ', std: 0, pool: true },
     // 순환계 통합 특약: 암 통합치료비처럼 입력만 받고 그래프·충족 개수에서 빠짐, 해당 칸에 금액이 더해짐
-    { cat: 3, id: 'cvDx', name: '순환계질환진단비', desc: '통합 · 뇌·심장 진단 칸에 반영', short: '순환계진단', std: 0, pool: true },
+    { cat: 3, id: 'cvDx', name: '순환계질환진단비', desc: '통합 · 뇌·심장 진단 칸과 병명별 표에 반영', short: '순환계진단', std: 0, pool: true },
     { cat: 3, id: 'cvTx', name: '순환계 주요치료비(연간)', desc: '통합 · 뇌·심장 치료 칸에 반영', short: '순환계치료', std: 0, pool: true },
     { cat: 3, id: 'tB', name: '뇌혈관치료(연간)', short: '뇌혈관치료', std: 1000, inc: ['cvTx'] },
     { cat: 3, id: 'tH', name: '심혈관치료(연간)', short: '심혈관치료', std: 1000, inc: ['cvTx'] },
@@ -682,6 +709,21 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     it.withInIdx = (it.withIn || []).map(function (x) { return IDX[x]; });   // 같은 계약 안에서 먼저 더할 줄 (실손 통원 + 처방조제)
     it.driverOnly = !!it.drv;
   });
+  /* 뇌·심장 병명별 표: fix = 항상 고정하는 줄 [담보 id, 풀이], etc = 금액이 같으면 묶는 병 [병 id, 병명] */
+  var HD = [
+    { key: 'b', name: '뇌', fix: [['bHem', ''], ['bStr', '뇌경색 등'], ['bCvd', '뇌동맥류·모야모야병 등']], etc: [['tia', '일과성뇌허혈발작'], ['epi', '뇌전증']] },
+    { key: 'h', name: '심장', fix: [['hAmi', ''], ['hIhd', '협심증 등']], etc: [['i47', '빈맥(I47)'], ['i48', '심방세동(I48)'], ['i49', '부정맥(I49)'], ['hf', '심부전'], ['ca', '심정지'], ['cm', '심근병증'], ['val', '심장판막질환'], ['inf', '심장 염증(심근염 등)']] }
+  ];
+  var HD_ETC = HD.reduce(function (a, p) { return a.concat(p.etc.map(function (d) { return d[0]; })); }, []);
+  // 담보 → 고정 5줄 말고 더 보장하는 병. y = 보장, q = 회사·약관마다 달라 확인
+  var HD_COV = {
+    bAll: { tia: 'y', epi: 'y' },
+    hArr: { i49: 'y' },
+    hAll: { i47: 'y', i48: 'y', hf: 'y', i49: 'q', ca: 'q', cm: 'q', val: 'q', inf: 'q' },
+    hSp1: { i47: 'y', i48: 'y', hf: 'y', i49: 'q', inf: 'q' },
+    hSp2: { ca: 'y' },
+    cvDx: { i47: 'y', i48: 'y', i49: 'y', hf: 'q', ca: 'q', cm: 'q', val: 'q', inf: 'q' }
+  };
   function amtOf(map) { var a = zeros(); Object.keys(map).forEach(function (k) { a[IDX[k]] = map[k]; }); return a; }
   var MAX_EX = 10;
 
@@ -798,6 +840,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     { k: 'prem', name: '월 보험료' },
     { k: 'cmp', name: '담보별 비교표' },
     { k: 'cancer', name: '암 치료별 수령액' },
+    { k: 'heart', name: '뇌·심장 병명별 진단비' },
     { k: 'input', name: '입력 내용(계약별 가입금액)' }
   ];
   function repDefault() { var o = {}; REP_ITEMS.forEach(function (x) { o[x.k] = true; }); return o; }
@@ -808,6 +851,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       ex: [{ name: '기존 1', keep: true, amt: zeros(), prem: 0 }],
       nw: { name: '신규 제안', amt: zeros(), prem: 0 },
       man: {},         // 표준 칸을 직접 고친 나이·소득 반영 담보 (줄 번호: true)
+      cov: {},         // 담보가 보장하는 병을 약관대로 고친 것 {담보 id: {병 id: 'y'|'q'|''}}
       rep: repDefault(),   // 리포트(이미지·인쇄)에 넣을 항목
       off: {}            // 분석에서 뺀 섹션 (카테고리 번호: true) — 2026-12-07부터 실손도 처음부터 켬
     };
@@ -1119,6 +1163,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
       ex: S.ex.map(function (e) { return { name: e.name, keep: e.keep, prem: e.prem, amt: toMap(e.amt) }; }),
       nw: { name: S.nw.name, prem: S.nw.prem, amt: toMap(S.nw.amt) },
       off: Object.keys(S.off).filter(function (c) { return S.off[c]; }).map(function (c) { return CATS[c].name; }),
+      cov: S.cov,
       rep: S.rep
     };
   }
@@ -1144,6 +1189,10 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     }
     if (d.nw) st.nw = { name: d.nw.name || '신규 제안', prem: +d.nw.prem || 0, amt: fromMap(d.nw.amt) };
     if (d.repCancer === false) st.rep.cancer = false;
+    if (d.cov && typeof d.cov === 'object') Object.keys(d.cov).forEach(function (k) {
+      if (!HD_COV[k] || !d.cov[k]) return;
+      HD_ETC.forEach(function (x) { var v = d.cov[k][x]; if (v === 'y' || v === 'q' || v === '') (st.cov[k] = st.cov[k] || {})[x] = v; });
+    });
     if (d.rep && typeof d.rep === 'object') REP_ITEMS.forEach(function (x) { if (d.rep[x.k] === false) st.rep[x.k] = false; });
     if (Array.isArray(d.off)) {
       st.off = {};
@@ -1370,6 +1419,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     document.getElementById('t-diff').innerHTML = (df > 0 ? '+' : '') + fmt(df) + '<small>원</small>';
     drawTable();
     drawCancer();
+    drawHeart();
     drawRepPick();
   }
   window.addEventListener('resize', scheduleDraw);
@@ -1491,6 +1541,58 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
   document.getElementById('cx-list').addEventListener('toggle', function (e) {
     var d = e.target; if (d.dataset && d.dataset.r != null) cxOpen[d.dataset.r] = d.open;
   }, true);
+  /* ---------- 뇌·심장 병명별 (결과 탭) ----------
+     고정 5줄은 표·레이더와 같은 effOf 금액. 나머지 병은 HD_COV(담보가 보장하는 병)로 더하고,
+     현재·제안 후 금액이 모두 같은 병끼리 한 줄로 묶음. 'q' = 회사·약관마다 달라 확인할 병 → '보장 없음'으로 단정하지 않음.
+     '기타'라는 이름의 줄은 쓰지 않음 (대표님 지정 2026-12-28) */
+  function hdMark(id, d) { var o = S.cov[id]; return o && o[d] != null ? o[d] : (HD_COV[id][d] || ''); }
+  function hdAmt(set, d) {
+    var v = 0, q = false;
+    Object.keys(HD_COV).forEach(function (id) {
+      var m = hdMark(id, d), a = m ? baseOf(set, IDX[id]) : 0;
+      if (a && m === 'y') v += a; else if (a) q = true;
+    });
+    return { v: v, q: q };
+  }
+  function hdRows(part) {
+    var out = part.fix.map(function (f) { var r = IDX[f[0]]; return { names: [ITEMS[r].name], sub: f[1], std: stdEff(r), a: { v: exSum(r) }, b: { v: propSum(r) } }; });
+    var by = {}, grp = [], now = setNow(), prop = setProp();
+    part.etc.forEach(function (d) {
+      var a = hdAmt(now, d[0]), b = hdAmt(prop, d[0]), k = [a.v, a.q, b.v, b.q].join();
+      if (by[k]) by[k].names.push(d[1]); else grp.push(by[k] = { names: [d[1]], etc: true, a: a, b: b });
+    });
+    grp.sort(function (x, y) { return y.b.v - x.b.v || y.a.v - x.a.v || (y.b.q ? 1 : 0) - (x.b.q ? 1 : 0); });
+    return out.concat(grp);
+  }
+  function hdHas() { return Object.keys(HD_COV).concat(['bHem', 'bStr', 'bCvd', 'hAmi', 'hIhd']).some(function (id) { return baseOf(setNow().concat([S.nw]), IDX[id]) > 0; }); }
+  function hdText(x) { return x.v ? fmt(x.v) + (x.q ? ' + 약관 확인' : '') : x.q ? '약관 확인' : '보장 없음'; }
+  var hdOpen = false;
+  function drawHeart() {
+    var tb = document.getElementById('hd-list'), cv = document.getElementById('hd-cov');
+    if (S.off[3]) { setHtml(tb, '<tbody><tr><td class="cx-empty">순환계 섹션이 ‘분석 제외’로 꺼져 있어요. 입력 표 위 스위치에서 켜면 보여요.</td></tr></tbody>'); setHtml(cv, ''); return; }
+    var cell = function (x) { return x.v ? '<td>' + fmt(x.v) + (x.q ? '<small>+ 약관 확인</small>' : '') + '</td>' : x.q ? '<td class="ask">약관 확인</td>' : '<td class="none">보장 없음</td>'; };
+    setHtml(tb, '<thead><tr><th>병명</th><th>현재</th><th>제안 후</th></tr></thead><tbody>' + HD.map(function (p) {
+      return '<tr class="part"><th colspan="3">' + p.name + '</th></tr>' + hdRows(p).map(function (x) {
+        var sub = [x.sub, x.std > 0 ? '표준 ' + fmt(x.std) : ''].filter(Boolean).join(' · ');
+        return '<tr><th scope="row">' + (x.etc ? x.names.map(function (n) { return '<span class="nm">' + n + '</span>'; }).join('') : x.names[0] + (sub ? '<small>' + sub + '</small>' : '')) + '</th>' + cell(x.a) + cell(x.b) + '</tr>';
+      }).join('');
+    }).join('') + '</tbody>');
+    var all = setNow().concat([S.nw]);
+    var used = Object.keys(HD_COV).filter(function (id) { return baseOf(all, IDX[id]) > 0; });
+    setHtml(cv, used.length ? '<details class="hd-cov"' + (hdOpen ? ' open' : '') + '><summary>담보마다 보장하는 병 고치기</summary><p>회사·약관마다 달라요. 누를 때마다 보장 → 약관 확인 → 안 됨으로 바뀌어요.</p>' + used.map(function (id) {
+      return '<b>' + ITEMS[IDX[id]].name + '</b>' + HD.filter(function (p) { return id === 'cvDx' || p.key === id.charAt(0); }).map(function (p) {
+        return p.etc.map(function (d) { var m = hdMark(id, d[0]); return '<button type="button" class="' + m + '" data-cov="' + id + ' ' + d[0] + '">' + d[1] + ' · ' + (m === 'y' ? '보장' : m === 'q' ? '약관 확인' : '안 됨') + '</button>'; }).join('');
+      }).join('');
+    }).join('') + '</details>' : '');
+  }
+  document.getElementById('hd-cov').addEventListener('toggle', function (e) { hdOpen = e.target.open; }, true);
+  document.getElementById('hd-cov').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cov]'); if (!b) return;
+    var k = b.dataset.cov.split(' '), m = hdMark(k[0], k[1]);
+    (S.cov[k[0]] = S.cov[k[0]] || {})[k[1]] = m === 'y' ? 'q' : m === 'q' ? '' : 'y';
+    drawHeart();
+    var n = document.querySelector('[data-cov="' + b.dataset.cov + '"]'); if (n) n.focus();
+  });
   function drawRepPick() {
     setHtml(document.getElementById('rep-pick'), '<span class="sec-lab">리포트에 넣을 항목</span>' + REP_ITEMS.map(function (x) {
       var on = S.rep[x.k] !== false;
@@ -1502,7 +1604,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     S.rep[b.dataset.rep] = S.rep[b.dataset.rep] === false; drawRepPick();
   });
   // 탭 전환 (화살표 키로도 이동)
-  var TABS = [['tab-radar', 'pane-radar'], ['tab-cancer', 'pane-cancer']];
+  var TABS = [['tab-radar', 'pane-radar'], ['tab-cancer', 'pane-cancer'], ['tab-heart', 'pane-heart']];
   function selectTab(k, focus) {
     TABS.forEach(function (t, i) {
       var b = document.getElementById(t[0]), on = i === k;
@@ -1564,11 +1666,28 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
     var cxOn = on('cancer') && !S.off[2] && cxHas();
     var cxRows = cxOn ? CX_TX.length : 0;
     var inp = on('input') ? inputRows() : null;
+    // 뇌·심장 병명별: 뇌 왼쪽·심장 오른쪽, 병명이 길면 줄바꿈 (이름을 자르지 않음)
+    var hdOn = on('heart') && !S.off[3] && hdHas(), hdCol = (W - P * 2 - 32) / 2, hdNameW = hdCol - 230, hdT = [], hdH = 0;
+    if (hdOn) {
+      var mc = document.createElement('canvas').getContext('2d'); mc.font = '400 14px ' + FONT;
+      hdT = HD.map(function (p) {
+        return hdRows(p).map(function (x) {
+          var lines = [''];
+          x.names.forEach(function (n, k) {
+            var t = n + (k < x.names.length - 1 ? ' ·' : ''), cur = lines[lines.length - 1], j = cur ? cur + ' ' + t : t;
+            if (cur && mc.measureText(j).width > hdNameW - 20) lines.push(t); else lines[lines.length - 1] = j;
+          });
+          return { x: x, lines: lines, h: rowH + (lines.length - 1) * 20 };
+        });
+      });
+      hdH = rowH + Math.max.apply(null, hdT.map(function (t) { return t.reduce(function (n, q) { return n + q.h; }, 0); }));
+    }
     var H = 56 + 112 + 24 + 60 +
       (on('radar') ? 44 + chartS + 20 + 36 : 0) +
       (on('prem') ? 76 + 40 : 0) +
       (on('cmp') ? 16 + rowH * (half + 1) + 36 : 0) +
       (cxOn ? 4 + 16 + rowH * (cxRows + 1) + 24 : 0) +
+      (hdOn ? 4 + 16 + hdH + 24 : 0) +
       (inp ? 4 + 16 + 44 + rowH * (inp.rows.length + 1) + 24 : 0);
     var cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC;
     var ctx = cv.getContext('2d'); ctx.scale(SC, SC);
@@ -1719,6 +1838,36 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
         ctx.fillText(fitText(ctx, parts.length ? parts.join(' + ') : '–', TW * (1 - cxX[4]) - 24), P + TW * cxX[4] + 16, ry3 + rowH / 2);
       });
       y += rowH * (cxRows + 1) + 24;
+    }
+
+    // 뇌·심장 병명별 진단비 (선택)
+    if (hdOn) {
+      y += 4;
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.fillStyle = INK; ctx.font = '700 17px ' + FONT; ctx.fillText('뇌·심장 병명별 진단비', P, y);
+      ctx.fillStyle = INK2; ctx.font = '400 13px ' + FONT; ctx.fillText('이 병으로 진단받으면 나오는 돈 · 금액이 같은 병은 한 줄로 묶음', P + 190, y);
+      ctx.textAlign = 'right'; ctx.fillText('단위: 만원', W - P, y);
+      y += 16;
+      hdT.forEach(function (t, side) {
+        var bx = P + side * (hdCol + 32), yy = y + rowH, xs = [bx + hdNameW, bx + hdNameW + 115, bx + hdCol];
+        ctx.fillStyle = BASE; ctx.fillRect(bx, y, hdCol, rowH);
+        ctx.textBaseline = 'middle'; ctx.fillStyle = INK2; ctx.font = '500 13px ' + FONT;
+        ctx.textAlign = 'left'; ctx.fillText(HD[side].name, bx + 12, y + rowH / 2);
+        ctx.textAlign = 'right'; ctx.fillText('현재', xs[1] - 10, y + rowH / 2); ctx.fillText('제안 후', xs[2] - 10, y + rowH / 2);
+        t.forEach(function (q) {
+          [q.x.a, q.x.b].forEach(function (v, k) {
+            if (!v.v) { ctx.fillStyle = v.q ? '#FFF6E0' : '#FBF0EE'; ctx.fillRect(xs[k], yy, xs[k + 1] - xs[k], q.h); }
+            ctx.textAlign = 'right'; ctx.fillStyle = v.v ? INK : v.q ? '#7A5300' : '#C8322A';
+            ctx.font = (v.v && k ? '700 ' : '400 ') + (v.v && !v.q ? 14 : 12) + 'px ' + FONT;
+            ctx.fillText(hdText(v), xs[k + 1] - 10, yy + q.h / 2);
+          });
+          ctx.fillStyle = GRID; ctx.fillRect(bx, yy + q.h - 1, hdCol, 1);
+          ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '400 14px ' + FONT;
+          q.lines.forEach(function (l, k) { ctx.fillText(l, bx + 12, yy + rowH / 2 + k * 20); });
+          yy += q.h;
+        });
+      });
+      y += hdH + 24;
     }
 
     // 입력 내용 — 계약별로 넣은 가입금액 그대로 (합산·상위 담보 반영 전)

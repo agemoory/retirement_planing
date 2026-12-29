@@ -34,14 +34,14 @@ const steps = [
 // markdown
 let md = '# 보장분석 레이더 — AI용 사용설명서\n\n> 페이지: https://josung.kr/coverage/ · 이 파일은 _tools/gen-ai-guide.js 가 페이지의 담보 목록에서 자동 생성합니다.\n\n## 사용법\n\n' +
   steps.map((s, i) => (i + 1) + '. ' + s).join('\n') + '\n\n## JSON 형식 (예시)\n\n```json\n' + JSON.stringify(example, null, 1) + '\n```\n\n' +
-  '- app, version: 그대로 두세요.\n- info: client(고객명), age(만 나이), income(연 소득, 만원), dep(부양합산기간), silson(실손 세대, 예: "3세대"), driver(운전자형 여부), planner, contact, period, life(선택)\n- ex: 기존 계약 목록(최대 10개) — name, keep, prem(월 보험료, 원), amt{담보 id: 가입금액(만원)}\n- nw: 신규 제안 1개 — name, prem, amt\n- std(선택): 표준금액을 직접 정할 때만 {담보 id: 만원}. 비우면 나이·소득·부양으로 자동 계산\n- off(선택): 분석에서 뺄 섹션 이름 목록\n\n## 담보 id 목록\n\n| 섹션 | id | 담보명 | 메모 |\n|---|---|---|---|\n' +
+  '- app, version: 그대로 두세요.\n- info: client(고객명), age(만 나이), income(연 소득, 만원), dep(부양합산기간), silson(실손 세대, 예: "3세대"), driver(운전자형 여부), planner, contact, period, life(선택)\n- ex: 기존 계약 목록(최대 10개) — name, keep, prem(월 보험료, 원), amt{담보 id: 가입금액(만원)}\n- nw: 신규 제안 1개 — name, prem, amt\n- std(선택): 표준금액을 직접 정할 때만 {담보 id: 만원}. 비우면 나이·소득·부양으로 자동 계산\n- off(선택): 분석에서 뺄 섹션 이름 목록\n- cov(선택): 약관을 읽어 확인했을 때만, 담보가 보장하는 병을 고칩니다. {담보 id: {병 id: "y" 보장 | "q" 약관 확인 | "" 안 됨}}. 병 id: tia 일과성뇌허혈발작, epi 뇌전증, i47 빈맥, i48 심방세동, i49 부정맥, hf 심부전, ca 심정지, cm 심근병증, val 심장판막질환, inf 심장 염증\n\n## 담보 id 목록\n\n| 섹션 | id | 담보명 | 메모 |\n|---|---|---|---|\n' +
   ITEMS.map(it => `| ${CATS[it.cat].name} | ${it.id} | ${it.name} | ${memo(it)} |`).join('\n') + '\n';
 fs.writeFileSync(path.join(root, 'coverage', 'ai-guide.md'), md);
 // hidden html block
 const block = '<!--AI-GUIDE:START-->\n<section class="ai-only" aria-label="AI용 사용설명서 (화면에는 보이지 않음)">\n<h2>AI용 사용설명서 — 보장분석 레이더</h2>\n' +
   '<p>사람 사용자에게는 보이지 않는 안내입니다. AI 에이전트는 이 설명대로 페이지를 쓰면 됩니다. 같은 내용의 파일: <a href="/coverage/ai-guide.md">/coverage/ai-guide.md</a></p>\n<ol>\n' +
   steps.map(s => '<li>' + esc(s) + '</li>').join('\n') + '\n</ol>\n<p>JSON 예시:</p>\n<pre>' + esc(JSON.stringify(example)) + '</pre>\n' +
-  '<p>JSON 칸 설명: info(client 고객명, age 만 나이, income 연 소득 만원, dep 부양합산기간, silson 실손 세대, driver 운전자형), ex(기존 계약 최대 10개: name, keep, prem 원, amt{담보 id: 만원}), nw(신규 제안), std(선택, 직접 정한 표준), off(선택, 뺄 섹션 이름).</p>\n' +
+  '<p>JSON 칸 설명: info(client 고객명, age 만 나이, income 연 소득 만원, dep 부양합산기간, silson 실손 세대, driver 운전자형), ex(기존 계약 최대 10개: name, keep, prem 원, amt{담보 id: 만원}), nw(신규 제안), std(선택, 직접 정한 표준), off(선택, 뺄 섹션 이름), cov(선택): 약관을 읽어 확인했을 때만, 담보가 보장하는 병을 고칩니다. {담보 id: {병 id: "y" 보장 | "q" 약관 확인 | "" 안 됨}}. 병 id: tia 일과성뇌허혈발작, epi 뇌전증, i47 빈맥, i48 심방세동, i49 부정맥, hf 심부전, ca 심정지, cm 심근병증, val 심장판막질환, inf 심장 염증.</p>\n' +
   '<table><caption>담보 id 목록</caption><tr><th>섹션</th><th>id</th><th>담보명</th><th>메모</th></tr>\n' +
   ITEMS.map(it => `<tr><td>${esc(CATS[it.cat].name)}</td><td>${it.id}</td><td>${esc(it.name)}</td><td>${esc(memo(it))}</td></tr>`).join('\n') +
   '\n</table>\n</section>\n<!--AI-GUIDE:END-->';
