@@ -1,6 +1,6 @@
 # 맞춤약관
 
-> 보험 특약 이름으로 보험사 약관 원문의 본문과 관련 별표를 찾는 무료 서비스. 약관 74권, 특약 12,980개. 로그인과 자바스크립트 없이 읽을 수 있습니다.
+> 보험 특약 이름으로 보험사 약관 원문의 본문과 관련 별표를 찾는 무료 서비스. 약관 75권, 특약 12,992개. 로그인과 자바스크립트 없이 읽을 수 있습니다.
 
 - [AI용 목록과 이용 안내](https://josung.kr/yakgwan/ai/): 보험사 → 상품 → 특약 순서로 찾기
 - [전체 특약 목록](https://josung.kr/yakgwan/ai/riders.tsv): 탭 구분 파일. id, 보험사, 상품, 판매시기, 최신여부, 특약명, 원문쪽, 주소
@@ -32,6 +32,7 @@
 - [KB손해보험 적재물배상책임보험](https://josung.kr/yakgwan/ai/c/qd.html): 2026. 1.부터 (표지 제작월 기준)
 - [MG손해보험 건강명의 4대질병진단보험(1801)](https://josung.kr/yakgwan/ai/c/g1.html): 2018. 4. 1.부터
 - [라이나생명 THE 건강한치아보험 V](https://josung.kr/yakgwan/ai/c/t1.html): 2026. 8. 28.부터 (약관 파일 제작일 기준)
+- [라이나생명 THE 건강한치아보험 V(갱신형)](https://josung.kr/yakgwan/ai/c/t2.html): 2026. 12. 28. 발급본 (판매 시작일 표기 없음)
 - [메리츠화재 New라이프케어보험1004](https://josung.kr/yakgwan/ai/c/o4.html): 2010. 9. 30.부터 (약관 파일 제작일 기준)
 - [메리츠화재 가족단위보험 M-Story1204](https://josung.kr/yakgwan/ai/c/o1.html): 2012. 4.부터 (상품코드 기준)
 - [메리츠화재 드론배상책임보험2501A](https://josung.kr/yakgwan/ai/c/qf.html): 2025. 1.부터 (상품코드 기준)

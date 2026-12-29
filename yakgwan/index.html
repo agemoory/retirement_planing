@@ -123,7 +123,7 @@ const store={get(){try{return JSON.parse(localStorage.getItem('basket')||'[]')}c
 const iso=s=>s.split('.').map(x=>x.trim()).filter(Boolean).map(x=>x.padStart(2,'0')).join('-');
 const LN={},byDoc={};
 const pn=c=>c.prod.replace(/^무배당 |\(무\)|\(무배당\)|\(세만기형?\)/g,'').replace(/\s+/g,' ').trim();
-const per=c=>c.since.replace(/ 1\.$/,c.approx?'':' 1.')+(c.until?' ~ '+c.until:'부터')+(c.approx?` (${c.ap||'표지 제작월 기준'})`:'');
+const per=c=>c.iss?`${c.since} 발급본 (판매 시작일 표기 없음)`:c.since.replace(/ 1\.$/,c.approx?'':' 1.')+(c.until?' ~ '+c.until:'부터')+(c.approx?` (${c.ap||'표지 제작월 기준'})`:'');
 const DATA='d/'; // 데이터 주소: 다른 저장소로 옮기면 이 줄만 바꾸면 됩니다
 const page=async(c,p)=>{const k=c+'-'+Math.floor(p/100);chunks[k]??=fetch(DATA+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const k in d){const o=d[k];if(!o.g)continue;o.t=[];for(const[s,c,...a]of o.g)for(let i=0;i<a.length;i+=4)o.t.push([a[i],a[i+1],a[i+2],s,c,a[i+3]]);for(const[c,...a]of o.q)for(let i=0;i<a.length;i+=4)o.r.push([a[i],a[i+1],a[i+2],a[i+3],c])}return d}).catch(e=>{delete chunks[k];throw e});return(await chunks[k])[p]};
 const no=(c,p,x=0)=>c.line==='crop'?2*p-1+(x>400?1:0):p+c.off; // 농작물 약관은 한 장에 두 쪽씩 인쇄됨
@@ -222,8 +222,8 @@ const edit=r=>{const b=el('div',{className:'box'}),P=s=>b.append(el('p',{},s));
   if(o)b.append(goto(o,'이전 판 보기'))}
  return b.childNodes.length?b:''};
 const sell=r=>{const c=D.cos[r.c],ks=LN[c.line],n=ks.indexOf(r.c),G=r.gr?.all||[r],b=el('div',{className:'sell'+(n?' past':'')}),s=c.since.replace(/ 1\.$/,c.approx?'':' 1.'),ap=c.approx?` (${c.ap||'표지 제작월 기준'})`:'',go=x=>el('button',{type:'button',onclick:()=>swap(x.id)},per(D.cos[x.c]));
- if(!n){const o=G.filter(x=>x!==r);b.append(`${s}부터 판매한 약관입니다${ap}. `);
-  if(ks.length<2)b.append('그 전에 가입하셨으면 내용이 다를 수 있습니다. 과거 약관은 아직 없습니다.');else if(!o.length)b.append('그 전에 가입하셨으면 내용이 다를 수 있습니다. 갖고 있는 과거 약관에는 이 특약이 없습니다.');
+ if(!n){const o=G.filter(x=>x!==r);b.append(c.iss?`${s}에 발급된 약관입니다. 판매 시작일은 적혀 있지 않습니다. `:`${s}부터 판매한 약관입니다${ap}. `);
+  if(ks.length<2)b.append(c.iss?'가입 시기에 따라 내용이 다를 수 있습니다.':'그 전에 가입하셨으면 내용이 다를 수 있습니다. 과거 약관은 아직 없습니다.');else if(!o.length)b.append('그 전에 가입하셨으면 내용이 다를 수 있습니다. 갖고 있는 과거 약관에는 이 특약이 없습니다.');
   else if(o.length===1)b.append('그 전에 가입하셨으면 과거 약관을 보세요.',el('br'),el('button',{type:'button',onclick:()=>swap(o[0].id)},'과거 약관 보기'));
   else{const d=el('div',{hidden:true},...o.map(go)),t=el('button',{type:'button','aria-expanded':'false',onclick:()=>{d.hidden=!d.hidden;t.setAttribute('aria-expanded',String(!d.hidden))}},`과거 약관 보기 (${o.length})`);b.append('그 전에 가입하셨으면 과거 약관을 보세요.',el('br'),t,d)}}
  else{const t=G.find(x=>x.c===ks[0]);b.append(el('b',{},'과거 약관입니다. '),`${per(c)} 판매했습니다${''}. `,t?'':'최신 약관에는 이 특약이 없습니다.');if(t)b.append(el('br'),el('button',{type:'button',onclick:()=>swap(t.id)},'최신 약관 보기'))}
