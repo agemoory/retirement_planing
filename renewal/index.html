@@ -233,6 +233,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <h2 id="h-res">계산 결과</h2>
 <p class="sub">인상률은 가정이에요. 실제 갱신 보험료는 나이·손해율에 따라 해마다 달라요.</p>
 <div id="result"></div>
+<div class="share" data-share hidden></div>
 
 <div class="cta"><p>실손을 유지할지, 5세대로 옮길지, 다른 갱신형 특약을 정리할지는 이 시점을 보고 정하는 게 좋아요. <a href="/apply/">보험 점검 상담 신청 →</a></p><p id="sw-note" hidden>2013년 3월 이전에 가입한 실손을 5세대로 바꾸면 3년 동안 5세대 보험료의 절반을 깎아 주는 전환 할인을 <b>2027년 5월 22일까지</b> 신청할 수 있어요. 받는 돈이 얼마나 달라지는지부터 확인해 보세요. <a href="/silson/">실손 계산기로 비교하기 →</a></p></div>
 
@@ -415,15 +416,36 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
   function fmtMoney(el) { var raw = String(el.value).replace(/[^\d]/g, ''); el.value = raw ? Number(raw).toLocaleString('ko-KR') : ''; }
   ['in-prem', 'in-sv', 'in-ren', 'in-fund'].forEach(function (id) { $(id).addEventListener('input', function () { fmtMoney(this); render(); }); });
   ['in-birth', 'in-start', 'in-pay', 'in-cyc', 'in-endage'].forEach(function (id) { $(id).addEventListener('input', render); });
-  $('rate-chips').addEventListener('click', function (e) {
-    var b = e.target.closest('.chip'); if (!b) return; RATE = +b.dataset.r;
-    this.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render();
-  });
+  function setRate(v) {
+    RATE = v; $('rate-chips').querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.r === v)); });
+  }
+  $('rate-chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b) { setRate(+b.dataset.r); render(); } });
+
+  /* 계산 링크(assets/share.js): /renewal/#birth=1980.05&start=2011.04&payYears=20&premium=100000&saving=10000&renewal=35000&fund=500&cycle=3&endAge=100&rate=5
+     premium 총보험료·saving 적립보험료·renewal 갱신보험료는 원, fund 지금 쌓인 적립금은 만 원, rate 는 1년 인상률 % */
+  var LINK = { payYears: 'in-pay', premium: 'in-prem', saving: 'in-sv', renewal: 'in-ren', fund: 'in-fund', cycle: 'in-cyc', endAge: 'in-endage' };
+  window.CALC_LINK = {
+    get: function () {
+      if (!box.querySelector('.big')) return null;
+      var v = { birth: $('in-birth').value.trim(), start: $('in-start').value.trim() };
+      for (var k in LINK) v[k] = digits($(LINK[k]));
+      v.rate = RATE; return v;
+    },
+    set: function (q, num) {
+      if (!ym({ value: q.birth }) || !ym({ value: q.start }) || num('premium', 1, 1e8) === null || num('renewal', 1, 1e8) === null) return false;
+      $('in-birth').value = q.birth; $('in-start').value = q.start;
+      var d = { payYears: 20, saving: 0, fund: 0, cycle: 3, endAge: 100 };
+      for (var k in LINK) $(LINK[k]).value = Math.round(num(k, 0, 1e8, d[k])).toLocaleString('ko-KR');
+      setRate(num('rate', 0, 30, 5)); render();
+      return true;
+    }
+  };
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(render, 150); });
   render();
 })();
 </script>
 <script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/assets/share.js?v=1" defer></script>
 <script src="/assets/install.js?v=2" defer></script>
 </body>
 </html>

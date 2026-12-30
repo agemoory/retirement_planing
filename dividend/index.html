@@ -225,6 +225,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <h2 id="h-res">계산 결과</h2>
 <p class="sub">배당이 끊기지 않는다는 가정의 계산이에요. 아래 안내를 꼭 함께 봐 주세요.</p>
 <div id="result"><div class="res-empty">주가와 배당금을 넣으면 결과가 나와요.</div></div>
+<div class="share" data-share hidden></div>
 
 <div class="disc">
 <p><b>투자 권유가 아닌 계산 도구예요.</b> 배당은 회사의 이익과 이사회 결정에 따라 줄거나 끊길 수 있고, 주가는 배당과 상관없이 오르내려요. 이 계산은 주가 변동, 매매 수수료, 배당 재투자를 넣지 않았어요.</p>
@@ -527,11 +528,33 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 
     box.innerHTML = h;
   }
+  /* 계산 링크(assets/share.js): /dividend/#price=144100&dividend=10000&requiredReturn=7&growth=3&growthYears=10&tax=1 */
+  function pickRate(name, v) {                        // 버튼에 있는 비율이면 버튼으로, 없으면 '직접' 칸으로
+    var r = $(name + '-' + String(v).replace('.', '_')), c = $(name + '-c');
+    if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+    else { c.value = v; c.dispatchEvent(new Event('input', { bubbles: true })); }
+  }
+  window.CALC_LINK = {
+    get: function () {
+      if (!box.querySelector('.big')) return null;
+      return { price: parse(inP), dividend: parse(inD), requiredReturn: state.r, growth: state.g || null, growthYears: state.g && state.n || null, tax: state.tax ? 1 : null };
+    },
+    set: function (q, num) {
+      var p = num('price', 1, 9999999999), d = num('dividend', 1, 9999999999), n = $('n-' + num('growthYears', 0, 99, 0));
+      if (p === null || d === null) return false;
+      inP.value = Math.round(p); inD.value = Math.round(d); fmtInput(inP); fmtInput(inD);
+      state.tax = q.tax === '1'; $(state.tax ? 'tax-1' : 'tax-0').checked = true;
+      n = n || $('n-0'); n.checked = true; state.n = Number(n.value);
+      pickRate('r', num('requiredReturn', 0, 30, 7)); pickRate('g', num('growth', 0, 30, 0));
+      return true;
+    }
+  };
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(render, 150); });
   render();
 })();
 </script>
 <script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/assets/share.js?v=1" defer></script>
 <script src="/assets/install.js?v=2" defer></script>
 </body>
 </html>

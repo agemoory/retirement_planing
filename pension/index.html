@@ -173,6 +173,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <h2 id="h-res">계산 결과</h2>
 <p class="sub">국민연금은 물가만큼 오르기 때문에, 모든 금액은 오늘 돈 가치로 봐도 돼요.</p>
 <div id="result"></div>
+<div class="share" data-share hidden></div>
 
 <div class="disc">
 <p><b>연금 수령 시점을 정해 드리는 도구가 아니라 비교해 보는 계산기예요.</b> 실제 연금액과 수령 나이는 국민연금공단에서 꼭 확인하세요.</p>
@@ -364,11 +365,23 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
   inY.addEventListener('input', function () { fmt(inY); render(); });
   inM.addEventListener('input', function () { fmt(inM); render(); });
   inD.addEventListener('input', render);
+  /* 계산 링크(assets/share.js): /pension/#birthYear=1970&monthly=100&lifeExp=85 */
+  window.CALC_LINK = {
+    get: function () { return box.querySelector('.big') ? { birthYear: digits(inY), monthly: digits(inM), lifeExp: inD.value } : null; },
+    set: function (q, num) {
+      var y = num('birthYear', 1950, 2010), m = num('monthly', 1, 9999);
+      if (y === null || m === null) return false;
+      inY.value = Math.round(y); inM.value = Math.round(m); fmt(inM);
+      render(); inD.value = num('lifeExp', 65, MAXAGE, 85); render();    // 첫 render가 나이 막대의 시작점을 맞춤
+      return true;
+    }
+  };
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(render, 150); });
   render();
 })();
 </script>
 <script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/assets/share.js?v=1" defer></script>
 <script src="/assets/install.js?v=2" defer></script>
 </body>
 </html>

@@ -286,6 +286,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <h2 id="hrs">예상 결과</h2>
 <p class="sub">대략적인 계산이에요. 아래 안내를 꼭 함께 봐 주세요.</p>
 <div id="result"><div class="res-empty">가입 시기와 영수증 숫자(①~③)를 넣으면 결과가 나와요.</div></div>
+<div class="share" data-share hidden></div>
 <div class="disc">
 <p><b>대략적인 계산이에요.</b> 실제 보험금은 약관, 면책 기간, 보장되지 않는 항목(치료재료대 일부 등)에 따라 달라질 수 있어요. 정확한 금액은 <b>진료비 세부내역서</b>를 가지고 담당 설계사님과 함께 확인해 보세요.</p>
 <p>약국 영수증, 상급병실(1·2인실) 차액, 본인부담 상한액 초과금, 여러 번 치료받을 때의 연간 한도·횟수는 이 계산에 넣지 않았어요. 1세대는 손해보험사 상품 기준이고, 생명보험사 상품은 내 부담이 더 있을 수 있어요.</p>
@@ -570,11 +571,40 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
     return h + '</tbody><tfoot><tr><td>합계</td><td></td><td></td><td>' + won(r.pay) + '</td></tr></tfoot></table>';
   }
 
+  /* 계산 링크(assets/share.js): /silson/#joined=2015.03&visit=out&hospital=clinic&copay=15000&uncovered=80000
+     가입 시기는 joined(연.월) 또는 gen(1, 2, 2.5, 3, 4, 5), 금액(원)은 영수증 번호 ①~⑦ */
+  var MONEY = { copay: 'f1', fullCopay: 'f2', uncovered: 'f3', injection: 'f4', rehab: 'f5', mri: 'f6', nhisPaid: 'f7' };
+  var GEN = { '1': '1', '2': '2a', '2.5': '2m', '3': '3', '4': '4', '5': '5' };
+  window.CALC_LINK = {
+    get: function () {
+      if (!document.querySelector('#result .big')) return null;
+      var v = {}, k;
+      if (selY.value) v.joined = selY.value + (selM.value ? '.' + ('0' + selM.value).slice(-2) : '');
+      else for (k in GEN) if (GEN[k] === state.gen) v.gen = k;
+      v.visit = val('kind'); v.hospital = val('hosp'); if (val('sev') === '1') v.severe = 1;
+      for (k in MONEY) v[k] = num(MONEY[k]) || null;
+      return v;
+    },
+    set: function (q, num) {
+      var j = /^(\d{4})(?:[.\-\/]?(\d{1,2}))?$/.exec(q.joined || ''), g = GEN.hasOwnProperty(q.gen) && GEN[q.gen], k, v;
+      var y = j && Math.max(2008, +j[1]), m = j && +j[2];
+      if (j && (y > yEnd || (y > 2008 && !(m >= 1 && m <= 12)))) j = null;
+      if (!j && !g) return false;
+      if (num('copay', 0, 1e9, 0) + num('fullCopay', 0, 1e9, 0) + num('uncovered', 0, 1e9, 0) <= 0) return false;
+      pick('kind', q.visit); pick('hosp', q.hospital); pick('sev', q.severe === '1' ? '1' : '0');
+      for (k in MONEY) { v = Math.round(num(k, 0, 1e9, 0)); document.getElementById(MONEY[k]).value = v ? v.toLocaleString('ko-KR') : ''; }
+      if (j) { selY.value = y; selM.value = m || ''; fromDate(); } else { selY.value = ''; selM.value = ''; setGen(g, false); }
+      return true;
+    }
+  };
+  function pick(name, v) { document.querySelectorAll('input[name=' + name + ']').forEach(function (r, i) { r.checked = v ? r.value === v : !i; }); if (!val(name)) document.querySelector('input[name=' + name + ']').checked = true; }
+
   render();
   window.addEventListener('pageshow', render);   // 뒤로 가기로 돌아와 숫자가 남아 있을 때도 다시 계산
 })();
 </script>
 <script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/assets/share.js?v=1" defer></script>
 <script src="/assets/install.js?v=2" defer></script>
 </body>
 </html>
