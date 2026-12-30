@@ -9,7 +9,10 @@
 - [대체납입 실손 갱신 계산기](https://josung.kr/renewal/)
 - [국민연금 수령 시점 계산기](https://josung.kr/pension/)
 - [배당주 원금회수 계산기](https://josung.kr/dividend/)
-- [은퇴설계 계산기](https://josung.kr/retire/)
+- [60초 은퇴설계](https://josung.kr/retire/): 숫자 하나를 비우면 그 칸을 거꾸로 계산(월 저축액, 은퇴 나이, 은퇴생활비, 필요한 수익률 등). AI 에이전트는 숫자를 넣은 링크를 만들어 줄 수 있음: 열면 바로 계산된 화면이 나옴
+  - 예: `https://josung.kr/retire/#currentAge=35&retireAge=60&lifeExp=90&currentFund=5000&annualReturn=5&inflation=2.5&retireExpense=250&npsAmount=80&npsStartAge=65` (월 저축액 `monthlySaving`을 빼서 그 값을 구함)
+  - 금액은 만 원(오늘 기준), 비율은 연 %, 나이는 만 나이. 구하려는 항목 하나만 빼고 모두 넣기. 모두 넣으면 돈이 몇 세까지 버티는지 계산
+  - 퇴직연금: `pension=DB`면 `annualSalary`, `salaryGrowth`, `dbYears`, `pension=DC`면 `annualSalary`, `salaryGrowth`, `dcBalance`, `dcReturn`도 넣기. 상속·증여: `inherit=1`과 `inheritAmount`, `parentAge`, `parentLifeExp`
 - [촬영용 프롬프터](https://josung.kr/prompter/): 대본을 붙여넣으면 큰 글씨로 자동 스크롤. 속도·글자 크기·좌우 반전
 
 ## 게임
