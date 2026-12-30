@@ -175,12 +175,19 @@
   });
   document.getElementById('f-agree').addEventListener('change', function () { err('e-agree', ''); });
 
+  // 연락처: 숫자가 모자란 번호를 잡아냄(010은 11자리, 회사 번호·내선은 그대로 통과)
+  function badPhone(v) {
+    var d = v.replace(/^\s*\+82[-\s]?0?/, '0').replace(/\D/g, '');
+    return d.length < 8 || (/^010/.test(d) && d.length < 11) || (/^01[16789]/.test(d) && d.length < 10);
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     ['e-name', 'e-phone', 'e-agree', 'e-send'].forEach(function (id) { err(id, ''); });
     var first = null;
     if (!val('name')) { err('e-name', '이름을 적어주세요.'); first = first || 'f-name'; }
     if (!val('phone')) { err('e-phone', '연락받을 번호를 적어주세요.'); first = first || 'f-phone'; }
+    else if (badPhone(val('phone'))) { err('e-phone', '번호가 모자란 것 같아요. 다시 확인해 주세요.'); first = first || 'f-phone'; }
     if (!form.elements.agree.checked) { err('e-agree', '동의해주셔야 지원할 수 있어요.'); first = first || 'f-agree'; }
     if (first) { document.getElementById(first).focus(); return; }
     if (form.elements.botcheck.checked) return;

@@ -56,7 +56,8 @@
     need('name', v('name'), '성함을 적어주세요.');
     var b = birth(), s = sex();
     need('birth', b && s, !b ? '생년월일 8자리를 확인해주세요. 예: 19850312' : '성별을 골라주세요.', b ? document.querySelector('input[name=sex]') : null);
-    need('phone', /^0\d{8,10}$/.test(v('phone').replace(/\D/g, '')), '전화번호를 다시 확인해주세요.');
+    var ph = v('phone').replace(/\D/g, '');
+    need('phone', /^0\d{8,10}$/.test(ph) && !(/^010/.test(ph) && ph.length < 11), '전화번호를 다시 확인해주세요.');
     need('addr', v('addr'), '주소를 적어주세요.');
     need('job', v('job'), '하시는 일을 적어주세요.');
     need('agree', ags().every(function (a) { return a.checked; }), '동의해주셔야 보낼 수 있어요.', $('ag-all'));
