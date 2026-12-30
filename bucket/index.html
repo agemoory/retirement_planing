@@ -125,6 +125,7 @@
    done: true  → 해낸 것(체크 표시)
    when: '2025' → 해낸 시기(선택)
    video: 'https://youtu.be/...' → 넣으면 '영상 보기' 버튼이 생김
+   secret: true → 해냈지만 영상은 없음('영상 준비 중'을 안 보여줌)
 */
 const GROUPS = [
  {name:'바다', icon:'🌊', items:[
@@ -195,7 +196,7 @@ const GROUPS = [
   {t:'내 땅', e:'🌾'},
   {t:'내 산', e:'⛰️'},
   {t:'영화나 드라마 엑스트라 출연', e:'🎬'},
-  {t:'비공개 버킷리스트', e:'🤫', done:true},
+  {t:'비공개 버킷리스트', e:'🤫', done:true, secret:true},
  ]},
 ];
 
@@ -212,7 +213,7 @@ function render(f){
     for (const it of list){
       let tail = '';
       if (it.video && /^https:\/\//.test(it.video)) tail = '<a class="bk-video" href="'+esc(it.video)+'" target="_blank" rel="noopener">▶ 영상</a>';
-      else if (it.done) tail = '<span class="bk-soon">영상 준비 중</span>';
+      else if (it.done && !it.secret) tail = '<span class="bk-soon">영상 준비 중</span>';
       const sub = [it.when, it.s].filter(Boolean).map(esc).join(' · ');
       out.push('<li class="bk-item'+(it.done?' is-done':'')+'"><span class="bk-box" role="img" aria-label="'+(it.done?'해냄':'아직')+'">'+box+'</span>'
         +'<span class="bk-emoji" aria-hidden="true">'+it.e+'</span>'

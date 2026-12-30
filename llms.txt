@@ -21,3 +21,5 @@
 ## 그 밖
 - [상담·강의 신청](https://josung.kr/apply/)
 - [프로필](https://josung.kr/host/)
+- [버킷리스트](https://josung.kr/bucket/): 호스트가 해 보고 싶은 것과 해낸 것
+- [조성폰트](https://josung.kr/font/): 직접 쓴 손글씨로 만드는 무료 한글 폰트 (제작 중)

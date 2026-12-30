@@ -121,6 +121,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 .pn-tbl tr.end td{background:#FDF6EC}
 .cta{margin-top:20px;padding:18px 20px;border-radius:14px;background:var(--accent-light);border:1px solid #C9E0D3;font-size:15.5px}
 .cta p{margin:0}
+.cta p + p{margin-top:10px}
 .cta a{font-weight:700;color:var(--accent-dark)}
 </style>
 </head>
@@ -233,7 +234,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <p class="sub">인상률은 가정이에요. 실제 갱신 보험료는 나이·손해율에 따라 해마다 달라요.</p>
 <div id="result"></div>
 
-<div class="cta"><p>실손을 유지할지, 5세대로 옮길지, 다른 갱신형 특약을 정리할지는 이 시점을 보고 정하는 게 좋아요. <a href="/apply/">보험 점검 상담 신청 →</a></p></div>
+<div class="cta"><p>실손을 유지할지, 5세대로 옮길지, 다른 갱신형 특약을 정리할지는 이 시점을 보고 정하는 게 좋아요. <a href="/apply/">보험 점검 상담 신청 →</a></p><p id="sw-note" hidden>2013년 3월 이전에 가입한 실손을 5세대로 바꾸면 3년 동안 5세대 보험료의 절반을 깎아 주는 전환 할인을 <b>2027년 5월 22일까지</b> 신청할 수 있어요. 받는 돈이 얼마나 달라지는지부터 확인해 보세요. <a href="/silson/">실손 계산기로 비교하기 →</a></p></div>
 
 <div class="disc">
 <p><b>보험사가 계산해 주는 금액이 아니라, 넣은 숫자로 추정해 보는 계산기예요.</b> 실제 적립금과 갱신 보험료는 보험사에서 꼭 확인하세요.</p>
@@ -261,6 +262,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var box = $('result'), RATE = 5;
+  $('sw-note').hidden = new Date() >= new Date(2027, 4, 23);   // 전환 할인 신청이 끝나면 안내가 저절로 사라짐
   var TODAY = (function () { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
 
   function digits(el) { return Number(String(el.value).replace(/[^\d]/g, '')) || 0; }
