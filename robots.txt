@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://josung.kr/sitemap.xml
 Sitemap: https://josung.kr/yakgwan/sitemap.xml
