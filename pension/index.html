@@ -341,7 +341,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 
     // 전체 표
     h += '<div class="full"><h3>기대수명별 한눈에 보기</h3><p class="cap">제때(' + B + '세) 월 ' + monthly(M) + ' 기준. 굵은 선에서 조기와 연기가 바뀌고, 색칠된 줄이 내가 정한 나이예요.</p>';
-    h += '<div class="tbl-wrap"><table class="pn-tbl"><thead><tr><th>기대수명</th><th>가장 유리한 수령방법</th><th class="r">제때 받기 대비 이득</th><th>빗나가면 최악</th><th class="r">그때 손해</th></tr></thead><tbody>';
+    h += '<div class="tbl-wrap" tabindex="0"><table class="pn-tbl"><thead><tr><th>기대수명</th><th>가장 유리한 수령방법</th><th class="r">제때 받기 대비 이득</th><th>빗나가면 최악</th><th class="r">그때 손해</th></tr></thead><tbody>';
     var prevSide = null;
     for (var a = B; a <= MAXAGE; a++) {
       var s = bestFor(B, M, a), gn = cum(B, M, s, a) - cum(B, M, B, a), w = worstFor(B, M, s), side = s < B ? 'e' : 'l';

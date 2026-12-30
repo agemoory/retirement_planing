@@ -456,7 +456,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <div class="field"><label for="i-client">고객명</label><input type="text" id="i-client" data-info="client" placeholder="홍길동" autocomplete="off"></div>
 <div class="field"><label for="i-age">나이 (만)</label><input type="text" id="i-age" data-info="age" placeholder="예: 45" inputmode="numeric" autocomplete="off"></div>
 <div class="field"><label for="i-income">연 소득 (만원)</label><input type="text" id="i-income" data-info="income" placeholder="예: 4,000 · 비우면 최저임금" title="비워두거나 최저임금보다 적으면 최저임금 연봉 기준으로 계산해요." inputmode="numeric" autocomplete="off"></div>
-<div class="field dep-field"><label for="i-dep">부양합산기간</label><input type="text" id="i-dep" readonly placeholder="눌러서 부양가족 입력" aria-haspopup="dialog" aria-expanded="false" aria-controls="dep-pop" autocomplete="off">
+<div class="field dep-field"><label for="i-dep">부양합산기간</label><input type="text" id="i-dep" role="combobox" readonly placeholder="눌러서 부양가족 입력" aria-haspopup="dialog" aria-expanded="false" aria-controls="dep-pop" autocomplete="off">
 <div class="dep-pop" id="dep-pop" role="dialog" aria-label="부양가족별 남은 부양 기간" hidden>
 <p class="dep-hint">내 소득에 기대는 사람(자녀·외벌이 배우자·노부모 등)마다 <b>남은 부양 기간(년)</b>을 넣어요. 맞벌이 배우자는 빼요. 없으면 비워두세요.</p>
 <div class="dep-rows">
@@ -549,7 +549,7 @@ body.drop-on .cv{outline:3px dashed var(--accent);outline-offset:6px;border-radi
 <h3>담보별 비교표</h3>
 <label class="check"><input type="checkbox" id="only-short" checked>표준에 못 미치는 담보만 보기</label>
 </div>
-<div class="table-scroll"><table class="rt" id="rt"></table></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="담보별 비교표"><table class="rt" id="rt"></table></div>
 </section>
 
 <section class="panel notes-box" aria-labelledby="h-notes">

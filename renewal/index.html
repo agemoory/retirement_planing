@@ -398,7 +398,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 
     // 갱신 시점 표
     h += '<div class="full"><h3>갱신 때마다 한눈에 보기</h3><p class="cap">갱신 달 기준, 연 ' + RATE + '% × ' + cyc + '년 인상 가정. 색칠된 줄부터 따로 더 내요.</p>';
-    h += '<div class="tbl-wrap"><table class="pn-tbl"><thead><tr><th>갱신</th><th>나이</th><th class="r">갱신형 특약 보험료</th><th class="r">내가 내는 돈(월)</th><th class="r">적립금</th></tr></thead><tbody>';
+    h += '<div class="tbl-wrap" tabindex="0"><table class="pn-tbl"><thead><tr><th>갱신</th><th>나이</th><th class="r">갱신형 특약 보험료</th><th class="r">내가 내는 돈(월)</th><th class="r">적립금</th></tr></thead><tbody>';
     var shown = {};
     r.rows.forEach(function (x, i) {
       var isRen = (mdiff(start, x.d) % (cyc * 12) === 0), isFirst = i === 0, isPE = +x.d === +r.payEndAt, isEx = ex && +x.d === +ex;
