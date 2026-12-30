@@ -6,6 +6,7 @@ const Scene = (() => {
   const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const HZ = .27, SUNX = .06, now = () => performance.now() / 1000, T0 = now();
   const box = $('scene'), bgC = $('bg'), fxC = $('fx'), clC = $('cliff');
+  const GR = .162; let edge = .4;               // 땅 높이, 땅을 그릴 오른쪽 끝
   let W = 1, H = 1, A = 1, dpr = 1, q = .7;
 
   /* ---------- WebGL 준비 ---------- */
@@ -151,7 +152,7 @@ void main(){
     put(o);
   }
 
-  /* ---------- 절벽과 소나무 ---------- */
+  /* ---------- 땅과 소나무 ---------- */
   let seed = 1; const sr = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const land = [document.createElement('canvas'), document.createElement('canvas')];
   function drawLand(c, day) {
@@ -159,16 +160,18 @@ void main(){
     g.setTransform(h, 0, 0, -h, X0, h);        // 왼쪽 아래가 (0,0), 위가 +
     const dark = day ? '#1D0B22' : '#050614', mid = day ? '#4A1B34' : '#0A0C24', rim = day ? '#FF9C62' : '#2B2F66', left = -X0 / h - .02;
     const sc = Math.min(1, A / .46); g.scale(sc, sc); const L = left / sc;
-    // 절벽
-    const cliff = new Path2D(); cliff.moveTo(L, -.01); cliff.lineTo(L, .19); let x = L; const top = u => u < .05 ? .176 : u < .225 ? .176 - (u - .05) * .09 : .160 - Math.pow((u - .225) / .16, 1.5) * .165;
-    for (x = Math.max(L, -.4); x < .39; x += .006) cliff.lineTo(x, top(Math.max(0, x)) + (sr() - .5) * (x > .225 ? .012 : .0035)); cliff.lineTo(.40, -.01); cliff.closePath();
-    const cg = g.createLinearGradient(0, .18, .06, -.02); cg.addColorStop(0, mid); cg.addColorStop(.55, dark); g.fillStyle = cg; g.fill(cliff);
+    // 땅
+    // 땅은 화면 오른쪽 끝까지 이어짐: 양 앞에 바다나 낭떠러지가 오지 않게
+    const E = edge / sc, top = u => GR + .004 * Math.sin(u * 9 + 1) + .003 * Math.sin(u * 23);
+    const cliff = new Path2D(); cliff.moveTo(L, -.01); let x = L;
+    for (; x < E; x += .006) cliff.lineTo(x, top(x) + (sr() - .5) * .003); cliff.lineTo(E, -.01); cliff.closePath();
+    const cg = g.createLinearGradient(0, GR + .01, .02, -.01); cg.addColorStop(0, day ? '#7A3440' : '#141634'); cg.addColorStop(.35, mid); cg.addColorStop(1, dark); g.fillStyle = cg; g.fill(cliff);
     g.lineCap = 'round';
     // 풀
-    for (let i = 0; i < 260; i++) { const a = rnd2(Math.max(L, -.35), .26), y = top(Math.max(0, a)) - .003, l = .003 + Math.pow(sr(), 2) * .011; g.strokeStyle = i % 4 ? dark : rim; g.globalAlpha = i % 4 ? 1 : .55; g.lineWidth = .0011; g.beginPath(); g.moveTo(a, y); g.quadraticCurveTo(a + .002, y + l * .6, a + (sr() - .35) * .010, y + l); g.stroke(); } g.globalAlpha = 1;
+    for (let i = 0, m = (E - L) * 620; i < m; i++) { const a = rnd2(L, E + .02), y = top(a) - .003, l = .003 + Math.pow(sr(), 2) * .011; g.strokeStyle = i % 4 ? dark : rim; g.globalAlpha = i % 4 ? 1 : .55; g.lineWidth = .0011; g.beginPath(); g.moveTo(a, y); g.quadraticCurveTo(a + .002, y + l * .6, a + (sr() - .35) * .010, y + l); g.stroke(); } g.globalAlpha = 1;
     // 소나무: 휘어진 줄기, 가지, 바늘잎 뭉치
     const limb = (p, w0, w1) => { const n = 26; for (const [col, off] of [[dark, 0], [rim, .30]]) { g.fillStyle = g.strokeStyle = col; g.globalAlpha = off ? (day ? .45 : .22) : 1; for (let i = 0; i < n; i++) { const b = u => { const v = 1 - u; return [0, 1].map(k => v * v * v * p[0][k] + 3 * v * v * u * p[1][k] + 3 * v * u * u * p[2][k] + u * u * u * p[3][k]); }, q0 = b(i / n), q1 = b((i + 1) / n), wd = w0 + (w1 - w0) * i / n; g.lineWidth = off ? wd * .16 : wd; g.beginPath(); g.moveTo(q0[0] + wd * off, q0[1]); g.lineTo(q1[0] + wd * off, q1[1]); g.stroke(); } } g.globalAlpha = 1; };
-    limb([[.030, .170], [.060, .235], [-.010, .285], [.045, .360]], .021, .011);
+    limb([[.030, .160], [.060, .235], [-.010, .285], [.045, .360]], .021, .011);
     limb([[.045, .358], [.070, .395], [.060, .420], [.085, .440]], .011, .004);
     limb([[.028, .262], [.070, .280], [.110, .278], [.160, .300]], .009, .003);
     limb([[.030, .320], [.000, .345], [-.030, .345], [-.060, .365]], .008, .003);
@@ -236,6 +239,8 @@ void main(){
   function fit() {
     const w = box.clientWidth, h = box.clientHeight; if (w === W && h === H) return; W = w; H = h; A = W / H; dpr = Math.min(devicePixelRatio || 1, 2);
     fitBg(); fxC.width = clC.width = W * dpr; fxC.height = clC.height = H * dpr; if (ok) fx.g.viewport(0, 0, fxC.width, fxC.height);
+    edge = (W / 2 + Math.min(A, .95) / 2 * H) / H + .03;
+    box.style.setProperty('--ground', GR * Math.min(1, A / .46) * H + 'px');
     drawLand(land[0], false); drawLand(land[1], true); landD = -1; wake();
   }
   new ResizeObserver(fit).observe(box);

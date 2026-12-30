@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 새해 인사 · josung.kr</title>
-<meta name="claude:search" content="2027 새해 인사 카드(연하장). 밤바다 위의 별을 누르면 불꽃이 받는 사람 이름과 2027을 그리고, 바다에서 해가 떠오른 뒤 한지에 쓴 손글씨 편지가 나온다. 아래에서 이름을 넣어 내 카드를 만들어 링크로 보낼 수 있다. 지폐를 물고 달리는 붉은 양과 아기 양, 소나무 절벽, 불꽃 소리와 음악이 있다.">
+<meta name="claude:search" content="2027 새해 인사 카드(연하장). 밤바다 위의 별을 누르면 불꽃이 받는 사람 이름과 2027을 그리고, 바다에서 해가 떠오른 뒤 한지에 쓴 손글씨 편지가 나온다. 아래에서 이름을 넣어 내 카드를 만들어 링크로 보낼 수 있다. 지폐를 물고 달리는 붉은 양과 아기 양, 바닷가 소나무, 불꽃 소리와 음악이 있다.">
 <meta name="description" content="별을 누르면 새해 인사가 열려요.">
 <meta property="og:title" content="새해 인사가 도착했습니다">
 <meta property="og:description" content="별을 누르면 새해 인사가 열려요">
@@ -56,17 +56,20 @@ button,input{font:inherit}
 .host .hello,.host .note,.host .sign,.host .seal{font-family:JosungHand,"Nanum Pen Script",cursive}
 .host .hello{font-size:clamp(34px,9.8vw,68px)}
 /* 붉은 양과 아기 양: 대표님이 뽑으신 그림에서 오려 냄. 왼쪽에서 달려 들어와 해 앞에서 계속 뜀 */
-#herd{position:absolute;left:55%;bottom:19%;width:min(70vw,40vh);transform:translateX(-50%);visibility:hidden;pointer-events:none}
+#herd{position:absolute;left:55%;bottom:calc(var(--ground,16vh) - 1.6vh);width:min(70vw,40vh);transform:translateX(-50%);visibility:hidden;pointer-events:none}
 #herd>span{display:block}
 #herd img{display:block;width:100%;height:auto}
-#herd>#lamb{position:absolute;right:86%;bottom:-6%;width:31%}
+#herd>#lamb{position:absolute;right:86%;bottom:-3%;width:31%}
+#herd>span::before{content:"";position:absolute;left:8%;right:20%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#12040fd0,#12040f00)}
+#herd>#lamb::before{left:4%;right:4%;height:16%;bottom:-6%}
+#herd img{position:relative}
 .herd #herd{visibility:visible}
 .herd #herd>span{animation:come 3.2s cubic-bezier(.22,.75,.3,1) both}
 .herd #herd>#lamb{animation-duration:3.9s}
 .herd #herd img{animation:gallop .92s cubic-bezier(.4,0,.6,1) infinite alternate}
 .herd #herd #lamb img{animation-duration:.62s}
 @keyframes come{from{transform:translateX(-120vw)}}
-@keyframes gallop{from{transform:translateY(5%) rotate(5deg)}to{transform:translateY(-7%) rotate(-5deg)}}
+@keyframes gallop{from{transform:translateY(0) rotate(4deg)}to{transform:translateY(-11%) rotate(-5deg)}}
 /* 글씨가 써지는 느낌: 한 글자씩 왼쪽에서 오른쪽으로 드러남 */
 .w{display:inline-block;white-space:pre;padding:.15em .06em;margin:-.15em -.06em}
 .w{clip-path:inset(0 100% 0 0)}
