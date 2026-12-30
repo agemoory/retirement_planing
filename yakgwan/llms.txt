@@ -1,6 +1,6 @@
 # 맞춤약관
 
-> 보험 특약 이름으로 보험사 약관 원문의 본문과 관련 별표를 찾는 무료 서비스. 약관 75권, 특약 12,992개. 로그인과 자바스크립트 없이 읽을 수 있습니다.
+> 보험 특약 이름으로 보험사 약관 원문의 본문과 관련 별표를 찾는 무료 서비스. 약관 76권, 특약 13,138개. 로그인과 자바스크립트 없이 읽을 수 있습니다.
 
 - [AI용 목록과 이용 안내](https://josung.kr/yakgwan/ai/): 보험사 → 상품 → 특약 순서로 찾기
 - [전체 특약 목록](https://josung.kr/yakgwan/ai/riders.tsv): 탭 구분 파일. id, 보험사, 상품, 판매시기, 최신여부, 특약명, 원문쪽, 주소
@@ -28,6 +28,7 @@
 - [KB손해보험 KB 슬기로운 간편건강보험(21.08) (경증간편심사형)](https://josung.kr/yakgwan/ai/c/kJ.html): 2021. 8.부터 (표지 제작월 기준)
 - [KB손해보험 KB 탑클래스 3.N.5 초경증 간편건강보험(26.07)](https://josung.kr/yakgwan/ai/c/k9.html): 2026. 8. 1.부터
 - [KB손해보험 KB 플러스 운전자상해보험(23.12)](https://josung.kr/yakgwan/ai/c/kG.html): 2023. 12.부터 (표지 제작월 기준)
+- [KB손해보험 LIG New희망플러스자녀보험(15.01)](https://josung.kr/yakgwan/ai/c/qs.html): 2015. 4.부터 (표지 제작월 기준)
 - [KB손해보험 일반화재보험](https://josung.kr/yakgwan/ai/c/qb.html): 2026. 1.부터 (표지 제작월 기준)
 - [KB손해보험 적재물배상책임보험](https://josung.kr/yakgwan/ai/c/qd.html): 2026. 1.부터 (표지 제작월 기준)
 - [MG손해보험 건강명의 4대질병진단보험(1801)](https://josung.kr/yakgwan/ai/c/g1.html): 2018. 4. 1.부터
