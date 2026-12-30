@@ -256,12 +256,13 @@ $('look').addEventListener('click', () => { const c = read(); if (!c) return; ca
 let shown;
 function card(c) { shown = c; close(); show(c); }
 $('star').addEventListener('click', () => { if (!root.classList.contains('open')) open(); });
-$('make').addEventListener('click', () => { open(true); $('send').scrollIntoView(); });
+const make = () => { open(true); $('send').scrollIntoView(); };
+$('make').addEventListener('click', make);
 $('read').addEventListener('click', () => $('letter').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }));
 $('scene').addEventListener('click', e => { if (root.classList.contains('lit') && !still && !e.target.closest('button')) Scene.launch(e.clientX, e.clientY); });
 $('snd').addEventListener('click', () => $('snd').setAttribute('aria-pressed', Scene.sound()));
-function start() { const c = unpack(location.hash.slice(1)); $('make').hidden = !!c; card(c || { m: 0, to: '', from: '' }); }
-addEventListener('hashchange', () => { start(); scrollTo(0, 0); });
+function start() { const c = unpack(location.hash.slice(1)); $('make').hidden = !!c; card(c || { m: 0, to: '', from: '' }); if (location.hash === '#make') make(); }   // #make: 홈 팝업에서 바로 만들기로
+addEventListener('hashchange', () => { scrollTo(0, 0); start(); });
 start();
 }
 </script>
