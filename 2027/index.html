@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 새해 인사 · josung.kr</title>
+<meta name="claude:search" content="2027 새해 인사 카드(연하장). 밤바다 위의 별을 누르면 불꽃이 받는 사람 이름과 2027을 그리고, 바다에서 해가 떠오른 뒤 한지에 쓴 손글씨 편지가 나온다. 아래에서 이름을 넣어 내 카드를 만들어 링크로 보낼 수 있다. 지폐를 물고 달리는 붉은 양과 아기 양, 바닷가 소나무, 불꽃 소리와 음악이 있다.">
+<meta name="description" content="별을 누르면 새해 인사가 열려요.">
+<meta property="og:title" content="새해 인사가 도착했습니다">
+<meta property="og:description" content="별을 누르면 새해 인사가 열려요">
+<meta property="og:url" content="https://josung.kr/2027/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://josung.kr/assets/og/2027.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://josung.kr/2027/">
+<meta name="theme-color" content="#070A20">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* hand.woff2: 조성폰트 시험판 v0.2에서 이 페이지 문구에 쓰는 글자만 뽑은 것. 문구를 바꾸면 다시 뽑을 것(_tools/gen-2027-font.py) */
+@font-face{font-family:JosungHand;src:url(hand.woff2) format("woff2");font-display:swap}
+:root{--hanji:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%22420%22%3E%3Cfilter id=%22a%22 x=%220%22 y=%220%22 width=%221%22 height=%221%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.012 .09%22 numOctaves=%224%22 seed=%224%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .18 .34 0 0 0 -.12%22/%3E%3C/filter%3E%3Cfilter id=%22b%22 x=%220%22 y=%220%22 width=%221%22 height=%221%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.7%22 numOctaves=%222%22 seed=%229%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .15 .5 0 0 0 -.2%22/%3E%3C/filter%3E%3Crect width=%22420%22 height=%22420%22 filter=%22url(%23a)%22/%3E%3Crect width=%22420%22 height=%22420%22 filter=%22url(%23b)%22/%3E%3C/svg%3E");color-scheme:light;--deep:#070A20;--wine:#35102F;--gold:#FFD48A;--cream:#FFF3DE;--ink:#2A1720;--seal:#C22A2A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wine);color:var(--cream);font:17px/1.65 "Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,p{margin:0}
+h1,h2,.to{font-family:"Gowun Batang",serif;font-weight:700}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+#scene{position:relative;height:100vh;height:100svh;min-height:540px;overflow:hidden;background:linear-gradient(#050719,#1B1846 72%,#0B0D2A 73%);user-select:none;-webkit-user-select:none}
+.nogl.open #scene{background:linear-gradient(#26306B,#8E4480 40%,#F2736A 62%,#FFC07A 73%,#5A2A55 73.2%)}
+#bg,#fx,#cliff{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.words{position:absolute;inset:0 0 auto;padding:clamp(56px,11vh,120px) 20px 0;text-align:center;text-shadow:0 1px 18px #0508207a}
+.to{font-size:clamp(21px,5.4vw,28px);overflow-wrap:anywhere}
+#closed h1{margin-top:10px;font-size:clamp(30px,8.2vw,54px);line-height:1.25}
+#closed{transition:opacity .7s}
+.go #closed{opacity:0;pointer-events:none}
+#star{position:absolute;left:50%;top:42svh;width:150px;height:150px;margin:-75px 0 0 -75px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;animation:float 4.5s ease-in-out infinite;touch-action:manipulation}
+#star svg{width:100%;height:100%;overflow:visible}
+.go #star{animation:gone .5s ease-in both}
+@keyframes float{50%{transform:translateY(-9px) rotate(5deg)}}
+@keyframes gone{to{transform:scale(.05) rotate(140deg);opacity:0}}
+.hint{position:absolute;left:0;right:0;top:calc(42svh + 92px);font-weight:500;font-size:18px}
+#make{position:absolute;left:50%;transform:translateX(-50%);top:calc(42svh + 124px);padding:10px 14px;border:0;background:none;color:var(--gold);text-decoration:underline;text-underline-offset:4px;cursor:pointer;white-space:nowrap}
+#opened{pointer-events:none}
+#opened>*{opacity:0;transition:opacity 1.6s}
+.lit #opened>*{opacity:1}
+.year{display:block;margin-top:2px;font-size:clamp(84px,25vw,168px);line-height:1;text-shadow:0 0 34px #FFB45A80}
+.hello{display:block;margin-top:clamp(8px,1.6vh,18px);font-family:"Nanum Pen Script",cursive;font-size:clamp(46px,13vw,84px);line-height:1.15}
+.host .hello,.host .note,.host .sign,.host .seal{font-family:JosungHand,"Nanum Pen Script",cursive}
+.host .hello{font-size:clamp(34px,9.8vw,68px)}
+/* 붉은 양과 아기 양: 대표님이 뽑으신 그림에서 오려 냄. 왼쪽에서 달려 들어와 해 앞에서 계속 뜀 */
+#herd{position:absolute;left:55%;bottom:calc(var(--ground,16vh) - 1.6vh);width:min(70vw,40vh);transform:translateX(-50%);visibility:hidden;pointer-events:none}
+#herd>span{display:block}
+#herd img{display:block;width:100%;height:auto}
+#herd>#lamb{position:absolute;right:86%;bottom:-3%;width:31%}
+#herd>span::before{content:"";position:absolute;left:8%;right:20%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#12040fd0,#12040f00)}
+#herd>#lamb::before{left:4%;right:4%;height:16%;bottom:-6%}
+#herd img{position:relative}
+.herd #herd{visibility:visible}
+.herd #herd>span{animation:come 3.2s cubic-bezier(.22,.75,.3,1) both}
+.herd #herd>#lamb{animation-duration:3.9s}
+.herd #herd img{animation:gallop .92s cubic-bezier(.4,0,.6,1) infinite alternate}
+.herd #herd #lamb img{animation-duration:.62s}
+@keyframes come{from{transform:translateX(-120vw)}}
+@keyframes gallop{from{transform:translateY(0) rotate(4deg)}to{transform:translateY(-11%) rotate(-5deg)}}
+/* 글씨가 써지는 느낌: 한 글자씩 왼쪽에서 오른쪽으로 드러남 */
+.w{display:inline-block;white-space:pre;padding:.15em .06em;margin:-.15em -.06em}
+.w{clip-path:inset(0 100% 0 0)}
+.ink .w{animation:ink .3s linear calc(var(--i)*var(--s,.13s)) both}
+@keyframes ink{to{clip-path:inset(0 0 0 0)}}
+#read{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 22px;border:1.5px solid var(--gold);border-radius:99px;background:#1a0d2ab3;color:var(--cream);font-weight:500;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1s,visibility 0s 1s;white-space:nowrap}
+.cue #read{opacity:1;visibility:visible;transition:opacity 1s}
+#snd{position:absolute;top:12px;right:12px;width:46px;height:46px;padding:11px;border:0;border-radius:50%;background:#0709207a;color:var(--cream);cursor:pointer}
+#snd svg{display:block;width:100%}
+#snd[aria-pressed=false] .on,#snd[aria-pressed=true] .off{display:none}
+
+#letter{padding:clamp(40px,8vw,88px) 16px clamp(56px,9vw,104px);background:linear-gradient(#35102F,#7A1F35 55%,#A62C35)}
+.paper{position:relative;max-width:660px;margin:0 auto;padding:clamp(34px,7.5vw,64px) clamp(26px,7vw,60px) clamp(30px,6vw,52px);color:var(--ink);background:#FBF1DC var(--hanji) 0 0/420px;border-radius:3px;box-shadow:0 1px 0 #fff8 inset,0 26px 50px -18px #1a0414b0}
+.paper::before{content:"";position:absolute;inset:12px;border:1px solid #B98A3E;outline:1px solid #B98A3E66;outline-offset:-5px;pointer-events:none}
+.note{font-family:"Nanum Pen Script",cursive;font-size:clamp(28px,7.6vw,38px);line-height:1.5}
+.host .note{font-size:clamp(20.5px,5.9vw,31px);line-height:1.9}
+.note span.l{display:block}
+.end{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:clamp(24px,5vw,40px)}
+.end img{width:clamp(116px,32vw,168px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid #FBF1DC;box-shadow:0 0 0 1.5px #B98A3E,0 10px 22px -8px #5b2a1a}
+#face.yang{border:0;border-radius:0;box-shadow:none;object-fit:contain;aspect-ratio:auto}
+.who{display:flex;align-items:center;gap:12px;margin-left:auto}
+.sign{font-family:"Nanum Pen Script",cursive;font-size:38px;line-height:1.2;overflow-wrap:anywhere}
+.host .sign{font-size:clamp(28px,7.6vw,38px);white-space:nowrap}
+.seal{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:7px;background:var(--seal);color:#FBF1DC;font:23px/1 "Gowun Batang",serif;writing-mode:vertical-rl;box-shadow:inset 0 0 0 3px var(--seal),inset 0 0 0 4.5px #FBF1DC;transform:rotate(-4deg)}
+.host .seal{font-size:19px}
+.stamped .seal{animation:stamp .45s cubic-bezier(.3,1.5,.5,1) 2.6s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-14deg) scale(2.2)}}
+
+#send{background:var(--deep);padding:clamp(52px,8vw,92px) 16px 40px}
+#send>*{max-width:660px;margin-inline:auto}
+#send h2{font-size:clamp(29px,7.4vw,42px);line-height:1.25}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;margin-top:26px!important}
+label,legend{display:block;padding:0;margin-bottom:8px;font-weight:500}
+input[type=text]{width:100%;height:54px;padding:0 16px;border:2px solid transparent;border-radius:10px;background:var(--cream);color:var(--ink);font-size:18px}
+fieldset{grid-column:1/-1;margin:0;padding:0;border:0}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pick label{position:relative;margin:0}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:grid;place-items:center;height:50px;border-radius:10px;border:1.5px solid #555B93;font-weight:500}
+.pick input:checked+span{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
+.pick input:focus-visible+span{outline:3px solid var(--cream);outline-offset:2px}
+.btns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.btns button{height:58px;border-radius:12px;border:1.5px solid var(--cream);background:none;color:var(--cream);font-weight:700;cursor:pointer}
+.btns .send{background:#C5303A;border-color:#C5303A}
+#say{grid-column:1/-1;min-height:28px}
+#say input{margin-top:8px;font-size:16px}
+footer{margin-top:28px!important;padding-top:18px;border-top:1px solid #2C3164}
+footer a{color:var(--gold);display:inline-block;padding:10px 0}
+@media(max-width:400px){.pick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:620px){#star{width:112px;height:112px;margin:-56px 0 0 -56px;top:47svh}.hint{top:calc(47svh + 62px)}#make{top:calc(47svh + 90px)}.words{padding-top:44px}.year{font-size:clamp(70px,20vw,110px)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.w{clip-path:none}}
+</style>
+</head>
+<body class="host">
+<main>
+<section id="scene">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <canvas id="cliff" aria-hidden="true"></canvas>
+  <div id="herd" aria-hidden="true"><span><img src="yang.webp" width="860" height="613" alt=""></span><span id="lamb"><img src="agi.webp" width="300" height="264" alt=""></span></div>
+  <div class="words" id="opened" hidden>
+    <p class="to" data-to></p>
+    <h1><span class="year">2027</span><span class="hello" id="hello"></span></h1>
+  </div>
+  <div id="closed">
+    <div class="words"><p class="to" data-to></p><h1>새해 인사가 도착했습니다</h1></div>
+    <button id="star" type="button" aria-label="별을 눌러 새해 인사 열기"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 52L50.0 5.0L61.8 35.8Z" fill="#FFF6D8" stroke="#FFF6D8" stroke-width=".4"/><path d="M50 52L61.8 35.8L94.7 37.5Z" fill="#FFE3A0" stroke="#FFE3A0" stroke-width=".4"/><path d="M50 52L94.7 37.5L69.0 58.2Z" fill="#F0A94A" stroke="#F0A94A" stroke-width=".4"/><path d="M50 52L69.0 58.2L77.6 90.0Z" fill="#D98A34" stroke="#D98A34" stroke-width=".4"/><path d="M50 52L77.6 90.0L50.0 72.0Z" fill="#FFD27A" stroke="#FFD27A" stroke-width=".4"/><path d="M50 52L50.0 72.0L22.4 90.0Z" fill="#E79A3C" stroke="#E79A3C" stroke-width=".4"/><path d="M50 52L22.4 90.0L31.0 58.2Z" fill="#FFE9B4" stroke="#FFE9B4" stroke-width=".4"/><path d="M50 52L31.0 58.2L5.3 37.5Z" fill="#F6BE62" stroke="#F6BE62" stroke-width=".4"/><path d="M50 52L5.3 37.5L38.2 35.8Z" fill="#FFF1C6" stroke="#FFF1C6" stroke-width=".4"/><path d="M50 52L38.2 35.8L50.0 5.0Z" fill="#FFDB92" stroke="#FFDB92" stroke-width=".4"/></svg></button>
+    <p class="hint" style="text-align:center">별을 눌러 보세요</p>
+    <button id="make" type="button" hidden>내 카드 만들기</button>
+  </div>
+  <button id="read" type="button">편지 읽기</button>
+  <button id="snd" type="button" aria-label="소리" aria-pressed="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500Z" fill="currentColor"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+</section>
+
+<div id="rest" hidden>
+  <section id="letter"><div class="paper" id="paper">
+    <p class="note" id="note"></p>
+    <div class="end"><img id="face" src="/assets/host.webp" width="168" height="168" alt="잔을 들어 건배하는 호스트 조성"><div class="who"><p class="sign" id="sign"></p><span class="seal" id="seal" aria-hidden="true"></span></div></div>
+  </div></section>
+
+  <section id="send">
+    <h2>나도 새해 인사 보내기</h2>
+    <form id="form" autocomplete="off">
+      <div><label for="f-to">받는 사람</label><input id="f-to" type="text" maxlength="12"></div>
+      <div><label for="f-from">보내는 사람</label><input id="f-from" type="text" maxlength="12" required></div>
+      <fieldset><legend>누구에게 보내나요?</legend><div class="pick" id="pick"></div></fieldset>
+      <div class="btns"><button type="button" id="look">미리 보기</button><button class="send" id="go">링크 보내기</button></div>
+      <p id="say" role="status"></p>
+    </form>
+    <footer><a href="https://josung.kr/">조성의 집, josung.kr 놀러 가기</a></footer>
+  </section>
+</div>
+</main>
+<script src="scene.js"></script>
+<script>
+{
+/* 카드 내용은 주소의 # 뒤에만 담깁니다: base64url("종류\n받는 사람\n보내는 사람"). 서버나 방문 통계로는 가지 않습니다.
+   보내는 사람이 없거나 '조성'이면 호스트 카드(손글씨·그림). 편지 글은 정해진 네 가지뿐이라, 남이 호스트 이름으로 다른 말을 넣을 수 없습니다. */
+const CARDS = [
+  { k:'고객·어른', s:'님께', h:'새해 복 많이 받으세요', t:'지난 한 해 고마웠습니다.\n새해에는 하시는 일마다 잘되고\n웃을 일이 더 많기를 바랍니다.\n무엇보다 건강하세요.' },
+  { k:'친구', s:'에게', h:'새해 복 많이 받아', t:'지난 한 해 고마웠다.\n올해는 우리 더 자주 보자.\n아프지 말고,\n좋은 일만 가득해라.' },
+  { k:'가족', s:'에게', h:'새해 복 많이 받아요', t:'늘 내 편이 되어 줘서 고마워요.\n새해에도 우리 건강하게,\n맛있는 거 많이 먹고\n많이 웃어요.' },
+  { k:'동료', s:'님께', h:'새해 복 많이 받으세요', t:'지난 한 해 함께해서 든든했습니다.\n새해에도 같이 잘해 봅시다.\n하는 일마다\n잘 풀리길 바랍니다.' }
+];
+const HOST = '조성', $ = id => document.getElementById(id), root = document.body;
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clean = s => [...String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim()].slice(0, 12).join('');
+const pack = c => btoa(String.fromCharCode(...new TextEncoder().encode([c.m, c.to, c.from].join('\n')))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function unpack(h) {
+  try {
+    const b = atob(h.replace(/-/g, '+').replace(/_/g, '/'));
+    const a = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(b, x => x.charCodeAt(0))).split('\n');
+    if (a.length === 3 && CARDS[a[0]]) return { m: +a[0], to: clean(a[1]), from: clean(a[2]) };
+  } catch (_) {}
+  return null;
+}
+const toLine = c => !c.to ? '당신에게' : /(에게|께)$/.test(c.to) ? c.to : /님$/.test(c.to) ? c.to + '께' : c.to + CARDS[c.m].s;
+
+
+/* 카드 채우기 */
+const FACE = $('face').getAttribute('src');
+const ink = (el, text) => { let i = 0; el.replaceChildren(...text.split('\n').map(line => { const l = document.createElement('span'); l.className = 'l'; l.append(...[...line].map(ch => { const w = document.createElement('span'); w.className = 'w'; w.textContent = ch; w.style.setProperty('--i', i++); return w; })); return l; })); el.setAttribute('aria-label', text); };
+function show(c) {
+  const k = CARDS[c.m], mine = !c.from || c.from === HOST;
+  root.classList.toggle('host', mine);
+  document.querySelectorAll('[data-to]').forEach(e => e.textContent = toLine(c));
+  ink($('hello'), k.h); ink($('note'), k.t); $('note').style.setProperty('--s', '.045s');
+  $('sign').textContent = (mine ? HOST : c.from) + (c.m === 1 || c.m === 2 ? '' : ' 드림');
+  $('seal').textContent = mine ? HOST : '복';
+  const f = $('face'); f.src = mine ? FACE : 'yang.webp'; f.alt = mine ? '잔을 들어 건배하는 호스트 조성' : '지폐를 물고 달리는 붉은 양'; f.classList.toggle('yang', !mine);
+}
+let later = [];
+const at = (s, f) => later.push(setTimeout(f, s * 1000));
+function close() {
+  later.forEach(clearTimeout); later = [];
+  root.classList.remove('open', 'go', 'lit', 'cue', 'herd'); $('hello').classList.remove('ink');
+  $('note').classList.remove('ink'); $('paper').classList.remove('stamped');
+  $('closed').hidden = false; $('opened').hidden = true; $('rest').hidden = true; $('snd').hidden = true;
+  Scene.night();
+}
+function open(quiet) {
+  $('opened').hidden = false; $('rest').hidden = false; root.classList.add('open', 'go');
+  const all = () => { root.classList.add('lit', 'cue', 'herd'); $('hello').classList.add('ink'); };
+  at(quiet ? 0 : .8, () => $('closed').hidden = true);
+  if (quiet || still) { all(); Scene.day(); }
+  else {
+    $('snd').hidden = false;
+    Scene.play(toLine(shown));
+    at(9.1, () => root.classList.add('lit'));
+    at(10.2, () => $('hello').classList.add('ink'));
+    at(11.6, () => root.classList.add('herd'));
+    at(14, () => root.classList.add('cue'));
+  }
+  seen.observe($('paper'));
+}
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { $('note').classList.add('ink'); $('paper').classList.add('stamped'); seen.disconnect(); } }), { threshold: .3 });
+
+/* 만들기 */
+$('pick').innerHTML = CARDS.map((k, i) => `<label><input type="radio" name="m" id="m${i}" value="${i}"${i ? '' : ' checked'}><span>${k.k}</span></label>`).join('');
+try { $('f-from').value = clean(localStorage.getItem('ny-from')); } catch (_) {}
+const form = $('form'), say = t => $('say').textContent = t;
+function read() {
+  const from = clean($('f-from').value), c = { m: +form.elements.m.value, to: clean($('f-to').value), from: from === HOST ? '' : from };
+  if (!from) { say('보내는 사람 이름을 적어 주세요.'); $('f-from').focus(); return null; }
+  try { localStorage.setItem('ny-from', from); } catch (_) {}
+  return c;
+}
+/* 카톡에는 주소만 보내야 긴 주소 대신 그림 카드(og:image)만 보임. 다른 글을 함께 넣지 말 것 */
+const link = c => 'https://josung.kr/2027/#' + pack(c);
+function copy(url) {
+  const ok = () => say('링크를 복사했어요. 카톡에 붙여 넣으세요.');
+  const no = () => { say('아래 주소를 꾹 눌러 복사하세요.'); const i = document.createElement('input'); i.type = 'text'; i.readOnly = true; i.value = url; i.setAttribute('aria-label', '카드 링크'); $('say').append(i); i.select(); };
+  navigator.clipboard?.writeText ? navigator.clipboard.writeText(url).then(ok, no) : no();
+}
+form.addEventListener('submit', e => {
+  e.preventDefault(); const c = read(); if (!c) return; const url = link(c);
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ url }).then(() => say('보냈으면 받는 사람만 바꿔 또 보낼 수 있어요.'), x => { if (x?.name !== 'AbortError') copy(url); });
+  else copy(url);
+});
+form.addEventListener('invalid', e => { e.preventDefault(); say('보내는 사람 이름을 적어 주세요.'); $('f-from').focus(); }, true);
+form.addEventListener('input', () => say(''));
+$('look').addEventListener('click', () => { const c = read(); if (!c) return; card(c); scrollTo(0, 0); });
+
+let shown;
+function card(c) { shown = c; close(); show(c); }
+$('star').addEventListener('click', () => { if (!root.classList.contains('open')) open(); });
+$('make').addEventListener('click', () => { open(true); $('send').scrollIntoView(); });
+$('read').addEventListener('click', () => $('letter').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }));
+$('scene').addEventListener('click', e => { if (root.classList.contains('lit') && !still && !e.target.closest('button')) Scene.launch(e.clientX, e.clientY); });
+$('snd').addEventListener('click', () => $('snd').setAttribute('aria-pressed', Scene.sound()));
+function start() { const c = unpack(location.hash.slice(1)); $('make').hidden = !!c; card(c || { m: 0, to: '', from: '' }); }
+addEventListener('hashchange', () => { start(); scrollTo(0, 0); });
+start();
+}
+</script>
+<script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
