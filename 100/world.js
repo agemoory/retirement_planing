@@ -25,7 +25,7 @@ let W3P='m';const INK='#2a1f2d',SKIN='#ffd2ab';
 
 // ---------- 사람 ---------- 키 약 1.6, 발이 원점. o 는 art.js 의 hero()/mate() 와 같은 모양
 const bodyG=()=>G('body',()=>new T.LatheGeometry([[0,0],[.25,0],[.31,.05],[.33,.14],[.3,.32],[.23,.5],[.15,.58],[0,.6]].map(a=>new T.Vector2(...a)),28));
-function person(o,x=0,z=0,k=1,ry=0){const F=o.fit||0,old=o.old?1:0,SK=o.old?'#f3c9a6':F<-.4?'#f1d9c0':SKIN,g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(k);g.rotation.y=ry;
+function person(o,x=0,z=0,k=1,ry=0){const F=o.fit||0,old=o.old?1:0,SK=o.pale?'#e4e6ee':o.face==='mad'?'#ff9f86':o.old?'#f3c9a6':F<-.4?'#f1d9c0':SKIN,g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(k);g.rotation.y=ry;
  const leg=o.leg||'#34324f',L=new T.Group();g.add(L);
  for(const s of[-1,1]){cap(L,.095,.17,leg,s*.13,.22,0);ball(L,.13,o.shoe||'#2b2430',s*.135,.07,.05,{s:[.9,.6,1.3]})}
  const b=new T.Group();b.position.y=.3;g.add(b);put(b,bodyG(),o.c,0,0,0,{s:[1+(F<0?-F*.3:F*.1),1,.82+(F<0?-F*.38:0)]});
@@ -41,10 +41,11 @@ function person(o,x=0,z=0,k=1,ry=0){const F=o.fit||0,old=o.old?1:0,SK=o.old?'#f3
   else if(f==='love')heart(h,'#ff3f5f',X,.13,.36,.115,{ns:1});
   else if(f==='wow'){ball(h,.092,'#ffffff',X,.145,.325,{s:[1,1.1,.5],ns:1});ball(h,.038,ink,X,.145,.372,{ns:1})}
   else{ball(h,.05,ink,X,.125,.352,{s:[1,1.25,.55],ns:1});ball(h,.016,glow('#ffffff',.6),X+.018,.15,.382,{ns:1})}
-  cap(h,.014,.07,o.h==='#ece8ea'?'#cfc8cc':INK,X,f==='wow'?.29:.24,.335,{r:[-.35,0,PI/2+(f==='sad'?-s*.45:-s*.12)],ns:1})}
+  cap(h,.014,.07,o.h==='#ece8ea'?'#cfc8cc':INK,X,f==='wow'?.29:.24,.335,{r:[-.35,0,PI/2+(f==='sad'?-s*.45:f==='mad'?s*.5:-s*.12)],ns:1})}
  if(f==='joy'||f==='love'){ball(h,.085,'#8e2f2a',0,-.06,.352,{s:[1,.75,.35],ns:1});ball(h,.05,'#ff8a86',0,-.09,.366,{s:[1,.5,.4],ns:1});box(h,.13,.03,.03,'#ffffff',0,-.018,.375,{rad:.01,ns:1})}
  else if(f==='wow')ball(h,.055,'#8e2f2a',0,-.075,.362,{s:[.9,1.3,.4],ns:1});
  else if(f==='sad'){tor(h,.055,.015,'#8e2f2a',0,-.12,.36,{arc:PI,ns:1});ball(h,.04,M('#6cc3ff',{roughness:.1}),.215,.0,.355,{s:[.8,1.3,.6],ns:1})}
+ else if(f==='mad')box(h,.17,.075,.04,'#8e2f2a',0,-.09,.352,{rad:.03,ns:1}),box(h,.13,.03,.03,'#ffffff',0,-.085,.372,{rad:.01,ns:1});
  else if(f==='meh')cap(h,.014,.1,'#8e2f2a',0,-.08,.362,{r:[0,0,PI/2],ns:1});
  else tor(h,.06,.015,'#8e2f2a',0,-.035,.365,{arc:PI,r:[.15,0,PI],ns:1});
  if(F<-.35)for(const s of[-1,1])ball(h,.055,M('#a58ba8',{transparent:true,opacity:.6}),s*.145,.045,.352,{s:[1.2,.45,.3],ns:1});const ch=o.ch;if(ch!=null){if(ch>.55)for(const[a,q,z]of[[-.64,.44,.13],[.64,.3,.1],[.5,.6,.08],[-.52,-.02,.08]].slice(0,ch>.75?4:2))star(h,glow('#fff6c8',.8),a,q,.12,z,{ns:1});
@@ -260,7 +261,7 @@ function frame(t){const{cam}=R,a=performance.now()-R.t0,vis=R.el.clientHeight/R.
  if(R.tag){if(R.npc){dm.position.set(0,1.27*R.npc.scale.y,0);const p=R.npc.localToWorld(new T.Vector3(0,1.27,0)).project(cam);R.tag.style.transform=`translate(${(p.x+1)/2*R.el.clientWidth}px,${(1-p.y)/2*R.el.clientHeight}px)`;R.tag.style.setProperty('--r',R.el.clientHeight*.155*R.npc.scale.y/Math.tan(cam.fov*PI/360)/1.0/Math.max(1,-R.npc.position.z)*1.15+'px')}R.tag.classList.toggle('on',!!R.npc)}
  R.r.render(R.s,cam)}
 let last=0,slow=0;const t0=performance.now();
-function loop(n){requestAnimationFrame(loop);if(document.hidden||n-last<(slow>11?50:30)||document.body.classList.contains('menu'))return;last=n;const a=performance.now();frame(calm?1:(n-t0)/1000);if(performance.now()-a>30&&++slow===12){R.r.setPixelRatio(1);size()}}
+function loop(n){requestAnimationFrame(loop);if(document.hidden||n-last<(slow>11?(API.tick?24:50):API.tick?12:30)||document.body.classList.contains('menu'))return;const dt=Math.min(.05,(n-last)/1000);last=n;const a=performance.now();if(!API.tick||!API.tick((n-t0)/1000,dt))frame(calm?1:(n-t0)/1000);if(performance.now()-a>30&&++slow===12){R.r.setPixelRatio(1);size()}}
 const icons={};
 const API={info:()=>({...R.r.info.render}),who:(k,id)=>(BYID[id]||VIEW[k]||[])[1],
  view(v){stage(v);frame((performance.now()-t0)/1000)},
@@ -269,3 +270,5 @@ const API={info:()=>({...R.r.info.render}),who:(k,id)=>(BYID[id]||VIEW[k]||[])[1
  shot(s,w,h){const c=new T.Scene();c.environment=R.env;c.environmentIntensity=.6;const t=clamp((s.age-30)/70,0,1);sun(c,t<.5?'#fff6e6':t<.85?'#ffc79a':'#aebcff',2.5,-4.5+t*7,8,6.5,6.2,2048);c.add(new T.HemisphereLight('#dbeaff','#ffdcb8',.6));const[a,b]=sky(s.age);c.background=null;const g=buildWorld(s,(s.age-30)%4);c.add(g);const m=new T.PerspectiveCamera(25,w/h,1,60);m.position.set(0,5.6,17.3);m.lookAt(0,1.55,.2);const p=R.r.getPixelRatio();R.r.setPixelRatio(1);R.r.setSize(w,h,false);const k=document.createElement('canvas');k.width=w;k.height=h;const q=k.getContext('2d'),x=q.createLinearGradient(0,0,0,h);x.addColorStop(0,a);x.addColorStop(1,b);
   const tx=new T.CanvasTexture((()=>{const z=document.createElement('canvas');z.width=4;z.height=256;const y=z.getContext('2d'),e=y.createLinearGradient(0,0,0,256);e.addColorStop(0,a);e.addColorStop(1,b);y.fillStyle=e;y.fillRect(0,0,4,256);return z})());tx.colorSpace=T.SRGBColorSpace;c.background=tx;R.r.render(c,m);q.drawImage(R.r.domElement,0,0);tx.dispose();free(g);R.r.setPixelRatio(p);size();return k}};
 try{await Promise.race([document.fonts.load('40px Jua','압류행복빌라옥탑백세마을경축재개발확정송금하기호선급행등LOTTO0123456789₩Z!월세완납야근은사랑이아닙니다번역출근두루치제육오늘도수고만가격시인생편의점대상담.'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});init(document.getElementById('scene'));window.W3=API;requestAnimationFrame(loop);dispatchEvent(new Event('w3'))}catch(e){console.warn('3D를 쓸 수 없어 평면 그림으로 보여요',e);window.W3=null}
+
+export{T,PI,M,G,glow,put,box,ball,cyl,cap,tor,cone,heart,star,sign,person,dog,car,tree,wins,grid,side,hands,free,live,stage,frame,size,table,PROP,CAST,R,calm};
