@@ -9,15 +9,11 @@
 <meta property="og:description" content="보험 얘기 아니어도 괜찮습니다. 돈 얘기, 일 얘기, 사는 얘기 다 환영해요.">
 <meta property="og:url" content="https://josung.kr/apply/">
 <meta property="og:type" content="website">
-<<<<<<< HEAD
 <meta property="og:image" content="https://josung.kr/assets/og/apply.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://josung.kr/apply/">
-=======
-<meta property="og:image" content="https://josung.kr/assets/og.jpg">
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <meta property="og:image:width" content="1017">
 <meta property="og:image:height" content="1017">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,14 +21,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1A6B4A">
-<<<<<<< HEAD
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css?v=20261230">
-=======
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css?v=20261210b">
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 </head>
 <body>
 
@@ -42,19 +33,13 @@
 <nav class="nav" aria-label="주 메뉴">
 <a href="/host/">Host</a>
 <a href="/#tools">계산기</a>
-<<<<<<< HEAD
 <a href="/yakgwan/">맞춤약관</a>
-=======
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <a href="/silson/">실손</a>
 <a href="/coverage/">보장분석</a>
 <a href="/#suremate">슈어메이트</a>
 <a href="/#contents">콘텐츠</a>
-<<<<<<< HEAD
 <a href="/#games">게임</a>
 <a href="/bucket/">버킷리스트</a>
-=======
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <a href="/font/">폰트</a>
 <a href="/prompter/">프롬프터</a>
 <a href="/apply/" aria-current="page">신청</a>
@@ -238,15 +223,12 @@
 
   function val(name) { var el = form.elements[name]; return el ? String(el.value || '').trim() : ''; }
 
-<<<<<<< HEAD
   // 연락처: 숫자가 모자란 번호를 잡아냄(010은 11자리, 회사 번호·내선은 그대로 통과)
   function badPhone(v) {
     var d = v.replace(/^\s*\+82[-\s]?0?/, '0').replace(/\D/g, '');
     return d.length < 8 || (/^010/.test(d) && d.length < 11) || (/^01[16789]/.test(d) && d.length < 10);
   }
 
-=======
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     clearErrors();
@@ -255,10 +237,7 @@
     if (lec && !val('org')) { err('e-org', '기관·회사명을 적어주세요.'); first = first || 'f-org'; }
     if (!val('name')) { err('e-name', '이름을 적어주세요.'); first = first || 'f-name'; }
     if (!val('phone')) { err('e-phone', '연락받을 번호를 적어주세요.'); first = first || 'f-phone'; }
-<<<<<<< HEAD
     else if (badPhone(val('phone'))) { err('e-phone', '번호가 모자란 것 같아요. 다시 확인해 주세요.'); first = first || 'f-phone'; }
-=======
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
     if (!form.elements.agree.checked) { err('e-agree', '동의해주셔야 신청할 수 있어요.'); first = first || 'f-agree'; }
     if (first) { document.getElementById(first).focus(); return; }
     if (form.elements.botcheck.checked) return;
@@ -307,10 +286,6 @@
 })();
 </script>
 <script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<<<<<<< HEAD
 <script src="/assets/install.js?v=2" defer></script>
-=======
-<script src="/assets/install.js?v=1" defer></script>
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 </body>
 </html>

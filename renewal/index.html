@@ -9,28 +9,19 @@
 <meta property="og:description" content="납입이 끝나도 실손 갱신 보험료는 적립금에서 계속 빠져요. 적립금이 바닥나는 나이를 미리 확인하세요.">
 <meta property="og:url" content="https://josung.kr/renewal/">
 <meta property="og:type" content="website">
-<<<<<<< HEAD
 <meta property="og:image" content="https://josung.kr/assets/og/renewal.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://josung.kr/renewal/">
-=======
-<meta property="og:image" content="https://josung.kr/assets/og.jpg">
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1A6B4A">
-<<<<<<< HEAD
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css?v=20261230">
-=======
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css?v=20261210b">
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <style>
 .rn-hero{padding:56px 0 28px}
 .rn-hero h1{margin:12px 0 14px;font-family:var(--serif);font-size:40px;line-height:1.3;text-wrap:balance}
@@ -135,10 +126,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 .pn-tbl tr.end td{background:#FDF6EC}
 .cta{margin-top:20px;padding:18px 20px;border-radius:14px;background:var(--accent-light);border:1px solid #C9E0D3;font-size:15.5px}
 .cta p{margin:0}
-<<<<<<< HEAD
 .cta p + p{margin-top:10px}
-=======
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 .cta a{font-weight:700;color:var(--accent-dark)}
 </style>
 </head>
@@ -150,19 +138,13 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <nav class="nav" aria-label="주 메뉴">
 <a href="/host/">Host</a>
 <a href="/#tools">계산기</a>
-<<<<<<< HEAD
 <a href="/yakgwan/">맞춤약관</a>
-=======
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <a href="/silson/">실손</a>
 <a href="/coverage/">보장분석</a>
 <a href="/#suremate">슈어메이트</a>
 <a href="/#contents">콘텐츠</a>
-<<<<<<< HEAD
 <a href="/#games">게임</a>
 <a href="/bucket/">버킷리스트</a>
-=======
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <a href="/font/">폰트</a>
 <a href="/prompter/">프롬프터</a>
 <a href="/apply/">신청</a>
@@ -256,14 +238,9 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <h2 id="h-res">계산 결과</h2>
 <p class="sub">인상률은 가정이에요. 실제 갱신 보험료는 나이·손해율에 따라 해마다 달라요.</p>
 <div id="result"></div>
-<<<<<<< HEAD
 <div class="share" data-share hidden></div>
 
 <div class="cta"><p>실손을 유지할지, 5세대로 옮길지, 다른 갱신형 특약을 정리할지는 이 시점을 보고 정하는 게 좋아요. <a href="/apply/">보험 점검 상담 신청 →</a></p><p id="sw-note" hidden>2013년 3월 이전에 가입한 실손을 5세대로 바꾸면 3년 동안 5세대 보험료의 절반을 깎아 주는 전환 할인을 <b>2027년 5월 22일까지</b> 신청할 수 있어요. 받는 돈이 얼마나 달라지는지부터 확인해 보세요. <a href="/silson/">실손 계산기로 비교하기 →</a></p></div>
-=======
-
-<div class="cta"><p>실손을 유지할지, 5세대로 옮길지, 다른 갱신형 특약을 정리할지는 이 시점을 보고 정하는 게 좋아요. <a href="/apply/">보험 점검 상담 신청 →</a></p></div>
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 
 <div class="disc">
 <p><b>보험사가 계산해 주는 금액이 아니라, 넣은 숫자로 추정해 보는 계산기예요.</b> 실제 적립금과 갱신 보험료는 보험사에서 꼭 확인하세요.</p>
@@ -291,10 +268,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var box = $('result'), RATE = 5;
-<<<<<<< HEAD
   $('sw-note').hidden = new Date() >= new Date(2027, 4, 23);   // 전환 할인 신청이 끝나면 안내가 저절로 사라짐
-=======
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
   var TODAY = (function () { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
 
   function digits(el) { return Number(String(el.value).replace(/[^\d]/g, '')) || 0; }
@@ -424,11 +398,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 
     // 갱신 시점 표
     h += '<div class="full"><h3>갱신 때마다 한눈에 보기</h3><p class="cap">갱신 달 기준, 연 ' + RATE + '% × ' + cyc + '년 인상 가정. 색칠된 줄부터 따로 더 내요.</p>';
-<<<<<<< HEAD
     h += '<div class="tbl-wrap" tabindex="0"><table class="pn-tbl"><thead><tr><th>갱신</th><th>나이</th><th class="r">갱신형 특약 보험료</th><th class="r">내가 내는 돈(월)</th><th class="r">적립금</th></tr></thead><tbody>';
-=======
-    h += '<div class="tbl-wrap"><table class="pn-tbl"><thead><tr><th>갱신</th><th>나이</th><th class="r">갱신형 특약 보험료</th><th class="r">내가 내는 돈(월)</th><th class="r">적립금</th></tr></thead><tbody>';
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
     var shown = {};
     r.rows.forEach(function (x, i) {
       var isRen = (mdiff(start, x.d) % (cyc * 12) === 0), isFirst = i === 0, isPE = +x.d === +r.payEndAt, isEx = ex && +x.d === +ex;
@@ -451,7 +421,6 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
   function fmtMoney(el) { var raw = String(el.value).replace(/[^\d]/g, ''); el.value = raw ? Number(raw).toLocaleString('ko-KR') : ''; }
   ['in-prem', 'in-sv', 'in-ren', 'in-fund'].forEach(function (id) { $(id).addEventListener('input', function () { fmtMoney(this); render(); }); });
   ['in-birth', 'in-start', 'in-pay', 'in-cyc', 'in-endage'].forEach(function (id) { $(id).addEventListener('input', render); });
-<<<<<<< HEAD
   function setRate(v) {
     RATE = v; $('rate-chips').querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.r === v)); });
   }
@@ -476,22 +445,12 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
       return true;
     }
   };
-=======
-  $('rate-chips').addEventListener('click', function (e) {
-    var b = e.target.closest('.chip'); if (!b) return; RATE = +b.dataset.r;
-    this.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render();
-  });
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(render, 150); });
   render();
 })();
 </script>
 <script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<<<<<<< HEAD
 <script src="/assets/share.js?v=1" defer></script>
 <script src="/assets/install.js?v=2" defer></script>
-=======
-<script src="/assets/install.js?v=1" defer></script>
->>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 </body>
 </html>
