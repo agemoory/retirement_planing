@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 /* josung.kr 앱 설치 버튼: 메뉴 끝의 '설치' (폰·태블릿에서는 윗줄 오른쪽)
+=======
+/* josung.kr 앱 설치 버튼: 메뉴 끝의 '설치'
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
    - 안드로이드 크롬 등: 브라우저 설치 창을 바로 띄움
    - 아이폰·아이패드: 사파리 공유 → 홈 화면에 추가 안내
    - 이미 앱으로 열었으면 버튼을 숨김 */
@@ -8,6 +12,7 @@
   }
   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   var nav=document.querySelector('.site-header .nav');
+<<<<<<< HEAD
   if(!nav)return;
   // 한 줄로 밀어 보는 메뉴에서 지금 페이지 이름이 가려지지 않게
   var cur=nav.querySelector('[aria-current]');
@@ -20,6 +25,14 @@
   '.nav-install::after{content:"";position:absolute;inset:-8px -6px}'+
   '.nav-install:hover{background:var(--accent-light,#EAF3EE)}'+
   '@media (max-width:1023px){.nav-install{margin:4px 0 4px auto}}'+
+=======
+  if(!nav||standalone)return;
+
+  var css=document.createElement('style');
+  css.textContent=
+  '.nav .nav-install{font:inherit;font-weight:700;color:var(--accent,#1A6B4A);background:none;border:1px solid currentColor;border-radius:999px;padding:4px 12px;margin:6px 0;cursor:pointer;line-height:1.4}'+
+  '.nav .nav-install:hover{background:var(--accent-light,#EAF3EE)}'+
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
   '.inst-bg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}'+
   '.inst-box{background:#fff;color:#1a1a1a;border-radius:18px;max-width:420px;width:100%;padding:22px 22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:16px;line-height:1.6}'+
   '.inst-box h3{margin:0 0 10px;font-size:19px}'+
@@ -30,7 +43,11 @@
   var btn=document.createElement('button');
   btn.type='button';btn.className='nav-install';btn.textContent='설치';
   btn.setAttribute('aria-label','josung.kr 앱으로 설치');
+<<<<<<< HEAD
   nav.insertAdjacentElement('afterend',btn);
+=======
+  nav.appendChild(btn);
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 
   var deferred=null;
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e});
@@ -49,11 +66,18 @@
     box.appendChild(ol);
     var ok=document.createElement('button');ok.type='button';ok.textContent='알겠어요';box.appendChild(ok);
     bg.appendChild(box);document.body.appendChild(bg);ok.focus();
+<<<<<<< HEAD
     function key(e){if(e.key==='Escape')close()}
     function close(){removeEventListener('keydown',key);bg.remove();btn.focus()}
     ok.addEventListener('click',close);
     bg.addEventListener('click',function(e){if(e.target===bg)close()});
     addEventListener('keydown',key);
+=======
+    function close(){bg.remove();btn.focus()}
+    ok.addEventListener('click',close);
+    bg.addEventListener('click',function(e){if(e.target===bg)close()});
+    addEventListener('keydown',function k(e){if(e.key==='Escape'){close();removeEventListener('keydown',k)}});
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
   }
 
   btn.addEventListener('click',function(){

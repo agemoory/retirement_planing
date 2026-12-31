@@ -9,19 +9,28 @@
 <meta property="og:description" content="기대수명만 정하면 가장 유리한 수령 나이와, 빗나갔을 때 최악의 경우까지 보여드려요.">
 <meta property="og:url" content="https://josung.kr/pension/">
 <meta property="og:type" content="website">
+<<<<<<< HEAD
 <meta property="og:image" content="https://josung.kr/assets/og/pension.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://josung.kr/pension/">
+=======
+<meta property="og:image" content="https://josung.kr/assets/og.jpg">
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1A6B4A">
+<<<<<<< HEAD
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css?v=20261230">
+=======
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/site.css?v=20261210b">
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <style>
 .pn-hero{padding:56px 0 28px}
 .pn-hero h1{margin:12px 0 14px;font-family:var(--serif);font-size:40px;line-height:1.3;text-wrap:balance}
@@ -118,13 +127,19 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <nav class="nav" aria-label="주 메뉴">
 <a href="/host/">Host</a>
 <a href="/#tools">계산기</a>
+<<<<<<< HEAD
 <a href="/yakgwan/">맞춤약관</a>
+=======
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <a href="/silson/">실손</a>
 <a href="/coverage/">보장분석</a>
 <a href="/#suremate">슈어메이트</a>
 <a href="/#contents">콘텐츠</a>
+<<<<<<< HEAD
 <a href="/#games">게임</a>
 <a href="/bucket/">버킷리스트</a>
+=======
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 <a href="/font/">폰트</a>
 <a href="/prompter/">프롬프터</a>
 <a href="/apply/">신청</a>
@@ -178,7 +193,10 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <h2 id="h-res">계산 결과</h2>
 <p class="sub">국민연금은 물가만큼 오르기 때문에, 모든 금액은 오늘 돈 가치로 봐도 돼요.</p>
 <div id="result"></div>
+<<<<<<< HEAD
 <div class="share" data-share hidden></div>
+=======
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 
 <div class="disc">
 <p><b>연금 수령 시점을 정해 드리는 도구가 아니라 비교해 보는 계산기예요.</b> 실제 연금액과 수령 나이는 국민연금공단에서 꼭 확인하세요.</p>
@@ -341,7 +359,11 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 
     // 전체 표
     h += '<div class="full"><h3>기대수명별 한눈에 보기</h3><p class="cap">제때(' + B + '세) 월 ' + monthly(M) + ' 기준. 굵은 선에서 조기와 연기가 바뀌고, 색칠된 줄이 내가 정한 나이예요.</p>';
+<<<<<<< HEAD
     h += '<div class="tbl-wrap" tabindex="0"><table class="pn-tbl"><thead><tr><th>기대수명</th><th>가장 유리한 수령방법</th><th class="r">제때 받기 대비 이득</th><th>빗나가면 최악</th><th class="r">그때 손해</th></tr></thead><tbody>';
+=======
+    h += '<div class="tbl-wrap"><table class="pn-tbl"><thead><tr><th>기대수명</th><th>가장 유리한 수령방법</th><th class="r">제때 받기 대비 이득</th><th>빗나가면 최악</th><th class="r">그때 손해</th></tr></thead><tbody>';
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
     var prevSide = null;
     for (var a = B; a <= MAXAGE; a++) {
       var s = bestFor(B, M, a), gn = cum(B, M, s, a) - cum(B, M, B, a), w = worstFor(B, M, s), side = s < B ? 'e' : 'l';
@@ -370,6 +392,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
   inY.addEventListener('input', function () { fmt(inY); render(); });
   inM.addEventListener('input', function () { fmt(inM); render(); });
   inD.addEventListener('input', render);
+<<<<<<< HEAD
   /* 계산 링크(assets/share.js): /pension/#birthYear=1970&monthly=100&lifeExp=85 */
   window.CALC_LINK = {
     get: function () { return box.querySelector('.big') ? { birthYear: digits(inY), monthly: digits(inM), lifeExp: inD.value } : null; },
@@ -381,12 +404,18 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
       return true;
     }
   };
+=======
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(render, 150); });
   render();
 })();
 </script>
 <script data-goatcounter="https://josung.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<<<<<<< HEAD
 <script src="/assets/share.js?v=1" defer></script>
 <script src="/assets/install.js?v=2" defer></script>
+=======
+<script src="/assets/install.js?v=1" defer></script>
+>>>>>>> 93710f0c (버킷리스트: 비공개 항목 완료 처리)
 </body>
 </html>
