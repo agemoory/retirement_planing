@@ -23,7 +23,7 @@
     '@media (prefers-reduced-motion:no-preference){.ny[open]{animation:ny .45s cubic-bezier(.2,.8,.3,1)}@keyframes ny{from{opacity:0;transform:translateY(26px)}}}';
   var d = document.createElement('dialog');
   d.className = 'ny'; d.setAttribute('aria-labelledby', 'ny-t');
-  d.innerHTML = '<img src="/assets/newyear-popup.jpg" width="800" height="500" alt="해 뜨는 바닷가를 지폐를 물고 달리는 붉은 양과 아기 양">' +
+  d.innerHTML = '<img src="/assets/newyear-popup-bok.jpg" width="800" height="500" alt="해 뜨는 바닷가를 복주머니를 물고 달리는 붉은 양과 아기 양">' +
     '<div><h2 id="ny-t">새해 편지 보내기</h2><p>이름만 적으면 불꽃이 그 이름을 그리는<br>새해 카드가 만들어져요.</p>' +
     '<a href="/2027/#make">내 카드 만들기</a><button type="button" class="no">오늘은 그만 보기</button></div>' +
     '<button type="button" class="x" aria-label="닫기"><svg viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button>';
