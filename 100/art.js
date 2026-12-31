@@ -10,6 +10,7 @@ apt:`<path d="M225 44h74v226h-74z" fill="#f7efe4"/><path d="M280 44h19v226h-19z"
 han:`<path d="M222 270V48l34-30 30 22v230z" fill="#5fa8bd"/><path d="M262 270V22l24 18v230z" fill="#3b7f9a"/><path d="M300 270V22q38-34 76 0v248z" fill="#7cc4d2"/><path d="M350 270V6q16 4 26 16v248z" fill="#4a92ab"/>${wins(232,62,3,10,17,20,9,12,'#c9eef2')}${wins(311,40,4,11,16,20,9,12,'#dff6f7')}`};
 // ---------- 사람 ---------- o: c 옷, h 머리색, long, face(joy ok sad wow love sleep), cane, leg, glasses, wave
 const FACE={
+meh:'<circle cx="-6" cy="-69" r="2.1" fill="#2a1f2d"/><circle cx="7" cy="-69" r="2.1" fill="#2a1f2d"/><path d="M-4-60h9" stroke="#8e2f2a" stroke-width="2"/>',
 joy:'<path d="M-9-70q3-4 6 0M4-70q3-4 6 0" stroke="#2a1f2d" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-6-62q6.500 9 13 0z" fill="#8e2f2a"/>',
 ok:'<circle cx="-6" cy="-69" r="2.100" fill="#2a1f2d"/><circle cx="7" cy="-69" r="2.100" fill="#2a1f2d"/><path d="M-4-61q4.500 4 9 0" stroke="#8e2f2a" stroke-width="2" fill="none" stroke-linecap="round"/>',
 sad:'<circle cx="-6" cy="-68" r="2.100" fill="#2a1f2d"/><circle cx="7" cy="-68" r="2.100" fill="#2a1f2d"/><path d="M-11-75l7 2M12-75l-7 2" stroke="#2a1f2d" stroke-width="1.800"/><path d="M-4-58q4.500-5 9 0" stroke="#8e2f2a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M11-65q-4 6 0 7 4-1 0-7z" fill="#7cc6f2"/>',
@@ -30,7 +31,7 @@ const carS=(c,x=30,y=276,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">
 const cloud=(x,y,k,d)=>`<g transform="translate(${x} ${y}) scale(${k})" opacity=".85"><path class="drift" style="animation-duration:${d}s;animation-delay:-${Date.now()/1000%d}s" d="M0 0q-12 0-12-10t12-10q4-14 20-12 14-10 26 4 16-2 16 14t-14 14z" fill="#fff"/></g>`;
 const tree=(x,y,k,c,c2)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-3 0V-30h6V0z" fill="#6e4a35"/><circle cx="-10" cy="-38" r="14" fill="${c}"/><circle cx="11" cy="-37" r="13" fill="${c}"/><circle cx="0" cy="-50" r="17" fill="${c}"/><circle cx="-5" cy="-54" r="8" fill="${c2}"/></g>`;
 // 혼잣말
-const say=s=>{const a=s.age,L=[];
+const say=s=>{const a=s.age,L=[];if(s.cash<0)return'경고: 통장이 마이너스예요. 어항을 확인하세요';if(s.hp<35)return'몸이 무겁다. 거울을 한번 볼까';if(s.joy<32)return'표정이 굳은 것 같다. 거울을 볼까';if(s.charm<25)return'다들 내 머리만 쳐다본다. 거울을 볼까';
  if(s.cash<200)L.push('통장이 텅… 비었다','라면에 계란은 사치인가','월급날까지 숨만 쉬자');
  if(s.joy<35)L.push('나 요즘 언제 웃었더라','퇴사 짤만 40개 모았다','아무것도 안 하고 싶다');
  if(s.hp<40)L.push('무릎이 비 온다고 한다','계단이 나를 노려본다');
@@ -45,11 +46,12 @@ const say=s=>{const a=s.age,L=[];
  if(a>=60)L.push('나 때는 말이야…','아직 마음은 서른이다');
  if(a>=80)L.push('오늘 하루도 벌었다');
  if(!s.spouse&&!s.gf&&a<50)L.push('소개팅 앱을 또 깔았다');
- if(s.joy>75)L.push('요즘 괜히 웃음이 난다','인생 꽤 할 만하다');
+ if(s.joy>75)L.push('인생은 선택의 연속','요즘 괜히 웃음이 난다','인생 꽤 할 만하다');
  return L[a*7%L.length]||'어떻게든 되겠지'};
 const HAIRC=a=>a<52?'#33262b':a<68?'#8b8288':'#ece8ea';
-const moodF=s=>s.joy<30||s.hp<25?'sad':s.joy>68?'joy':'ok';
-const hero=(s,f)=>({c:s.job==='main'?'#2f4a7d':s.p.life===2?'#7b2d8b':'#e8452c',tie:s.job==='main',h:HAIRC(s.age),long:s.sx==='f',cane:s.age>=78,old:s.age>=65,glasses:s.age>=58,bald:s.age>66&&s.sx!=='f',face:f||moodF(s)});
+// 행복은 표정으로 드러난다
+const moodF=s=>s.joy<30?'sad':s.joy<48?'meh':s.joy>68?'joy':'ok';
+const hero=(s,f)=>({c:s.job==='main'?'#2f4a7d':s.p.life===2?'#7b2d8b':'#e8452c',tie:s.job==='main',h:HAIRC(s.age),long:s.sx==='f',cane:s.age>=78,old:s.age>=65,glasses:s.age>=58,bald:s.age>66&&s.sx!=='f',fit:clamp((s.hp-58)/30,-1,1),ch:s.charm/100,face:f||moodF(s)});
 const mate=(s,f)=>({c:'#f2b632',h:s.age<60?'#5a3527':'#e6e0e2',long:s.sx!=='f',leg:'#5b3a5e',old:s.age>=65,face:f||(s.love<30?'sad':s.love>70?'love':'ok')});
 function drawScene(s,o={}){const a=s.age,[c1,c2]=sky(a),t=(a-30)/70,sx=40+t*320,sy=150-Math.sin(Math.PI*(t*.9+.08))*105,n=a>85,season=o.season??(a-30)%4;
  const G=[['#7cc463','#f7a8c4','#ffd3e1'],['#4fae57','#2f8f4e','#5bbd6b'],['#c9a24a','#e0662f','#f2a03c'],['#e9f1f6','#dfe9ef','#fff']][season],g=mix(G[0],'#2e4a55',clamp((a-74)/40,0,.6));
