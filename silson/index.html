@@ -331,7 +331,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
     '5':  { label: '5세대', range: '2026년 5월 6일부터', desc: '급여는 입원 20%, 통원은 건강보험 본인부담률만큼 부담해요. 비급여는 큰 병(중증)이면 30%, 그 외는 50%를 부담하고, 체외충격파·비급여 주사는 큰 병이 아니면 보장되지 않아요.', sub: '5년마다 재가입. 보험료는 4세대보다 약 30% 낮은 수준으로 알려져 있어요.' }
   };
   var ORDER = ['1', '2a', '2m', '2b', '3', '4', '5'];
-  var FIX = { clinic: 10000, hosp: 15000, general: 20000, tertiary: 20000 };     // 2·3세대 통원 공제
+  var FIX = { clinic: 10000, hosp: 15000, general: 15000, tertiary: 20000 };     // 2·3세대 통원 공제 (실손 약관 표1: 병원과 종합병원이 같은 구간)
   var FIX45 = { clinic: 10000, hosp: 10000, general: 20000, tertiary: 20000 };   // 4·5세대 급여 통원 최소공제
   var NHI = { clinic: 0.3, hosp: 0.4, general: 0.5, tertiary: 0.6 };             // 건강보험 외래 본인부담률(대표값, ⑦을 안 적었을 때)
   var CYCLE = { '2m': 15, '2b': 15, '3': 15, '4': 5, '5': 5 };                    // 재가입 주기(년). 1·2세대는 재가입 없음
