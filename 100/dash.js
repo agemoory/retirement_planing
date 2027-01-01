@@ -1,0 +1,174 @@
+// 인생 질주: 한 번 질주가 1년. 봄에서 겨울까지 달리며 문을 골라 통과하고, 뒤에서는 할부가 쫓아온다.
+// 규칙은 update(dt), 그림은 dash3d.js. 시험할 때는 window.DASH.life 로 그림 없이 돌린다.
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const short=x=>Math.abs(x)>=10000?(x/10000).toFixed(Math.abs(x)>=1e6?0:1)+'억':Math.round(x).toLocaleString()+'만';
+const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),pick=L=>L[Math.floor(Math.random()*L.length)];
+const KEY='life-dash',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};let DB=load();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch{}};
+// ---------- 소리 ----------
+let AC,sim=false;const ac=()=>AC??=new(window.AudioContext||window.webkitAudioContext)(),quiet=()=>DB.mute||sim;
+const beep=(f,d=.08,type='sine',v=.12,to)=>{if(quiet())return;try{const c=ac();c.resume();const o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(c.destination);o.start();o.stop(n+d)}catch{}};
+const boom=()=>{beep(150,.4,'sawtooth',.16,42);beep(90,.3,'square',.1,40)},chord=(L,g=.07)=>quiet()||L.forEach((f,i)=>setTimeout(()=>beep(f,.22,'triangle',.13),i*g*1000)),win=()=>chord([523,659,784]),great=()=>chord([523,659,784,1047,1319],.06),buzz=x=>{if(!sim)try{navigator.vibrate?.(x)}catch{}};
+// 달리는 박자: 잡힐 듯하면 빨라진다
+let bar=0,bt=0;const MEL=[[0,4,7,12],[5,9,12,17],[7,11,14,19],[0,4,7,16]];const groove=(dt,near)=>{if(quiet())return;bt-=dt;if(bt>0)return;bt=near>.7?.14:.18;const i=bar++,m=MEL[(i>>4)%4];if(i%4===0)beep(near>.7?70:98*2**(m[0]/12),.12,'triangle',.11,near>.7?50:undefined);if(i%2===1)beep(6000,.02,'square',.008);if([0,3,6,10,12].includes(i%16))beep(392*2**(m[i%4]/12),.1,'triangle',near>.7?.02:.035)};
+// ---------- 글자 ----------
+const shout=(t,c='',ms=0)=>{if(sim)return;const e=$('big');e.className=c;e.innerHTML=t;clearTimeout(shout.t);if(ms)shout.t=setTimeout(()=>e.innerHTML='',ms)};
+const pop=(t,c='')=>{if(sim||!t)return;$('fx').innerHTML='';const e=document.createElement('div');e.className='pop '+c;e.innerHTML=t;$('fx').append(e);setTimeout(()=>e.remove(),1250)};
+const flash=c=>{if(sim)return;const e=$('flash');e.className='';void e.offsetWidth;e.className=c};
+const panel=h=>{$('ui').innerHTML=h;$('ui').hidden=!h};
+
+// =========================== 규칙 ===========================
+const U=s=>900*1.03**(Math.min(s.age,70)-30);      // 그 나이의 돈 한 뭉치
+const HVAL=[0,14,48,130],hv=s=>HVAL[s.own]*U(s),asset=s=>s.cash+s.sav+s.pen+s.irp+hv(s)-s.debt;
+const owe=(s,k,who)=>{s.debt+=Math.round(k*U(s));s.who=who||'할부';S.loan=1};
+const earn=(s,k)=>{s.cash+=k*U(s)},put0=(s,w,k)=>{const x=k*U(s);s.cash-=x;s[w]+=x};
+const bet=(s,p,w,l,a,b)=>{const ok=Math.random()<p,x=clamp(s.cash*.5,U(s)*2,U(s)*10);s.cash+=ok?x*w:-x*l;s.joy+=ok?10:-9;return[ok?a:b,ok?'gold':'bad']};
+const N='#2f4a7d',G1='#1f8f58',O='#e86f2c',P='#8a3fd0',K='#d9477c',T1='#2a8fb0',R1='#d4351d',Y='#8a5a3a',Z1='#c98a12';
+// 문: [이름, 효과, 색, 하는 일(돌려주면 그 말을 쓴다), 한마디]
+const A={
+sav:['저축','할부가 멀어져요',G1,s=>{put0(s,'sav',1.6);S.gap=Math.min(1,S.gap+.3)},'돼지가 통통해졌어요'],
+pen:['연금','65세부터 동전 비',Z1,s=>{put0(s,'pen',1.3)},'연금새가 모이를 먹어요'],
+irp:['IRP','세금 환급 + 55세부터',T1,s=>{put0(s,'irp',1.3);earn(s,.2)},'세금이 조금 돌아왔어요'],
+ins:['보험','한 번 막아 줘요',N,s=>{s.cash-=U(s)*.5;s.ins=Math.min(2,s.ins+1)},'방패를 둘렀어요'],
+coin:['코인','대박 아니면 쪽박',P,s=>bet(s,.47,1.5,.6,'떡상! 화면 캡처!','떡락… 앱을 지웠어요')],
+idx:['지수 투자','천천히 돈 +',G1,s=>{earn(s,1.3);if(Math.random()<.25){earn(s,-1.8);return['올해는 파란불이에요','bad']}},'가만히 있었는데 올랐어요'],
+over:['야근','돈 ++ 몸 -',N,s=>{earn(s,2.4);s.hp-=9;s.joy-=5},'통장은 웃고 몸은 울어요'],
+loaf:['월급 루팡','맘 +',O,s=>{s.joy+=11;earn(s,.4)},'완벽한 범죄예요'],
+side:['부업','돈 + 몸 -',N,s=>{earn(s,1.7);s.hp-=6},'본업이 헷갈려요'],
+move:['이직','돈 ++ 맘 -',N,s=>{s.pay+=.12;earn(s,1);s.joy-=7},'연봉이 올랐어요. 상사도 새거예요'],
+stay:['존버','맘 +',Y,s=>{s.joy+=7;earn(s,.5)},'화분이 나보다 오래 다녔어요'],
+car:['고급차','할부! 무적 질주',R1,s=>{owe(s,4);S.ride=9;s.joy+=12;s.car=1},'부릉! 할부도 부릉!'],
+bus:['버스','돈 +',N,s=>{earn(s,.7)},'자리에 앉았어요!'],
+lux:['명품','할부! 동전 두 배',K,s=>{owe(s,3);S.lux=20;s.charm+=22;s.joy+=10},'거울이 반했어요'],
+eye:['아이쇼핑','맘 +',T1,s=>{s.joy+=7},'눈으로 샀어요'],
+phone:['최신폰','할부! 맘 ++',P,s=>{owe(s,2);s.joy+=17},'어제 폰과 똑같아요'],
+old:['공기계','돈 +',G1,s=>{earn(s,.8)},'화면 금이 멋이에요'],
+pay:['일시불 상환','빚을 갚아요',G1,s=>{const x=Math.min(s.debt,Math.max(0,s.cash+s.sav)),c=Math.min(x,Math.max(0,s.cash));s.cash-=c;s.sav-=x-c;s.debt-=x;if(s.debt<U(s)*.1)s.debt=0;S.gap=1;return s.debt?['절반의 자유!','']:['안녕, 할부야!','gold']}],
+trip:['해외여행','할부! 맘 ++',T1,s=>{owe(s,2.5);s.joy+=25},'사진 900장과 할부'],
+camp:['캠핑','맘 ++ 돈 -',G1,s=>{s.joy+=17;s.hp+=3;earn(s,-.8)},'장비가 집보다 좋아요'],
+han:['한강 치맥','맘 ++ 몸 -',O,s=>{s.joy+=17;s.hp-=6},'치킨은 강바람 맛'],
+fest:['록 페스티벌','맘 ++ 돈 -',P,s=>{s.joy+=20;s.hp-=3;earn(s,-.9)},'목소리를 두고 왔어요'],
+game:['밤샘 게임','맘 ++ 몸 -',P,s=>{s.joy+=18;s.hp-=8},'해가 떴어요'],
+sing:['노래방','맘 ++',K,s=>{s.joy+=13;earn(s,-.3)},'서비스 30분 더!'],
+surf:['서핑','맘 + 몸 +',T1,s=>{s.joy+=10;s.hp+=6;earn(s,-.9)},'바닷물을 배불리 마셨어요'],
+gym:['헬스','몸 ++',R1,s=>{s.hp+=17;s.charm+=6;s.joy-=2},'문에 어깨가 걸려요'],
+hike:['등산','몸 ++',G1,s=>{s.hp+=15;s.joy+=2},'“거의 다 왔어요” (거짓말)'],
+nap:['낮잠','몸 + 맘 +',P,s=>{s.hp+=9;s.joy+=5},'십 년 젊어졌어요'],
+spa:['온천','몸 ++ 돈 -',T1,s=>{s.hp+=14;s.joy+=6;earn(s,-.8)},'계란까지 먹었어요'],
+chk:['건강검진','몸 ++',T1,s=>{s.hp+=18;earn(s,-.4)},'미리 찾아서 다행이에요'],
+chick:['야식 치킨','맘 ++ 몸 -',O,s=>{s.joy+=15;s.hp-=8},'바삭! 배도 바삭'],
+salad:['샐러드','몸 +',G1,s=>{s.hp+=10;s.joy-=2},'풀이 나를 봐요'],
+drink:['한 잔 더','맘 ++ 몸 -',G1,s=>{s.joy+=17;s.hp-=10},'신발이 한 짝뿐이에요'],
+home:['집밥','몸 + 맘 +',O,s=>{s.hp+=6;s.joy+=6},'된장찌개 최고'],
+dog:['강아지','동전 자석!',Y,s=>{s.pet=1;s.joy+=14},'멍! 같이 달려요'],
+cat:['고양이 영상','맘 +',P,s=>{s.joy+=8},'새벽 3시가 됐어요'],
+blind:['소개팅','짝꿍이 생길지도',K,s=>{if(Math.random()<.45+s.charm/200){s.mate=1;s.joy+=20;return['“애프터 하실래요?” 짝꿍이 생겼어요!','gold']}s.joy-=5;return['파스타만 맛있었어요','bad']}],
+solo:['혼술','맘 +',Y,s=>{s.joy+=9;s.hp-=3},'내가 제일 잘 통해요'],
+park:['놀이공원 데이트','맘 ++ 돈 -',K,s=>{s.joy+=20;s.love+=18;earn(s,-.9)},'머리띠까지 샀어요'],
+anni:['기념일 챙기기','맘 ++ 돈 -',K,s=>{s.joy+=15;s.love+=22;earn(s,-.8)},'점수를 땄어요'],
+forget:['깜빡하기','돈 +',N,s=>{earn(s,.4);s.love-=34;s.joy-=9},'집에 못 들어가요'],
+couch:['집콕 데이트','맘 +',O,s=>{s.joy+=10;s.love+=8},'영화는 10분 봤어요'],
+ring:['청혼','평생 짝꿍',K,s=>{earn(s,-2);s.wed=s.age;s.joy+=26;s.love=90;return['“좋아!” 하객이 300명이에요','gold']},''],
+later:['다음에 말하기','돈 +',N,s=>{earn(s,.8);s.love-=20},'눈빛이 차가워졌어요'],
+baby:['아이 갖기','식구가 늘어요',O,s=>{s.kids.push(0);s.joy+=22;earn(s,-1.5);return['응애! 같이 달려요','gold']},''],
+two:['둘이 좋아','돈 + 맘 +',T1,s=>{earn(s,.9);s.joy+=7},'조용한 주말이에요'],
+run:['아이 운동회','맘 ++ 몸 +',O,s=>{s.joy+=18;s.hp+=5},'꼴찌인데 1등 기분'],
+call:['회사로 뛰기','돈 ++ 맘 -',N,s=>{earn(s,2.3);s.joy-=12},'아이가 그림에서 나를 뺐어요'],
+acad:['학원 하나 더','돈 - 맘 -',N,s=>{earn(s,-1.4);s.joy-=3;s.kidq=(s.kidq||0)+1},'아이가 영어로 한숨 쉬어요'],
+free:['실컷 놀리기','맘 ++',G1,s=>{s.joy+=14},'아이가 지렁이를 데려왔어요'],
+buy:['영끌 내 집','대출! 동네 업글',R1,s=>{const a=hv(s);s.own++;owe(s,(hv(s)-a)/U(s)*.62,'대출');s.joy+=16},'내 집이다! (은행 거)'],
+rent:['전세','돈 +',G1,s=>{earn(s,1)},'집주인이 웃어요'],
+shop:['치킨집 창업','대박 아니면 쪽박',P,s=>bet(s,.42,2.4,.7,'줄 서는 집이 됐어요!','내가 제일 많이 먹었어요')],
+hold:['버티기','돈 ++ 맘 -',N,s=>{earn(s,2);s.joy-=8},'화장실 옆자리예요'],
+gostop:['고스톱','두 배 아니면 반',P,s=>bet(s,.5,1,.5,'쓰리고!','고박!')],
+dance:['막춤','맘 ++',K,s=>{s.joy+=18;s.hp-=2},'손주가 영상을 올렸어요'],
+tv:['홈쇼핑','할부! 맘 ++',K,s=>{owe(s,1.8);s.joy+=18},'안마기가 세 대예요'],
+save0:['채널 돌리기','돈 +',N,s=>{earn(s,.6)},'리모컨이 효자예요'],
+golf:['파크골프','몸 + 맘 +',G1,s=>{s.hp+=10;s.joy+=9},'홀인원! (연습 때)'],
+re:['재취업','돈 ++ 몸 -',N,s=>{earn(s,2);s.hp-=7},'막내가 됐어요'],
+gift:['손주 용돈','맘 ++ 돈 -',O,s=>{s.joy+=19;earn(s,-.8)},'볼 뽀뽀를 받았어요'],
+zzz:['자는 척','돈 +',N,s=>{earn(s,.3);s.joy-=4},'실눈을 들켰어요'],
+rev:['주택연금','집이 월급을 줘요',Z1,s=>{s.rev=1;s.joy+=8},'집이 효자예요']};
+const two=(a,b,ok,w=1)=>({a,b,ok,w}),young=s=>s.age<60,sen=s=>s.age>=60;
+// 돈의 문과 사는 재미의 문이 번갈아 나온다
+const MONEY=[two('over','loaf',young),two('side','nap',young),two('move','stay',young),two('sav','phone'),two('sav','coin'),two('idx','coin'),two('pen','trip',s=>s.age<65,1.4),two('irp','lux',s=>s.age<60,1.4),two('irp','pen',s=>s.age<60),two('ins','eye',s=>s.ins<2,1.5),two('car','bus'),two('lux','old'),two('pay','trip',s=>s.debt>0&&s.cash+s.sav>s.debt*.4,3),two('pay','sav',s=>s.debt>0&&s.cash+s.sav>s.debt*.4,2),two('tv','save0',sen),two('re','golf',s=>sen(s)&&s.age<78),two('gostop','save0',s=>s.age>=50),two('rev','tv',s=>s.age>=60&&s.own&&!s.rev,2)];
+const FUN=[two('camp','gym'),two('han','hike'),two('fest','nap',s=>s.age<55),two('game','salad'),two('sing','gym'),two('surf','home'),two('spa','drink'),two('chick','salad'),two('drink','home'),two('chk','han',s=>s.age>=35,1.3),two('trip','camp'),two('dog','cat',s=>!s.pet,1.6),two('golf','dance',s=>s.age>=55,2),two('chk','dance',s=>s.age>=55,1.5),two('blind','solo',s=>!s.mate&&s.age<65,3),two('park','couch',s=>s.mate,1.6),two('anni','forget',s=>s.mate,1.6),two('run','call',s=>s.kids.some(k=>k>3&&k<14),1.6),two('acad','free',s=>s.kids.some(k=>k>5&&k<19),1.3),two('gift','zzz',s=>s.kids.some(k=>k>26),1.6)];
+const BIG=[two('ring','later',s=>s.mate&&!s.wed,4),two('baby','two',s=>s.wed&&s.kids.length<2&&s.age<46,2.5),two('buy','rent',s=>s.own<3&&s.age>31&&s.debt<U(s)*14,1.6),two('shop','hold',s=>s.age>=40&&s.age<66),two('ins','coin',s=>s.ins<2),two('pen','car',s=>s.age<65),two('pay','car',s=>s.debt>0&&s.cash+s.sav>s.debt*.4,2)];
+// 해마다 다른 소식: [제목, 한 줄, 효과]
+const NEWS=[['평범한 해','별일 없는 게 별일이에요',{}],['금리 인상','빚이 빨라져요',{rate:1.45}],['불장','동전이 두 배예요',{coin:2}],['폭염','몸이 빨리 지쳐요',{hp:1.5}],['세일의 해','지름신이 길에 깔렸어요',{sale:1}],['연애의 해','하트가 쏟아져요',{heart:1}],['불경기','동전이 줄었어요',{coin:.6}],['마라톤 열풍','모두 빨라졌어요',{v:1.1}],['집값 들썩','내 집이 있으면 웃어요',{house:1}]];
+const fresh=sx=>({v:2,sx,age:30,hp:82,joy:62,charm:40,cash:1500,sav:0,pen:0,irp:0,ins:0,debt:4200,who:'학자금',own:0,mate:0,wed:0,love:50,pet:0,car:0,pay:1,log:[],seen:[],caught:0,er:0,p:{life:1},kids:[],cakes:0,news:0,yrs:0,rev:0});
+const dress=s=>{s.home=['rent','villa','apt','han'][s.own];s.job=s.age<62?'main':'none';s.spouse=!!s.wed;s.gf=!!s.mate;s.lost=s.own===0&&s.cash<0;for(const k of['hp','joy','love'])s[k]=clamp(s[k],0,100);s.charm=clamp(s.charm,5,100);for(const k of['cash','sav','pen','irp','debt'])s[k]=Math.round(s[k]);return s};
+const SL=240,LEN=SL*4,SEA=['봄','여름','가을','겨울'],GATES=SEA.flatMap((_,i)=>[i*SL+64,i*SL+160]);
+let S=null,s=null;
+const choose=(L)=>{const ok=L.filter(x=>(!x.ok||x.ok(s))&&!s.seen.includes(x.a+x.b));const src=ok.length?ok:L.filter(x=>!x.ok||x.ok(s));let t=src.reduce((a,x)=>a+x.w,0)*Math.random();const g=src.find(x=>(t-=x.w)<=0)||src[0];s.seen.push(g.a+g.b);s.seen=s.seen.slice(-14);const r=[[g.a,...A[g.a]],[g.b,...A[g.b]]];return Math.random()<.5?r:r.reverse()};
+// 길 위의 사건: [이름, 조건, 철, 놓기]
+const LANE=[-1.25,0,1.25],put1=(k,x,d,o={})=>S.obj.push({k,x,d,y:0,...o}),mixL=()=>[...LANE].sort(()=>Math.random()-.5);
+const line=(k,x,d,n,g=1.7,o)=>{for(let i=0;i<n;i++)put1(k,typeof x==='function'?x(i):x,d+i*g,o)};
+const EVT=[
+['벚꽃길',0,0,d=>line('heart',i=>Math.sin(i*.7)*1.3,d,9,4)],
+['출근 지옥',s=>s.age<62,0,d=>{for(let i=0;i<5;i++){const L=mixL();put1('crowd',L[0],d+i*9);put1('crowd',L[1],d+i*9+1);line('coin',L[2],d+i*9-1,3)}}],
+['어린이날',s=>s.kids.length>0,0,d=>{put1('pad',0,d);line('balloon',i=>Math.sin(i)*.9,d+5,7,2.6);put1('ball',LANE[0],d+30);line('heart',1.25,d+28,4,2.5)}],
+['물놀이',0,1,d=>{for(let i=0;i<3;i++){const x=pick(LANE);put1('pad',x,d+i*16);line('coin',x,d+i*16+3,5,1.9,{y:2.2})}}],
+['장마',0,1,d=>{S.rain=5;for(let i=0;i<5;i++){const L=mixL();put1('puddle',L[0],d+i*9);if(i%2)put1('puddle',L[1],d+i*9+2);put1(i%2?'pill':'coin',L[2],d+i*9+1)}}],
+['록 페스티벌',s=>s.age<60,1,d=>{line('heart',i=>LANE[i%3],d,8,3.4);line('crowd',i=>LANE[(i+1)%3],d+2,5,9)}],
+['추석',0,2,d=>{for(let i=0;i<4;i++){const L=mixL();put1('rel',L[0],d+i*11);line('env',L[1],d+i*11+2,1);line('coin',L[2],d+i*11,4)}}],
+['단풍 구경',0,2,d=>{line('pill',i=>LANE[(i*2)%3],d,5,8);line('coin',i=>Math.sin(i*.6)*1.3,d+2,16,2.3)}],
+['블랙 세일',0,2,d=>{for(let i=0;i<4;i++){const L=mixL();line('bag',L[0],d+i*11,3,2.4);line('coin',L[1],d+i*11,3)}}],
+['성과급!',s=>s.age<62,3,d=>{for(let i=0;i<11;i++)for(const x of LANE)if(Math.random()<.8)put1('coin',x,d+i*3.6)}],
+['눈싸움',0,3,d=>{for(let i=0;i<6;i++){const L=mixL();put1('snow',L[0],d+i*9+20,{roll:7});line('heart',L[1],d+i*8,1)}}],
+['연말 데이트',s=>s.mate,3,d=>{line('heart',i=>Math.sin(i*.55)*1.25,d,12,3.2);line('ex',()=>pick(LANE),d+14,2,16)}],
+['크리스마스',0,3,d=>{for(let i=0;i<5;i++)put1('env',pick(LANE),d+i*8+3);line('box',i=>LANE[i%3],d+6,5,8.5)}]];
+const LOW={bill:1,box:1,cone:1,ball:1,snow:1,puddle:1},TALL={boss:1,ex:1,kick:1,crowd:1,rel:1},GOOD={heart:1,pill:1,cake:1,env:1,balloon:1};
+const build=()=>{const n=NEWS[s.news],last=s.age>=100,ev=SEA.map((_,i)=>{const L=EVT.filter(e=>e[2]===i&&(!e[1]||e[1](s)));return n[2].sale&&i===2?EVT.find(e=>e[0]==='블랙 세일'):n[2].heart&&i===3&&s.mate?EVT.find(e=>e[0]==='연말 데이트'):pick(L)});
+ return{last,n,m:n[2],ev,g:[],dist:0,v:(10.6+(s.age-30)*.045)*(n[2].v||1),x:0,tx:0,y:0,vy:0,gap:last?1:.85,ride:0,lux:0,rain:0,combo:0,next:12,over:0,t:0,shake:0,inv:0,inc:0,out:0,obj:[],hits:0,coins:0,sea:-1,ed:[0,0,0,0],at:{cash:s.cash,sav:s.sav,pen:s.pen,irp:s.irp,debt:s.debt},note:'',rainy:0,drop:0,fx:[]}};
+const KIND=()=>[['bill','box','kick'],['cone','ball','kick'],['bill','boss','box'],['snow','box','cone']][Math.max(0,S.sea)%4].concat(s.age<62?['boss']:['cone'],s.mate?[]:['ex']);
+function chunk(d){const L=mixL(),K=KIND(),hard=.45+(s.age-30)*.006,r=Math.random();
+ if(S.last){const n=S.dist/400;put1('cake',L[0],d+2);if(Math.random()<.45)put1('cake',L[0],d+5);put1(pick(K),L[1],d+3);if(Math.random()<.35+n*.12)put1(pick(K),L[2],d+6);return}
+ if(r<.26){line('coin',L[0],d,5);if(Math.random()<hard)put1(pick(K),L[1],d+3)}
+ else if(r<.5){put1(pick(K.filter(k=>LOW[k])),L[0],d+4);[.1,.75,1.05,.75,.1].forEach((y,i)=>put1('coin',L[0],d+.6+i*1.7,{y}))}
+ else if(r<.72){put1(pick(K),L[0],d+2);put1(pick(K),L[1],d+2+rnd(0,2));line('coin',L[2],d+1,3)}
+ else if(r<.8){put1('pad',L[0],d+1);line('coin',L[0],d+4,6,1.9,{y:2.3});put1(pick(K),L[1],d+5)}
+ else if(r<.88){line('bag',L[0],d+1,2,2.5);line('coin',L[1],d+1,4)}
+ else{put1(Math.random()<.5?'heart':'pill',L[0],d+4);put1(pick(K),L[1],d+4);line('coin',L[2],d+2,3)}}
+const got=x=>{x=Math.round(x);s.cash+=x;if(x>0)S.inc+=x;else S.out-=x};
+const spark=(k,x,y)=>{if(!sim)S.fx.push([k,x,y])};
+const jump=()=>{if(S&&!S.over&&S.y<=.02){S.vy=5.6;beep(300,.16,'sine',.1,620);buzz(10);spark('dust',S.x,.1)}};
+function enter(g,i){const a=g[S.x<0?0:1],c=s.cash,o=s.own;S.loan=0;const r=a[4](s);const[m,k]=Array.isArray(r)?r:[a[5],''];dress(s);const q=s.cash-c;if(q>0)S.inc+=q;else if(!['sav','pen','irp','pay'].includes(a[0]))S.out-=q;if(s.own!==o)S.moved=1;spark('door',S.x<0?-1.12:1.12,1.5);S.tint=a[3];
+ if(S.loan){S.gap=Math.min(S.gap,.7);pop(m,'debt');beep(90,.5,'sawtooth',.16,140);flash('debt')}else{pop(m,k||(['sav','pen','irp','ins'].includes(a[0])?'mint':''));k==='gold'?(great(),flash('gold'),spark('party',0,2)):k==='bad'?(boom(),flash('bad'),S.shake=1):win()}buzz(S.loan?[60,40,60]:25);if(m)S.note=m;S.last1=a;if(k==='gold'||i===7)s.log.push([s.age,a[1],m])}
+function caught(){if(S.reap)return finale('reaper');if(s.debt<=0){const x=Math.round(Math.max(U(s)*1.2,Math.max(0,s.cash)*.12));s.caught++;got(-x);s.joy-=5;S.gap=.65;S.shake=1.7;S.inv=1.2;S.grab=1;pop(`물가에 잡혔다! -${short(x)}`,'bad');boom();flash('bad');buzz([150,60,150]);return dress(s)}const pay=Math.round(Math.min(s.debt,U(s)*2.2+s.debt*.15));s.caught++;let left=pay;for(const w of['cash','sav']){const x=Math.min(left,Math.max(0,s[w]));s[w]-=x;left-=x}s.debt-=pay;S.out+=pay;
+ if(left>U(s)*.5&&s.own>0){s.own--;s.debt=Math.round(s.debt*.45);S.moved=1;S.note='집이 압류됐어요';pop('집이 압류됐어요!','bad')}else if(left>0){s.cash-=left;s.joy-=8;pop('통장이 마이너스예요!','bad')}else pop(`${s.who}에 잡혔다! -${short(pay)}`,'bad');if(s.debt<U(s)*.1)s.debt=0;s.joy-=6;S.gap=.62;S.shake=1.7;S.inv=1.2;S.grab=1;boom();flash('bad');buzz([150,60,150]);dress(s)}
+const finale=w=>{if(S.over)return;S.over=1;S.end=w;if(w==='home'){great();flash('gold');spark('party',0,2);shout('새해 복 많이!','gold')}else{boom();flash('bad');S.shake=1.5}if(!sim)setTimeout(()=>window.DASHUI.after(w),w==='home'?1300:1200)};
+function faint(){if(s.ins>0){s.ins--;s.hp=45;S.inv=2;pop('보험 처리! 다시 일어났어요','mint');great();spark('shield',0,1);return}s.er++;if(s.er>=3||s.age>=88)return finale('hp');s.hp=42;owe(s,3,'병원비');S.gap=Math.min(S.gap,.6);S.inv=2;S.shake=1.2;S.note='응급실에 다녀왔어요';pop(`응급실! 병원비 할부 (${s.er}번째)`,'bad');boom();flash('bad')}
+function update(dt){const o=S;o.t+=dt;if(o.over)return;for(const k of['ride','inv','lux','rain'])o[k]=Math.max(0,o[k]-dt);const old=s.age,v=o.v*(1+Math.min(.2,o.dist/LEN*.2))*(o.ride?1.4:1)*(o.last?1+o.t*.006:1)*(o.slow>0?.6:1),d0=o.dist;o.slow=Math.max(0,(o.slow||0)-dt);o.cur=v;o.dist+=v*dt;o.x+=(o.tx-o.x)*Math.min(1,dt*13);if(o.y>0||o.vy>0){o.vy-=(o.vy<0&&o.fly?9:16)*dt;o.y=Math.max(0,o.y+o.vy*dt);if(o.y===0){o.vy=0;o.fly=0;beep(120,.06,'triangle',.08);spark('dust',o.x,.1)}}
+ const si=o.last?3:Math.min(3,Math.floor(o.dist/SL));if(si!==o.sea){o.sea=si;if(!o.last){if(si)shout(SEA[si],'sea',1000);if(si)chord([392,494,587],.05)}}
+ s.hp-=dt*(13+(old-30)*.2)/75*(o.m.hp||1)*1.1;s.joy-=dt*(40+(old-30)*.05)/75;
+ o.reap=o.last||(old>=88&&s.debt<=0);{const w=o.last?.018+o.t*.0011:o.reap?.02:s.debt<=0?.0175:(.0165+.03*clamp(s.debt/(U(s)*24),0,1))*(o.m.rate||1);o.gap=Math.min(1,o.gap-w*dt*(o.ride?-3:1));if(o.gap<=0)caught()}if(o.over)return;
+ // 길 채우기
+ const far=o.dist+78;while(o.next<(o.last?far:Math.min(far,LEN-12))){const e=o.last?-1:Math.floor(o.next/SL),p=o.next-e*SL;if(!o.last&&p>=176&&!o.ed[e]){o.ed[e]=1;o.ev[e][3](o.next+2);o.next=(e+1)*SL+10;continue}if(!o.last&&GATES.some(g=>Math.abs(g-o.next-4)<9)){o.next+=5;continue}chunk(o.next);o.next+=o.last?Math.max(8.5,12-o.t*.06):11.5-(old-30)*.02}
+ if(!o.last)for(let e=0;e<4;e++)if(d0<e*SL+174&&o.dist>=e*SL+174){shout(o.ev[e][0],'evt',1100);beep(700,.1,'triangle',.1,1000);if(o.ev[e][0]==='장마')o.rain=6}
+ if(!o.last)for(let i=0;i<8;i++){if(!o.g[i]&&o.dist>GATES[i]-76){const p=o.last1;o.g[i]=choose(i===7||i===3?BIG.filter(x=>x.ok(s)).length?BIG:FUN:i%2?FUN:MONEY)}if(d0<GATES[i]&&o.dist>=GATES[i])enter(o.g[i],i)}
+ // 연금새와 IRP새가 동전을 떨어뜨린다
+ for(const[w,a]of[['irp',55],['pen',65]])if(old>=a&&s[w]>0&&!o.last){o.drop-=dt;if(o.drop<=0){o.drop=1.1;const x=Math.round(Math.max(s[w]*.0014,U(s)*.03));s[w]=Math.max(0,s[w]-x*.5);put1('gift',(w==='irp'?-.9:.9)+rnd(-.4,.4),o.dist+13,{worth:x,y:0})}}
+ for(const q of o.obj){if(q.got)continue;if(q.k==='kick')q.x=Math.sin(q.d+o.t*1.9)*1.4;if(q.k==='crowd')q.d+=dt*2.2;if(q.roll)q.d-=dt*q.roll*(q.d-o.dist<45?1:0);let z=q.d-o.dist;if((q.k==='coin'||q.k==='gift')&&s.pet&&z<4.5&&z>-.5){q.x+=(o.x-q.x)*Math.min(1,dt*7)}const prev=(q.pz??z+1);q.pz=z;if(z>.35||prev<-.5)continue;const dx=Math.abs(q.x-o.x);
+  if(q.k==='coin'||q.k==='gift'){if(dx<.62&&Math.abs((q.y||0)-o.y)<.85){q.got=1;o.combo++;o.coins++;got(q.worth||U(s)*.02*(o.lux?2:1)*(o.m.coin||1));o.gap=Math.min(1,o.gap+.0055);beep(620*2**(Math.min(o.combo,14)/12),.07,'triangle',.1);spark('coin',q.x,(q.y||0)+.7);if(o.combo%25===0){pop(`${o.combo}연속!`,'gold');o.gap=Math.min(1,o.gap+.08)}}else if(z<-.3&&!q.miss){q.miss=1;o.combo=0}}
+  else if(GOOD[q.k]){if(dx<.68&&(q.k!=='balloon'||o.y>.6)){q.got=1;spark(q.k==='pill'?'pill':'heart',q.x,o.y+.9);if(q.k==='heart'){s.joy+=1.8;s.love+=2}else if(q.k==='balloon')s.joy+=3;else if(q.k==='pill')s.hp+=4;else if(q.k==='env'){got(U(s)*.45);pop('봉투다!','gold')}else{s.age++;s.cakes++;o.gap=Math.min(1,o.gap+.035);pop(s.age+'세!','gold')}beep(880,.1,'triangle',.1,1200);dress(s)}}
+  else if(q.k==='pad'){if(dx<.75&&o.y<.3){q.got=3;o.vy=9.2;o.y=.05;o.fly=1;beep(260,.35,'sine',.14,1100);buzz(20);spark('dust',q.x,.1)}}
+  else if(q.k==='bag'){if(dx<.6&&o.y<.9){q.got=1;s.debt+=Math.round(U(s)*.22);if(!s.who)s.who='할부';s.joy+=3;o.gap-=.02;o.bags=(o.bags||0)+1;pop('지름! 할부 +'+short(U(s)*.22),'debt');beep(500,.12,'square',.06,250)}}
+  else if(dx<(TALL[q.k]?.72:.68)&&z<.2){if(LOW[q.k]&&o.y>.42){if(!q.jumped){q.jumped=1;o.gap=Math.min(1,o.gap+.01);beep(900,.06)}}else if(q.k==='puddle'){if(!o.ride){q.got=3;s.joy-=3;o.slow=.5;o.gap-=.03;spark('splash',q.x,.2);beep(200,.2,'sine',.12,90)}}
+   else if(o.ride){q.got=1;q.fly=1;boom();got(U(s)*.08);spark('hit',q.x,1)}else if(!o.inv){q.got=1;q.fly=1;o.combo=0;o.inv=.9;spark('hit',q.x,1);if(s.ins>0){s.ins--;pop('보험이 막았다!','mint');win();spark('shield',0,1);continue}o.hits++;o.shake=1;o.gap-=o.last?.12:.11;s.hp-=5+(old-30)*.03;s.joy-=1.5;boom();buzz(90);flash('bad');pop({bill:'청구서!',boss:'“자네, 어디 가나?”',box:'택배에 걸렸다!',cone:'공사 중!',ball:'공 좀 차 주세요~',kick:'킥보드!',ex:'“자니?”',crowd:'“밀지 마세요!”',rel:s.wed?'“애는 언제?”':'“결혼은?”',snow:'눈덩이!'}[q.k],'bad');dress(s)}}}
+ o.obj=o.obj.filter(q=>q.d>o.dist-16);if(s.mate&&!s.wed||s.wed){s.love-=dt*.16;if(s.love<=0){s.mate=0;s.wed=0;s.love=50;s.joy-=18;S.note='혼자가 됐어요';pop('“우리 그만 달리자”','bad');boom()}}
+ for(const k of['hp','joy','love'])s[k]=clamp(s[k],0,100);if(s.hp<=0)faint();if(s.joy<=0&&!o.over){s.joy=30;s.hp-=8;got(-U(s)*1.5);S.note='번아웃이 왔어요';pop('번아웃! 잠깐 멈췄어요','bad');o.slow=1.2;o.gap-=.12;boom()}
+ if(!o.last&&o.dist>=LEN&&!o.over)finale('home')}
+// 한 해가 저문다
+const yearly=s=>{const a=s.age,pay=(a<62?5.2*s.pay:a<65?1.8:3.1)*U(s),cost=((a<62?5.4:4.3)+(s.kids.some(k=>k<20)?1:0)+(s.wed?-.3:0)+(s.own?-.5:0))*U(s);return{pay:pay+(s.rev?hv(s)*.05:0),cost}};
+function newYear(s){const y=yearly(s);s.cash+=y.pay-y.cost;s.debt*=1.05;const r=Math.min(s.debt,Math.max(0,s.cash*.35));s.cash-=r;s.debt-=r;if(s.debt<U(s)*.1)s.debt=0;if(s.cash<0){s.debt-=s.cash;s.cash=0;if(!s.who||s.who==='학자금')s.who='할부'}for(const[w,k]of[['sav',1.03],['pen',1.045],['irp',1.045]])s[w]*=k;if(s.debt>45*U(s)){s.debt*=.3;s.own=0;s.broke=(s.broke||0)+1;y.broke=1;s.joy-=10}s.age++;s.yrs++;s.kids=s.kids.map(k=>k+1);s.hp=clamp(s.hp+6-(s.age-30)*.05,5,100);s.joy=clamp(s.joy+4,0,100);s.charm-=3;dress(s);return y}
+const chaser=()=>S.reap?'저승':s.debt>0?s.who:'물가';
+const nextNews=()=>{let n;do n=Math.floor(Math.random()*NEWS.length);while(n===s.news||(NEWS[n][2].house&&!s.own)||(NEWS[n][2].rate&&!s.debt));return n};
+// 올해처럼 다섯 해: 올해의 버릇(저축, 연금, 빚)이 그대로 쌓인다
+function five(h){const ev=[];for(let i=0;i<5&&s.age<100;i++){if(i===0&&h.debt>0)h={...h,debt:h.debt*.5};for(const k of['sav','pen','irp'])s[k]+=Math.max(0,h[k])*.8;s.debt+=Math.max(0,h.debt)*.5;s.cash+=h.cash*.5;s.hp-=5+(s.age-30)*.05;if(newYear(s).broke)ev.push(`${s.age}세 개인회생, 집을 내놨어요`);if(Math.random()<.28){if(s.ins>0){s.ins--;ev.push(`${s.age}세 교통사고, 보험이 막았어요`)}else{s.cash-=U(s)*2;s.hp-=10;ev.push(`${s.age}세 수술, 병원비를 냈어요`)}}else if(Math.random()<.22){s.cash+=U(s)*1.5;ev.push(`${s.age}세 경품 냉장고에 당첨됐어요`)}}s.hp=Math.max(s.hp,25);if(s.cash<0){s.debt-=s.cash;s.cash=0;s.who=s.who||'할부'}dress(s);return ev}
+const TITLES=[[()=>s.age>=115,'염라대왕의 골칫거리','저승사자가 먼저 지쳤어요.'],[()=>s.age>=100&&asset(s)>=500000,'백 살 재벌','상속 설명회에 300명이 왔어요.'],[()=>s.age>=100&&s.debt>30000,'할부보다 오래 산 사람','할부가 장례식에 왔어요. 울면서요.'],[()=>s.age>=100&&s.pen+s.irp>60000,'연금새 대농장 주인','새들이 줄지어 배웅했어요.'],[()=>s.age>=100&&s.joy>70,'웃으며 결승선','꼴찌여도 제일 신났어요.'],[()=>s.age>=100,'백 살 완주','다리는 후들거려도 완주예요.'],[()=>s.debt>25000,'할부가 상속됐습니다','가족들이 조용해졌어요.'],[()=>s.age>=80,'동네의 전설','벤치에 이름이 새겨졌어요.'],[()=>s.joy<25,'쉬는 문은 안 보였다','다음 생엔 낮잠 문으로 가요.'],[()=>s.age<45,'너무 빨리 달렸다','몸 문을 한 번만 더 지났다면.'],[()=>1,'숨이 차서 여기까지','그래도 꽤 멀리 왔어요.']];
+// 시험용: 그림 없이 한 인생을 달린다. skill 0..1, greedy 할부를 좋아함, skip 매번 다섯 해를 건너뜀
+const LIFE=(skill,greedy,skip)=>{sim=true;const keep=[S,s];s=dress(fresh('m'));const Y=[];let sec=0;for(;;){S=build();let th=0,aim=0;const h0=s.hp;while(!S.over){const dt=1/40;if((th-=dt)<=0){th=rnd(.08,.5-.25*skill);const near=S.obj.filter(q=>!q.got&&q.d>S.dist+1&&q.d<S.dist+S.cur*(.5+skill*.35)),gi=GATES.findIndex(g=>g>S.dist&&g<S.dist+14);if(gi>=0&&S.g[gi]){const g=S.g[gi],score=a=>{const t=a[2];let v=Math.random();if(/몸 \+/.test(t))v+=s.hp<55?3:.4;if(/맘 \+/.test(t))v+=s.joy<45?3:.5;if(/돈 \+/.test(t))v+=.8;if(['sav','pen','irp','ins'].includes(a[0]))v+=greedy?0:1.2;if(/할부|대출/.test(t))v+=greedy?2:-1;if(a[0]==='pay')v+=greedy?0:3;if(/몸 -/.test(t)&&s.hp<40)v-=3;return v};aim=score(g[0])>score(g[1])?-1:1}
+  else{const cost=x=>near.reduce((c,q)=>{const d=Math.abs(q.x-x);if(q.k==='coin'||q.k==='gift')return c-(d<.5?.3:0);if(GOOD[q.k])return c-(d<.5?1:0);if(q.k==='bag')return c+(d<.6?(greedy?-.5:2):0);if(q.k==='pad')return c-(d<.5?.5:0);return c+(d<.9?4:0)},Math.abs(x-S.x)*.2);if(Math.random()<.55+skill*.45)aim=[...LANE].sort((a,b)=>cost(a)-cost(b))[0]}S.tx=aim}
+  if(S.obj.some(q=>!q.got&&LOW[q.k]&&Math.abs(q.x-S.x)<.7&&q.d-S.dist>1.2&&q.d-S.dist<2.8)&&Math.random()<skill*.35)jump();update(dt)}
+ sec+=S.t;Y.push([s.age,s.hp|0,s.joy|0,Math.round(asset(s)/U(s)),Math.round(s.debt/U(s)*10)/10,S.hits,S.coins]);if(S.end!=='home')break;const h=Object.fromEntries(Object.keys(S.at).map(k=>[k,s[k]-S.at[k]]));newYear(s);s.news=nextNews();if(skip&&s.age<98)five(h)}
+ const out={age:s.age,asset:Math.round(asset(s)/10000*10)/10,caught:s.caught,er:s.er,own:s.own,runs:Y.length,sec:Math.round(sec/Y.length),end:S.end,t:TITLES.find(x=>x[0]())[1],Y};[S,s]=keep;sim=false;return out};
