@@ -10,7 +10,7 @@
 - [실손 계산기](https://josung.kr/silson/): 진료비 영수증으로 실손 세대별 예상 보험금(대략값)
   - 예: `https://josung.kr/silson/#joined=2015.03&visit=out&hospital=clinic&copay=15000&uncovered=80000`
   - 가입 시기는 `joined`(연.월) 또는 `gen`(1, 2, 2.5, 3, 4, 5). `visit`은 out(외래)·in(입원), `hospital`은 clinic(의원)·hosp(병원)·general(종합병원)·tertiary(상급종합병원), 산정특례 중증 질환이면 `severe=1`
-  - 금액은 원, 진료비 영수증의 합계 줄: `copay` 급여 본인부담금, `fullCopay` 급여 전액본인부담, `uncovered` 비급여 전체, `nhisPaid` 공단부담금. 비급여 가운데 `injection` 주사료, `rehab` 재활 및 물리치료료, `mri` MRI 진단료
+  - 금액은 원, 진료비 영수증의 합계 줄: `copay` 급여 본인부담금, `fullCopay` 급여 전액본인부담, `uncovered` 비급여 전체, `nhisPaid` 공단부담금. `copay` 가운데 급여 도수치료(2026년 7월부터)는 `manualTherapy`. 비급여 가운데 `injection` 주사료, `rehab` 재활 및 물리치료료, `mri` MRI 진단료. 2~3세대는 선택형(급여 10% 부담) 기준이라 표준형(20%) 가입자는 실제보다 많게 나올 수 있음
 - [대체납입 실손 갱신 계산기](https://josung.kr/renewal/): 1·2세대 실손이 든 통합보험에서 갱신 보험료를 내 주던 적립금이 언제 바닥나는지
   - 예: `https://josung.kr/renewal/#birth=1980.05&start=2011.04&payYears=20&premium=100000&saving=10000&renewal=35000&fund=500&cycle=3&endAge=100&rate=5`
   - `birth` 생년월, `start` 계약일(연.월), `payYears` 납입기간(년), `premium` 월 총보험료, `saving` 그중 적립보험료, `renewal` 그중 갱신보험료(원), `fund` 지금 쌓인 적립금(만 원), `cycle` 갱신주기(년), `endAge` 갱신이 끝나는 나이, `rate` 1년 인상률 가정(%)

@@ -89,10 +89,18 @@ details.help .box{margin-top:8px;padding:16px 18px;border-radius:12px;background
 .rc-legend{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 20px;font-size:14px;color:var(--text-body)}
 .rc-legend li{display:flex;gap:8px;align-items:flex-start}
 .rc-legend .n{flex:0 0 auto;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--accent);color:#fff;font:700 11px/20px var(--sans);text-align:center}
-.rc-legend .n.sub{background:#fff;color:var(--accent-dark);border:1.5px solid var(--accent);line-height:17px}
+.rc-legend .n.sub{margin-bottom:0;background:#fff;color:var(--accent-dark);border:1.5px solid var(--accent);line-height:17px}
 .rc-note{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--accent-light);font-size:14px;color:var(--text-body)}
 .mob-hint{display:none;margin:0 0 6px;font-size:13px;color:var(--text2)}
 @media (max-width:640px){.mob-hint{display:block}}
+.rc-dosu{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.rc-dosu label{display:flex;align-items:center;gap:8px}
+.rc-dosu .n{flex:0 0 auto;margin:0;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--accent-dark);border:1.5px solid var(--accent);font:700 11px/17px var(--sans);text-align:center}
+.rc-dosu .won-in{display:inline-flex;align-items:center;gap:6px}
+.rc-dosu input{width:132px;height:36px;border:1.5px solid var(--accent);border-radius:6px;background:#fff;color:var(--text);text-align:right;padding:0 10px;font:16px var(--sans);font-variant-numeric:tabular-nums}
+.rc-dosu input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.rc-dosu input::placeholder{color:#B5ADA3}
+.rc-dosu p{flex:1 0 100%;margin:0}
 .check-sum{padding:12px 14px;border-radius:10px;background:var(--bg);font-size:14px;color:var(--text-body)}
 .check-sum b{font-variant-numeric:tabular-nums}
 .warn{color:var(--danger)}
@@ -107,6 +115,7 @@ details.help .box{margin-top:8px;padding:16px 18px;border-radius:12px;background
 .big .val small{font-size:18px;font-weight:500}
 .big .note{display:block;font-size:14px;color:var(--text2)}
 .paid{margin:14px 0 0;font-size:15px;color:var(--text-body)}
+.basis{margin:6px 0 0;font-size:14px;color:var(--text-body)}
 .bars{margin-top:24px}
 .bars h3{margin:0 0 10px;font-size:16px}
 .bar{display:grid;grid-template-columns:118px 1fr 100px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
@@ -282,7 +291,11 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
 <li><span class="n sub">6</span><span><b>MRI 진단료</b> 줄의 비급여</span></li>
 <li><span class="n sub">7</span><span><b>공단부담금 합계</b> — 5세대 외래 계산이 더 정확해져요</span></li>
 </ul>
-<p class="rc-note"><b>도수치료는 2026년 7월부터 급여예요.</b> 영수증의 급여 칸에 찍혀서 ①에 이미 들어 있으니 ⑤에는 적지 마세요.</p>
+<div class="rc-note rc-dosu">
+<label for="f8"><span class="n sub" aria-hidden="true">8</span><b>급여 도수치료 본인부담금</b></label>
+<span class="won-in"><input id="f8" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="f8-d">원</span>
+<p id="f8-d">도수치료는 2026년 7월부터 급여라 ①에 이미 들어 있어요. 세부내역서에서 도수치료의 본인부담금만 찾아 적으면 5세대 외래 계산이 더 정확해져요. ⑦을 적었다면 비워 두고, ⑤에는 적지 마세요.</p>
+</div>
 <div class="check-sum" id="check-sum" style="margin-top:14px">①+②+③을 넣으면 여기서 영수증 숫자와 맞춰볼 수 있어요.</div>
 </section>
 
@@ -351,7 +364,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
   }
 
   /* ================= 계산 =================
-     x: { kind:'in'|'out', hosp, sev(bool), G(급여 = ①+②), F(②), N(공단부담금 ⑦), C(비급여 합계 ③), inj(④), rehab(⑤), mri(⑥) }
+     x: { kind:'in'|'out', hosp, sev(bool), G(급여 = ①+②), F(②), N(공단부담금 ⑦), D(① 중 급여 도수치료 ⑧), C(비급여 합계 ③), inj(④), rehab(⑤), mri(⑥) }
      5세대 수치는 5세대 표준약관을 쓰는 상품 약관(2026.5 판매분)과 맞춤: 건강보험 본인부담률 = ① ÷ (① + ⑦)
      반환: { pay, rows:[{name, base, ded, pay, how}] }                                          */
   function clamp(v, cap) { v = Math.max(0, v); return cap != null ? Math.min(v, cap) : v; }
@@ -408,8 +421,10 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
           R.push(row('주사·체외충격파·증식', out, Infinity, null, no));
         }
       } else {
-        var own = G - x.F, real = x.N > 0 && own > 0;
+        var own = G - x.F, real = x.N > 0 && own > 0, dosu = Math.min(x.D, own);
         var rate = real ? own / (own + x.N) : x.sev ? 0.1 : NHI[h];                 // 산정특례는 5~10%라 20% 기준이 적용됨
+        // ⑦이 없고 급여 도수치료(⑧)가 있으면 공단부담금을 나눠 어림: 도수치료는 본인부담 95%, 나머지는 위 대표값
+        if (!real && dosu > 0) rate = own / (own + dosu * 5 / 95 + (own - dosu) * (1 - rate) / rate);
         R.push(row('급여', own, Math.max(own * rate, 0.2 * own, FIX45[h]), 200000,
           (rate > 0.2 ? '건강보험 본인부담률 ' + (real ? '' : '약 ') + Math.round(rate * 100) + '%와 ' : '20%와 ') + won(FIX45[h]) + ' 중 큰 금액 공제'));
         R.push(row('급여 전액본인부담', x.F, Infinity, null, '5세대 통원은 보장 안 함'));
@@ -485,7 +500,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
   }
 
   // 금액 입력: 콤마 표시
-  ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'].forEach(function (id) {
+  ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8'].forEach(function (id) {
     var el = document.getElementById(id);
     el.addEventListener('input', render);
     el.addEventListener('blur', function () { var v = num(id); el.value = v ? v.toLocaleString('ko-KR') : ''; });
@@ -512,7 +527,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
   }
   function render() {
     var x = { kind: val('kind'), hosp: val('hosp'), sev: val('sev') === '1',
-      G: num('f1') + num('f2'), F: num('f2'), N: num('f7'), C: num('f3'), inj: num('f4'), rehab: num('f5'), mri: num('f6') };
+      G: num('f1') + num('f2'), F: num('f2'), N: num('f7'), D: num('f8'), C: num('f3'), inj: num('f4'), rehab: num('f5'), mri: num('f6') };
     var paid = x.G + x.C;
     document.querySelectorAll('.rc-title [data-kind]').forEach(function (b) {
       var on = b.dataset.kind === x.kind; b.setAttribute('aria-pressed', String(on)); b.querySelector('.bx').textContent = on ? '☑' : '☐';
@@ -523,8 +538,9 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
     var sub = x.inj + x.rehab + x.mri;
     if (paid > 0) {
       cs.innerHTML = '①+②+③ = <b>' + won(paid) + '</b> · 내 영수증 오른쪽의 <b>‘환자부담총액’</b>과 비슷하면 잘 적은 거예요.' +
-        (sub > x.C ? '<br><span class="warn">④~⑥의 합이 ③ 비급여 합계보다 커요. 다시 확인해 주세요.</span>' : '');
-    } else cs.textContent = '①+②+③을 넣으면 여기서 영수증 숫자와 맞춰볼 수 있어요.';
+        (sub > x.C ? '<br><span class="warn">④~⑥의 합이 ③ 비급여 합계보다 커요. 다시 확인해 주세요.</span>' : '') +
+        (x.D > x.G - x.F ? '<br><span class="warn">⑧은 ①에 들어 있는 금액이라 ①보다 클 수 없어요. 다시 확인해 주세요.</span>' : '');
+    } else cs.textContent = x.D > 0 ? '⑧은 ①에 들어 있는 금액이에요. ①에 급여 본인부담금 합계를 적어 주세요.' : '①+②+③을 넣으면 여기서 영수증 숫자와 맞춰볼 수 있어요.';
 
     var box = document.getElementById('result');
     if (!state.gen || paid <= 0) {
@@ -542,6 +558,8 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
     }
     h += '</div>';
     h += '<p class="paid">병원에 낸 돈 <b>' + won(paid) + '</b> 중 내가 최종 부담하는 돈은 약 <b>' + won(Math.max(0, paid - cur.pay)) + '</b>이에요.</p>';
+    var mid = state.gen !== '1' && state.gen !== '4' && state.gen !== '5';
+    if (mid) h += '<p class="basis">' + GENS[state.gen].label + '는 선택형(급여 10% 부담) 기준으로 계산했어요. 표준형(20% 부담) 가입자는 실제보다 많게 나올 수 있어요.</p>';
 
     // 세대별 막대
     var gs = ['1', '2a', state.gen === '2b' ? '2b' : '2m', '3', '4', '5'];
@@ -552,7 +570,7 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
       var curG = g === state.gen;
       h += '<div class="bar' + (curG ? ' cur' : '') + '"><span class="t">' + GENS[g].label + (curG ? ' (내 실손)' : '') + '</span><span class="track"><span class="fill" style="width:' + (vals[i] / mx * 100).toFixed(1) + '%"></span></span><span class="v">' + won(vals[i]) + '</span></div>';
     });
-    h += '<p class="muted" style="margin:6px 0 0;font-size:13px">막대 전체 길이 = 병원에 낸 돈 ' + won(paid) + '</p></div>';
+    h += '<p class="muted" style="margin:6px 0 0;font-size:13px">막대 전체 길이 = 병원에 낸 돈 ' + won(paid) + (mid ? '' : '<br>2~3세대는 선택형(급여 10% 부담) 기준이에요. 표준형(20% 부담) 가입자는 실제보다 많게 나올 수 있어요.') + '</p></div>';
 
     // 보험료 안내 (중립)
     if (!isFive) {
@@ -577,8 +595,8 @@ details.calc summary{cursor:pointer;color:var(--accent);font-weight:500;padding:
   }
 
   /* 계산 링크(assets/share.js): /silson/#joined=2015.03&visit=out&hospital=clinic&copay=15000&uncovered=80000
-     가입 시기는 joined(연.월) 또는 gen(1, 2, 2.5, 3, 4, 5), 금액(원)은 영수증 번호 ①~⑦ */
-  var MONEY = { copay: 'f1', fullCopay: 'f2', uncovered: 'f3', injection: 'f4', rehab: 'f5', mri: 'f6', nhisPaid: 'f7' };
+     가입 시기는 joined(연.월) 또는 gen(1, 2, 2.5, 3, 4, 5), 금액(원)은 번호 ①~⑧ */
+  var MONEY = { copay: 'f1', fullCopay: 'f2', uncovered: 'f3', injection: 'f4', rehab: 'f5', mri: 'f6', nhisPaid: 'f7', manualTherapy: 'f8' };
   var GEN = { '1': '1', '2': '2a', '2.5': '2m', '3': '3', '4': '4', '5': '5' };
   window.CALC_LINK = {
     get: function () {
