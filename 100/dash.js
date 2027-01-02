@@ -45,7 +45,7 @@ old:['공기계','돈 +',G1,s=>{earn(s,.8)},'화면 금이 멋이에요'],
 pay:['일시불 상환','빚을 갚아요',G1,s=>{const x=Math.min(s.debt,Math.max(0,s.cash+s.sav)),c=Math.min(x,Math.max(0,s.cash));s.cash-=c;s.sav-=x-c;s.debt-=x;if(s.debt<U(s)*.1)s.debt=0;S.gap=1;return s.debt?['절반의 자유!','']:['안녕, 할부야!','gold']}],
 trip:['해외여행','할부! 맘 ++',T1,s=>{owe(s,2.5);s.joy+=25},'사진 900장과 할부'],
 camp:['캠핑','맘 ++ 돈 -',G1,s=>{s.joy+=17;s.hp+=3;earn(s,-.8)},'장비가 집보다 좋아요'],
-han:['한강 치맥','맘 ++ 몸 -',O,s=>{s.joy+=17;s.hp-=6},'치킨은 강바람 맛'],
+han:['한강 라면','맘 ++ 몸 -',O,s=>{s.joy+=17;s.hp-=6},'라면은 강바람 맛'],
 fest:['록 페스티벌','맘 ++ 돈 -',P,s=>{s.joy+=20;s.hp-=3;earn(s,-.9)},'목소리를 두고 왔어요'],
 game:['밤샘 게임','맘 ++ 몸 -',P,s=>{s.joy+=18;s.hp-=8},'해가 떴어요'],
 sing:['노래방','맘 ++',K,s=>{s.joy+=13;earn(s,-.3)},'서비스 30분 더!'],
@@ -57,12 +57,12 @@ spa:['온천','몸 ++ 돈 -',T1,s=>{s.hp+=14;s.joy+=6;earn(s,-.8)},'계란까지
 chk:['건강검진','몸 ++',T1,s=>{s.hp+=18;earn(s,-.4)},'미리 찾아서 다행이에요'],
 chick:['야식 치킨','맘 ++ 몸 -',O,s=>{s.joy+=15;s.hp-=8},'바삭! 배도 바삭'],
 salad:['샐러드','몸 +',G1,s=>{s.hp+=10;s.joy-=2},'풀이 나를 봐요'],
-drink:['한 잔 더','맘 ++ 몸 -',G1,s=>{s.joy+=17;s.hp-=10},'신발이 한 짝뿐이에요'],
+drink:['떡볶이 한 판','맘 ++ 몸 -',R1,s=>{s.joy+=17;s.hp-=10},'국물까지 마셨어요'],
 home:['집밥','몸 + 맘 +',O,s=>{s.hp+=6;s.joy+=6},'된장찌개 최고'],
 dog:['강아지','동전 자석!',Y,s=>{s.pet=1;s.joy+=14},'멍! 같이 달려요'],
 cat:['고양이 영상','맘 +',P,s=>{s.joy+=8},'새벽 3시가 됐어요'],
 blind:['소개팅','짝꿍이 생길지도',K,s=>{if(Math.random()<.45+s.charm/200){s.mate=1;s.joy+=20;return['“애프터 하실래요?” 짝꿍이 생겼어요!','gold']}s.joy-=5;return['파스타만 맛있었어요','bad']}],
-solo:['혼술','맘 +',Y,s=>{s.joy+=9;s.hp-=3},'내가 제일 잘 통해요'],
+solo:['혼밥','맘 +',Y,s=>{s.joy+=9},'사장님이 계란을 얹어 줬어요'],
 park:['놀이공원 데이트','맘 ++ 돈 -',K,s=>{s.joy+=20;s.love+=18;earn(s,-.9)},'머리띠까지 샀어요'],
 anni:['기념일 챙기기','맘 ++ 돈 -',K,s=>{s.joy+=15;s.love+=22;earn(s,-.8)},'점수를 땄어요'],
 forget:['깜빡하기','돈 +',N,s=>{earn(s,.4);s.love-=34;s.joy-=9},'집에 못 들어가요'],
@@ -79,7 +79,7 @@ buy:['영끌 내 집','대출! 동네 업글',R1,s=>{const a=hv(s);s.own++;owe(s
 rent:['전세','돈 +',G1,s=>{earn(s,1)},'집주인이 웃어요'],
 shop:['치킨집 창업','대박 아니면 쪽박',P,s=>bet(s,.42,2.4,.7,'줄 서는 집이 됐어요!','내가 제일 많이 먹었어요')],
 hold:['버티기','돈 ++ 맘 -',N,s=>{earn(s,2);s.joy-=8},'화장실 옆자리예요'],
-gostop:['고스톱','두 배 아니면 반',P,s=>bet(s,.5,1,.5,'쓰리고!','고박!')],
+gostop:['윷놀이','맘 ++',P,s=>{s.joy+=16},'모! 한 번 더!'],
 dance:['막춤','맘 ++',K,s=>{s.joy+=18;s.hp-=2},'손주가 영상을 올렸어요'],
 tv:['홈쇼핑','할부! 맘 ++',K,s=>{owe(s,1.8);s.joy+=18},'안마기가 세 대예요'],
 save0:['채널 돌리기','돈 +',N,s=>{earn(s,.6)},'리모컨이 효자예요'],
@@ -115,12 +115,12 @@ const EVT=[
 ['블랙 세일',0,2,d=>{for(let i=0;i<4;i++){const L=mixL();line('bag',L[0],d+i*11,3,2.4);line('coin',L[1],d+i*11,3)}}],
 ['성과급!',s=>s.age<62,3,d=>{for(let i=0;i<11;i++)for(const x of LANE)if(Math.random()<.8)put1('coin',x,d+i*3.6)}],
 ['눈싸움',0,3,d=>{for(let i=0;i<6;i++){const L=mixL();put1('snow',L[0],d+i*9+20,{roll:7});line('heart',L[1],d+i*8,1)}}],
-['연말 데이트',s=>s.mate,3,d=>{line('heart',i=>Math.sin(i*.55)*1.25,d,12,3.2);line('ex',()=>pick(LANE),d+14,2,16)}],
+['연말 데이트',s=>s.mate,3,d=>{line('heart',i=>Math.sin(i*.55)*1.25,d,12,3.2);line('crowd',()=>pick(LANE),d+14,2,16)}],
 ['크리스마스',0,3,d=>{for(let i=0;i<5;i++)put1('env',pick(LANE),d+i*8+3);line('box',i=>LANE[i%3],d+6,5,8.5)}]];
-const LOW={bill:1,box:1,cone:1,ball:1,snow:1,puddle:1},TALL={boss:1,ex:1,kick:1,crowd:1,rel:1},GOOD={heart:1,pill:1,cake:1,env:1,balloon:1};
+const LOW={bill:1,box:1,cone:1,ball:1,snow:1,puddle:1},TALL={boss:1,host:1,kick:1,crowd:1,rel:1},GOOD={heart:1,pill:1,cake:1,env:1,balloon:1};
 const build=()=>{const n=NEWS[s.news],last=s.age>=100,ev=SEA.map((_,i)=>{const L=EVT.filter(e=>e[2]===i&&(!e[1]||e[1](s)));return n[2].sale&&i===2?EVT.find(e=>e[0]==='블랙 세일'):n[2].heart&&i===3&&s.mate?EVT.find(e=>e[0]==='연말 데이트'):pick(L)});
  return{last,n,m:n[2],ev,g:[],dist:0,v:(10.6+(s.age-30)*.045)*(n[2].v||1),x:0,tx:0,y:0,vy:0,gap:last?1:.85,ride:0,lux:0,rain:0,combo:0,next:12,over:0,t:0,shake:0,inv:0,inc:0,out:0,obj:[],hits:0,coins:0,sea:-1,ed:[0,0,0,0],at:{cash:s.cash,sav:s.sav,pen:s.pen,irp:s.irp,debt:s.debt},note:'',rainy:0,drop:0,fx:[]}};
-const KIND=()=>[['bill','box','kick'],['cone','ball','kick'],['bill','boss','box'],['snow','box','cone']][Math.max(0,S.sea)%4].concat(s.age<62?['boss']:['cone'],s.mate?[]:['ex']);
+const KIND=()=>[['bill','box','kick'],['cone','ball','kick'],['bill','boss','box'],['snow','box','cone']][Math.max(0,S.sea)%4].concat(s.age<62?['boss']:['cone'],s.mate?[]:['host']);
 function chunk(d){const L=mixL(),K=KIND(),hard=.45+(s.age-30)*.006,r=Math.random();
  if(S.last){const n=S.dist/400;put1('cake',L[0],d+2);if(Math.random()<.45)put1('cake',L[0],d+5);put1(pick(K),L[1],d+3);if(Math.random()<.35+n*.12)put1(pick(K),L[2],d+6);return}
  if(r<.26){line('coin',L[0],d,5);if(Math.random()<hard)put1(pick(K),L[1],d+3)}
@@ -154,7 +154,7 @@ function update(dt){const o=S;o.t+=dt;if(o.over)return;for(const k of['ride','in
   else if(q.k==='pad'){if(dx<.75&&o.y<.3){q.got=3;o.vy=9.2;o.y=.05;o.fly=1;beep(260,.35,'sine',.14,1100);buzz(20);spark('dust',q.x,.1)}}
   else if(q.k==='bag'){if(dx<.6&&o.y<.9){q.got=1;s.debt+=Math.round(U(s)*.22);if(!s.who)s.who='할부';s.joy+=3;o.gap-=.02;o.bags=(o.bags||0)+1;pop('지름! 할부 +'+short(U(s)*.22),'debt');beep(500,.12,'square',.06,250)}}
   else if(dx<(TALL[q.k]?.72:.68)&&z<.2){if(LOW[q.k]&&o.y>.42){if(!q.jumped){q.jumped=1;o.gap=Math.min(1,o.gap+.01);beep(900,.06)}}else if(q.k==='puddle'){if(!o.ride){q.got=3;s.joy-=3;o.slow=.5;o.gap-=.03;spark('splash',q.x,.2);beep(200,.2,'sine',.12,90)}}
-   else if(o.ride){q.got=1;q.fly=1;boom();got(U(s)*.08);spark('hit',q.x,1)}else if(!o.inv){q.got=1;q.fly=1;o.combo=0;o.inv=.9;spark('hit',q.x,1);if(s.ins>0){s.ins--;pop('보험이 막았다!','mint');win();spark('shield',0,1);continue}o.hits++;o.shake=1;o.gap-=o.last?.12:.11;s.hp-=5+(old-30)*.03;s.joy-=1.5;boom();buzz(90);flash('bad');pop({bill:'청구서!',boss:'“자네, 어디 가나?”',box:'택배에 걸렸다!',cone:'공사 중!',ball:'공 좀 차 주세요~',kick:'킥보드!',ex:'“자니?”',crowd:'“밀지 마세요!”',rel:s.wed?'“애는 언제?”':'“결혼은?”',snow:'눈덩이!'}[q.k],'bad');dress(s)}}}
+   else if(o.ride){q.got=1;q.fly=1;boom();got(U(s)*.08);spark('hit',q.x,1)}else if(!o.inv){q.got=1;q.fly=1;o.combo=0;o.inv=.9;spark('hit',q.x,1);if(s.ins>0){s.ins--;pop('보험이 막았다!','mint');win();spark('shield',0,1);continue}o.hits++;o.shake=1;o.gap-=o.last?.12:.11;s.hp-=5+(old-30)*.03;s.joy-=1.5;boom();buzz(90);flash('bad');pop({bill:'청구서!',boss:'“자네, 어디 가나?”',box:'택배에 걸렸다!',cone:'공사 중!',ball:'공 좀 차 주세요~',kick:'킥보드!',host:'“지금 주문하세요!”',crowd:'“밀지 마세요!”',rel:s.wed?'“애는 언제?”':'“결혼은?”',snow:'눈덩이!'}[q.k],'bad');dress(s)}}}
  o.obj=o.obj.filter(q=>q.d>o.dist-16);if(s.mate&&!s.wed||s.wed){s.love-=dt*.16;if(s.love<=0){s.mate=0;s.wed=0;s.love=50;s.joy-=18;S.note='혼자가 됐어요';pop('“우리 그만 달리자”','bad');boom()}}
  for(const k of['hp','joy','love'])s[k]=clamp(s[k],0,100);if(s.hp<=0)faint();if(s.joy<=0&&!o.over){s.joy=30;s.hp-=8;got(-U(s)*1.5);S.note='번아웃이 왔어요';pop('번아웃! 잠깐 멈췄어요','bad');o.slow=1.2;o.gap-=.12;boom()}
  if(!o.last&&o.dist>=LEN&&!o.over)finale('home')}

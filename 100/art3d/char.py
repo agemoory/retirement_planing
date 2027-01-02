@@ -2,8 +2,7 @@
 # 뼈대와 동작: Quaternius Universal Animation Library (CC0)
 import bpy,math,numpy as np
 from mathutils import Vector,Matrix
-from skimage.measure import marching_cubes
-UAL='/home/user/j-ponzo/gltf-universal-animation-library/glTF/AnimationLibrary_Godot_Standard.gltf'
+UAL=__import__('os').environ.get('UAL') or '/home/user/j-ponzo/gltf-universal-animation-library/glTF/AnimationLibrary_Godot_Standard.gltf'
 A=np.array
 def ell(c,r,rot=None):
     c=A(c);r=A(r)
@@ -37,6 +36,7 @@ def sub(a,b,k=.01):
         d=a(p);e=-b(p);h=np.clip(.5-.5*(e-d)/-k,0,1) if False else np.clip(.5+.5*(e-d)/k,0,1);return d*(1-h)+e*h+k*h*(1-h)
     return f
 def mesh(name,f,lo,hi,h,mat):
+    from skimage.measure import marching_cubes
     ax=[np.arange(a,b+h,h) for a,b in zip(lo,hi)];P=np.stack(np.meshgrid(*ax,indexing='ij'),-1);v,t,_,_=marching_cubes(f(P).astype(np.float32),0,spacing=(h,)*3);return raw(name,v+A(lo),t[:,::-1] if False else t,mat)
 def raw(name,v,t,mat,smooth=True):
     m=bpy.data.meshes.new(name);m.from_pydata([list(map(float,x)) for x in v],[],[list(map(int,x)) for x in t]);m.update();o=bpy.data.objects.new(name,m);bpy.context.scene.collection.objects.link(o);m.materials.append(mat)
@@ -51,11 +51,12 @@ def mat(name,c,rough=.6,sss=0,coat=0,metal=0,emit=0,bump=0,bs=60,alpha=1,sheen=0
     if bump:
         n=N.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=bs;n.inputs['Detail'].default_value=4;b=N.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=bump;b.inputs['Distance'].default_value=.01;N.links.new(n.outputs[0],b.inputs['Height']);N.links.new(b.outputs[0],p.inputs['Normal']);x=N.nodes.new('ShaderNodeTexCoord');N.links.new(x.outputs['Object'],n.inputs['Vector'])
     m.diffuse_color=(*col,1);m['hex']=c;return m
-def rig():
+def rig(k=None):
     before=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=UAL);new=[o for o in bpy.data.objects if o not in before];a=[o for o in new if o.type=='ARMATURE'][0]
     for o in new:
         if o.type=='MESH':bpy.data.objects.remove(o)
     def fac(n):
+        if k:return(k,1,k) if 'thigh' in n or 'shin' in n else(k,k,k) if 'foot' not in n and 'toe' not in n else(1,.9,k)
         if 'thigh' in n:return(1.0,1,.66)
         if 'shin' in n:return(1,1,.625)
         if 'foot' in n or 'toe' in n:return(1,.8,.605 if 'foot' in n else .9)
@@ -67,7 +68,7 @@ def rig():
         if n in nw:return nw[n]
         h,t,p=old[n]
         if p is None:nw[n]=h.copy();return nw[n]
-        if n=='DEF-hips':nw[n]=Vector((0,.03,.60));return nw[n]
+        if n=='DEF-hips':nw[n]=Vector((0,.03,.60 if not k else .917*k));return nw[n]
         f=fac(n);d=h-old[p][0];nw[n]=H(p)+Vector(d[i]*f[i] for i in range(3));return nw[n]
     for b in E:b.use_connect=False
     for n in old:H(n)

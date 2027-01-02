@@ -3,7 +3,7 @@ import bpy,math,random,sys,os,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from char import *
 from mathutils import Vector,Euler,Quaternion
-FPS=24;N=180;V0=5.6;HI=True;FONT='/tmp/jua.ttf';rnd=random.Random(7)
+FPS=24;N=180;V0=5.6;HI=True;FONT=os.environ.get('JUA') or '/tmp/jua.ttf';rnd=random.Random(7)
 S=lambda:bpy.context.scene
 def col():return S().collection
 def put(o,loc=(0,0,0),rot=(0,0,0),sc=1,par=None):
@@ -34,7 +34,7 @@ def cyl(r,h,m,loc,rot=(0,0,0),r2=None,seg=20,par=None):
         MC[k]=me
     return obj(MC[k],m,loc=loc,rot=rot,par=par)
 def sph(r,m,loc,sc=1,par=None,seg=20):
-    if not HI:seg=min(seg,6 if r<.13 else 9 if r<.3 else 14)
+    if not HI:seg=min(seg,7 if r<.13 else 11 if r<.3 else 18)
     k=('s',seg,m.name)
     if k not in MC:
         b=bmesh.new();bmesh.ops.create_uvsphere(b,u_segments=seg,v_segments=seg*2//3,radius=1);me=bpy.data.meshes.new('sph');b.to_mesh(me);b.free();me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));MC[k]=me
@@ -48,7 +48,7 @@ def brick(name,c,c2,sc=5):
     m=mat(name,c,.85)
     def f(N,n,p,l):
         t=n.new('ShaderNodeTexBrick');x=n.new('ShaderNodeTexCoord');v=n.new('ShaderNodeVectorRotate');v.rotation_type='EULER_XYZ';v.inputs['Rotation'].default_value=(math.pi/2,0,0) ;q=n.new('ShaderNodeSeparateXYZ');w=n.new('ShaderNodeCombineXYZ');a=n.new('ShaderNodeMath');l(x.outputs['Object'],q.inputs[0]);l(q.outputs[0],a.inputs[0]);l(q.outputs[1],a.inputs[1]);l(a.outputs[0],w.inputs[0]);l(q.outputs[2],w.inputs[1]);l(w.outputs[0],t.inputs['Vector']);t.inputs['Scale'].default_value=sc;t.inputs['Color1'].default_value=p.inputs['Base Color'].default_value;t.inputs['Color2'].default_value=mat('_'+name,c2).node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value;t.inputs['Mortar'].default_value=(.6,.52,.45,1);t.inputs['Mortar Size'].default_value=.015;l(t.outputs['Color'],p.inputs['Base Color']);b=n.new('ShaderNodeBump');b.inputs['Strength'].default_value=.5;b.inputs['Distance'].default_value=.02;b.invert=True;l(t.outputs['Fac'],b.inputs['Height']);l(b.outputs[0],p.inputs['Normal'])
-    return nodes(m,f) if HI else m
+    return nodes(m,f)
 WHT=lambda:mat('wall_w','#fff6e6',.85,bump=.12,bs=14)
 def giwa(w,d,h,par,loc,m,over=.35):
     # 기와지붕: 골이 진 곡면, 처마 끝이 살짝 들린다
