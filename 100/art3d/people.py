@@ -70,6 +70,11 @@ def body(st,h=.0065):
         if not C:arc('wrinkle',q*.066,ez-.047,.03,-.006,.0022);arc('wrinkle',q*.062,-.083,.011,.0,.0026);arc('bag',q*.064,ez-.036,.028,-.009,.0042,.001)
     if not C:
         for k in range(3):arc('wrinkle',0,.096+k*.02,.06,.004,.0022)
+        for q in(-1,1):
+            arc('wrink2',q*.098,ez-.005,.012,.011,.0024);arc('wrink2',q*.1,ez-.024,.012,-.006,.0022);arc('wrink2',q*.085,-.075,.01,-.016,.0028);arc('wrink2',q*.03,-.15,.016,-.004,.0022)
+        for x,z,r in((.11,.05,.011),(.095,.085,.007),(-.1,.07,.012),(-.118,.03,.007),(.1,-.045,.009),(-.088,-.06,.007),(.03,.13,.01),(-.045,.14,.013)):disc('spots',x,z,r,r*.85,.004,.0012)
+        bd=lambda P:np.maximum(np.maximum(U(.02,ell(c+A([0,-.125,-.16])*Z,A((.085,.05,.1))*Z),ell(c+A([0,-.1,-.25])*Z,A((.045,.035,.09))*Z))(P),P[...,2]-(c[2]-.125*Z)),-(P[...,2]-c[2]+.36*Z));rg('beard',mesh('beard',bd,c-.36,c+.1,.005,W),'DEF-head')
+        for q in(-1,1):rg('beard',mesh('must',capf(on(q*.008,-.083,-.006),on(q*.05,-.1,-.004),.011*Z,.006*Z),c-.22,c+.1,.004,W),'DEF-head')
         P0=lambda P:np.maximum(np.maximum(face(P)-.0022,P[...,2]-(c[2]-.055*Z)),P[...,1]-(c[1]-.02));rg('stubble',mesh('stubble',P0,c-.2,c+.16,.005,W),'DEF-head')
     mz=-.085 if C else -.108;k=1 if C else .9
     disc('mjoy',0,mz,.036*k,.022*k,.01,.004);disc('tongue',0,mz-.01,.022*k,.01*k,.008,-.001);disc('teeth',0,mz+.0125*k,.027*k,.0065*k,.008,-.002);arc('mok',0,mz+.008,.024*k,-.011,.0045);arc('msad',0,mz-.008,.024*k,.014,.005);disc('mwow',0,mz,.018*k,.026*k,.01,.002)
@@ -141,7 +146,7 @@ def vmat():
     m=bpy.data.materials.get('V')
     if not m:m=bpy.data.materials.new('V');m.use_nodes=True;v=m.node_tree.nodes.new('ShaderNodeVertexColor');v.layer_name='Col';m.node_tree.links.new(v.outputs[0],m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
     return m
-HIDE=('mok','msad','mwow','browsad','eyejoy','wrinkle','bag','stubble','hairF','hairB','tail','tie_')
+HIDE=('mok','msad','mwow','browsad','eyejoy','wrinkle','wrink2','spots','beard','bag','stubble','hairF','hairB','tail','tie_')
 def export(st,out,budget):
     bpy.ops.wm.read_factory_settings(use_empty=True);a,J,G,PIG,(lo,tp,hz)=body(st);O={}
     for n,L in G.items():
@@ -152,10 +157,16 @@ def export(st,out,budget):
     for n,o in O.items():dec(o,max(260,int(budget*small[n]/tot*(.55 if n in('pants','top') else 1.25))))
     for n in HIDE:
         if n in O:O[n].hide_render=True
-    ao([o for n,o in O.items() if n not in HIDE])
+    ao([o for n,o in O.items() if n not in HIDE and(st=='child' or n!='skin')])
+    if st!='child':
+        # 머리카락 밑 그늘이 벗어진 정수리에 남지 않게 살은 따로 굽는다
+        O['hairM'].hide_render=True;ao([O['skin']]);O['hairM'].hide_render=False
     for n in HIDE:
         if n in O:O[n].hide_render=False
-    ao([O[n] for n in HIDE if n in O],8)
+    ao([O[n] for n in HIDE if n in O and n not in('wrinkle','wrink2','spots','bag','stubble')],16)
+    for n in('wrinkle','wrink2','spots','bag','stubble'):
+        if n in O:
+            at=O[n].data.color_attributes.new('Col','FLOAT_COLOR','CORNER');at.data.foreach_set('color',np.ones(len(O[n].data.loops)*4,np.float32));O[n].data.color_attributes.active_color=at
     # 배 나온 몸과 마른 몸
     for n in('top','pants','rib','shirt','tie'):
         if n not in O:continue
