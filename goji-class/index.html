@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>고지메이트 연습용</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f8f5;color:#16302a;font:17px/1.5 system-ui,sans-serif}form{width:min(340px,86vw);text-align:center}img{width:84px;border-radius:22px}input,button{box-sizing:border-box;width:100%;height:54px;border-radius:14px;font:inherit}input{border:1px solid #9db5ab;text-align:center;text-transform:uppercase;margin:14px 0 10px}button{border:0;background:#0b8454;color:#fff;font-weight:700}button:disabled{opacity:.6}p{min-height:3em}</style></head>
+<body><form id="f"><img src="icons/icon-192.png" alt=""><h1>고지메이트 연습용</h1><label for="c">직원 코드 16자리를 넣어 주세요</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button id="b">열기</button><p id="m" role="status"></p></form>
+<script>
+const $ = i => document.getElementById(i), say = t => $('m').textContent = t;
+const db = () => new Promise((ok, no) => { const r = indexedDB.open('goji-gate', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const kv = async (m, ...a) => { const d = await db(); try { return await new Promise((ok, no) => { const r = d.transaction('k', m == 'get' ? 'readonly' : 'readwrite').objectStore('k')[m](...a); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } finally { d.close(); } };
+const check = async () => { const s = (await navigator.serviceWorker.ready).active; return new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data); s.postMessage('check', [c.port2]); }); };
+const go = async () => { const r = await check(); if (r == 'ok') { if (!navigator.serviceWorker.controller) await new Promise(k => { navigator.serviceWorker.addEventListener('controllerchange', k, { once: true }); setTimeout(k, 1500); }); return location.replace('./'); } say(r == 'no' ? '맞지 않거나 사용이 끝난 코드입니다. 담당자에게 확인해 주세요.' : '인터넷 연결을 확인하고 다시 눌러 주세요.'); $('b').disabled = false; };
+// 코드 카드의 QR: 주소 뒤 # 에 든 코드는 서버로 가지 않는다. 읽고 나면 주소창에서 지운다.
+const q = (location.hash.match(/^#k=([0-9A-Za-z-]{16,24})$/) || [])[1]; if (q) { $('c').value = q; history.replaceState(null, '', location.pathname); say('코드가 들어 있습니다. 열기를 눌러 주세요.'); }
+$('f').onsubmit = async e => { e.preventDefault(); const c = $('c').value.toUpperCase().replace(/[^0-9A-Z]/g, ''); if (c.length != 16) return say('코드는 16자리입니다.'); $('b').disabled = true; say('여는 중입니다');
+  await kv('put', await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveKey']), 'code'); go(); };
+navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(async () => { if (await kv('get', 'code')) { $('b').disabled = true; say('여는 중입니다'); go(); } }, () => say('이 브라우저에서는 열 수 없습니다. 크롬이나 엣지로 열어 주세요.'));
+</script></body></html>
