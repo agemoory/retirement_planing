@@ -51,15 +51,17 @@ def mat(name,c,rough=.6,sss=0,coat=0,metal=0,emit=0,bump=0,bs=60,alpha=1,sheen=0
     if bump:
         n=N.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=bs;n.inputs['Detail'].default_value=4;b=N.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=bump;b.inputs['Distance'].default_value=.01;N.links.new(n.outputs[0],b.inputs['Height']);N.links.new(b.outputs[0],p.inputs['Normal']);x=N.nodes.new('ShaderNodeTexCoord');N.links.new(x.outputs['Object'],n.inputs['Vector'])
     m.diffuse_color=(*col,1);m['hex']=c;return m
+LEG=.70   # 아이 다리는 키의 3분의 1
 def rig(k=None):
+    hp=.65*(.86/.65 if k else LEG)
     before=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=UAL);new=[o for o in bpy.data.objects if o not in before];a=[o for o in new if o.type=='ARMATURE'][0]
     for o in new:
         if o.type=='MESH':bpy.data.objects.remove(o)
     def fac(n):
         if k:return(k,1,k) if 'thigh' in n or 'shin' in n else(k,k,k) if 'foot' not in n and 'toe' not in n else(1,.9,k)
-        if 'thigh' in n:return(1.0,1,.66)
-        if 'shin' in n:return(1,1,.625)
-        if 'foot' in n or 'toe' in n:return(1,.8,.605 if 'foot' in n else .9)
+        if 'thigh' in n:return(1.06,1,.66*LEG)
+        if 'shin' in n:return(1,1,.625*LEG)
+        if 'foot' in n or 'toe' in n:return(1,.8,.605*(LEG if 'foot' in n else 1) if 'foot' in n else .9)
         if 'forearm' in n or 'upper' in n or 'shoulder' in n:return(.72,.72,.72)
         if 'hand' in n or 'index' in n or 'middle' in n or 'ring' in n or 'pinky' in n or 'thumb' in n:return(.68,.9,.9)
         return(.72,.72,.72)
@@ -68,7 +70,7 @@ def rig(k=None):
         if n in nw:return nw[n]
         h,t,p=old[n]
         if p is None:nw[n]=h.copy();return nw[n]
-        if n=='DEF-hips':nw[n]=Vector((0,.03,.60 if not k else .917*k));return nw[n]
+        if n=='DEF-hips':nw[n]=Vector((0,.03,.06+.54*LEG if not k else .917*k));return nw[n]
         f=fac(n);d=h-old[p][0];nw[n]=H(p)+Vector(d[i]*f[i] for i in range(3));return nw[n]
     for b in E:b.use_connect=False
     for n in old:H(n)
@@ -82,7 +84,7 @@ def rig(k=None):
                     for fc in list(cb.fcurves):
                         if fc.data_path.endswith('location'):
                             if 'hips' in fc.data_path:
-                                for k in fc.keyframe_points:k.co.y*=.65;k.handle_left.y*=.65;k.handle_right.y*=.65
+                                for q in fc.keyframe_points:q.co.y*=hp;q.handle_left.y*=hp;q.handle_right.y*=hp
                             else:cb.fcurves.remove(fc)
     return a,{n:A(v) for n,v in nw.items()}
 SEG={}
